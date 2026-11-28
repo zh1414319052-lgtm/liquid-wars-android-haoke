@@ -49,16 +49,16 @@ final class LargeMapHud {
    label(c,com.xenris.liquidwarsos.BattleText.t("战术地图","Tactical map"),w/2,32,14,0xffe4f0df);
    int count=items().teleportReady()?4:3;String[] labels={com.xenris.liquidwarsos.BattleText.t("查看","View"),com.xenris.liquidwarsos.BattleText.t("定位镜头","Camera"),com.xenris.liquidwarsos.BattleText.t("下达命令","Orders"),com.xenris.liquidwarsos.BattleText.t("传送落点","Teleport")};
    if(tab>=count)tab=0;for(int i=0;i<count;i++){float xx=w/2-count*54+i*108;box(c,xx,h-69,102,29,tab==i?0xff3c6658:0xff223f46);label(c,labels[i],xx+51,h-49,12,0xffe1eadb);}
-   label(c,tab==3?com.xenris.liquidwarsos.BattleText.t("点合法地面传送 · 无效落点保留道具","Tap valid ground · Invalid destinations retain the item"):com.xenris.liquidwarsos.BattleText.t("冰晶=冻结  菱形=净化  紫涡=黑洞  方点=自动道具  圆点=据点 · 双指缩放 / 拖动查看","Ice=freeze  Diamond=cleanse  Violet=black hole  Square=auto item  Circle=outpost · Pinch / drag to view"),w/2,h-22,10,0xffd6e4d3);
+   label(c,tab==3?com.xenris.liquidwarsos.BattleText.t("点合法地面传送 · 无效落点保留道具","Tap valid ground · Invalid destinations retain the item"):com.xenris.liquidwarsos.BattleText.t("冰晶=冻结  菱形=净化  紫涡=黑洞  红菱=蒸发  方点=自动道具  圆点=据点 · 双指缩放 / 拖动查看","Ice=freeze  Diamond=cleanse  Violet=black hole  Crimson=evaporate  Square=auto item  Circle=outpost · Pinch / drag to view"),w/2,h-22,10,0xffd6e4d3);
   }c.restore();
  }
  private void drawMap(Canvas c,RectF frame,boolean large){WorldCamera cam=cam();RectF r=image(frame,large);box(c,frame.left-3,frame.top-3,frame.width()+6,frame.height()+6,0xf0193035);c.save();c.clipRect(frame);
   if(terrainId!=cam.id){dispose();try(java.io.InputStream in=view.getContext().getAssets().open(cam.id==1001?"garden3d/arena-image.png":"maps/"+cam.id+"-image.png")){BitmapFactory.Options o=new BitmapFactory.Options();o.inSampleSize=2;terrain=BitmapFactory.decodeStream(in,null,o);}catch(java.io.IOException ignored){}terrainId=cam.id;}
   if(terrain!=null){c.save();c.scale((cam.flip&1)!=0?-1:1,(cam.flip&2)!=0?-1:1,r.centerX(),r.centerY());paint.setColor(Color.WHITE);c.drawBitmap(terrain,null,r,paint);c.restore();}
   int[] sight=items().minimapFacts();if(sight!=null&&sight.length>=5)for(int k=0;k<sight[4];k++){int b=5+k*4;if(b+3>=sight.length)break;dot(c,x(sight[b+1],r),y(sight[b+2],r),large?2.5f:1.2f,TeamPalette.color(sight[b]));}
-  int[] data=items().facts();for(int k=0;k<SnapshotItems.slots(data);k++){int b=SnapshotItems.offset(data,k),kind=data[b];if(kind<0)continue;float xx=x(data[b+1],r),yy=y(data[b+2],r),radius=large?5:3;dot(c,xx,yy,radius+1,0xff193238);paint.setColor(kind==20?0xff77ddff:kind==21?0xffffe5b0:0xfff4f5e4);paint.setStrokeWidth(1.4f);
+  int[] data=items().facts();for(int k=0;k<SnapshotItems.slots(data);k++){int b=SnapshotItems.offset(data,k),kind=data[b];if(kind<0)continue;float xx=x(data[b+1],r),yy=y(data[b+2],r),radius=large?5:3;dot(c,xx,yy,radius+1,0xff193238);paint.setColor(kind==20?0xff77ddff:kind==21?0xffffe5b0:(kind==7||kind==23)?0xffff7a88:0xfff4f5e4);paint.setStrokeWidth(1.4f);
    if(kind==20){for(int a=0;a<3;a++){double t=a*Math.PI/3;c.drawLine(xx-(float)Math.cos(t)*radius,yy-(float)Math.sin(t)*radius,xx+(float)Math.cos(t)*radius,yy+(float)Math.sin(t)*radius,paint);}}
-   else if(kind==BlackHoleVisual.CLASSIC_PICKUP) slots.holeMarker(c,xx,yy,radius);else if(kind==21){Path q=new Path();q.moveTo(xx,yy-radius);q.lineTo(xx+radius,yy);q.lineTo(xx,yy+radius);q.lineTo(xx-radius,yy);q.close();c.drawPath(q,paint);}else c.drawRect(xx-radius*.7f,yy-radius*.7f,xx+radius*.7f,yy+radius*.7f,paint);
+   else if(kind==BlackHoleVisual.CLASSIC_PICKUP) slots.holeMarker(c,xx,yy,radius);else if(kind==21||kind==7||kind==23){Path q=new Path();q.moveTo(xx,yy-radius);q.lineTo(xx+radius,yy);q.lineTo(xx,yy+radius);q.lineTo(xx-radius,yy);q.close();c.drawPath(q,paint);}else c.drawRect(xx-radius*.7f,yy-radius*.7f,xx+radius*.7f,yy+radius*.7f,paint);
   }
   if(slots.holeUntil>0&&data!=null&&slots.holeUntil>data[0])slots.holeMarker(c,x(cam.width/2,r),y(cam.height/2,r),large?8:6);
   OperationsSnapshot ops=orders().facts();if(ops!=null){for(int k=0;k<ops.sites();k++){int b=ops.site(k);dot(c,x(ops.raw[b],r),y(ops.raw[b+1],r),large?6:4,ops.raw[b+2]<0?0xffecd6a1:TeamPalette.color(ops.raw[b+2]));if(large)label(c,""+(k+1),x(ops.raw[b],r),y(ops.raw[b+1],r)+3,8,0xff193238);}
@@ -71,6 +71,7 @@ final class LargeMapHud {
   if(y>=8&&y<=42&&Math.abs(x-w/2)<=90)return 99;if(mini().contains(x,y))return 40;return slots.hit(x,y,w,h);
  }
  boolean blocks(float x,float y){if(!active())return false;layout();return target(x/u,y/u)>=0;}
+ boolean isHudControl(float x,float y){if(!active())return false;layout();int t=target(x/u,y/u);return t>=ActiveSlots.COUNT;}
  boolean back(){if(!expanded())return false;expanded=false;hit=-1;view.invalidate();return true;}
  boolean touch(MotionEvent e){if(!active())return false;layout();int action=e.getActionMasked();float x=e.getX()/u,y=e.getY()/u;
   if(action==MotionEvent.ACTION_DOWN){hit=target(x,y);if(hit<0)return false;downX=lastX=x;downY=lastY=y;moved=false;pinch=0;teleportNonce=items().pendingNonce();return true;}if(hit<0)return false;

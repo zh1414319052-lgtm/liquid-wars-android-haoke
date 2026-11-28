@@ -8,7 +8,7 @@
 <item>Time Rewind</item>
 <item>Phase Walk</item>
 <item>Invincible Time</item>
-<item>Death Time</item>
+<item>Half Evaporate</item>
 <item>Friend Time</item>
 <item>Mass Balance</item>
 <item>Lithic Seal</item>
@@ -29,8 +29,8 @@
 <item>One teleport via main map or minimap. Invalid targets retain the card.</item>
 <item>Appears once per match, including after rewind. Restores the opening and3s regroup; Causal blocks it.</item>
 <item>Cross interior walls for10s. Ordinary combat remains, with safe exit on expiry.</item>
-<item>Protect from combat and Death selection for10s; Shatter clears it. No attack bonus.</item>
-<item>Immediately eliminate every particle of a visible selected enemy, without gaining troops. Invincibility blocks selection; Ward absorbs one use.</item>
+<item>Protect from combat and Half Evaporate for 10s; Shatter clears it. No attack bonus.</item>
+<item>Active item (stacks to 10, 45s cooldown). Tap to halve every non-invincible enemy army by 50% (preserves Kings; Ward blocks once). Works in Classic and 3D.</item>
 <item>A10s ceasefire with one enemy; no shared victory. One pact globally. Conflicting targets retain the card.</item>
 <item>Block hostile growth effects for10s, without changing ordinary combat gains.</item>
 <item>Block hostile digging for10s; existing passages remain open.</item>
@@ -39,7 +39,7 @@
 <item>Block rewind for10s, without restoring its once-per-match appearance.</item>
 <item>Clear hostile phase safely and prevent it for10s.</item>
 <item>Clear hostile invincibility and prevent it for10s, without troop damage.</item>
-<item>A10s single-use block against Death elimination, without combat protection or stacking.</item>
+<item>A 10s single-use block against Half Evaporate, without combat protection or stacking.</item>
 <item>End your current ceasefire and protect allies from forced ceasefire for10s. Original alliances remain.</item>
 <item>Invisible to enemy view, minimap and model observations for10s. Allies can see you. Combat remains normal.</item>
 <item>Clear hostile cloak and prevent it for10s for you and allies. Normal minimap sight range remains.</item>

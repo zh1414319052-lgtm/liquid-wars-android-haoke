@@ -33,7 +33,8 @@ public final class JoystickOverlay extends View {
     JoystickCursor cursor(){return items().followCursor;}
     private boolean visible(){
         if(getParent()==null||orders().facts()==null)return false;
-        if(((android.app.Activity)getContext()).getIntent().getBooleanExtra("spectator",false))return false;
+        android.app.Activity a=DisplayFrameRate.activity(getContext());
+        if(a!=null&&a.getIntent().getBooleanExtra("spectator",false))return false;
         View intro=root().findViewById(R.id.match_intro);
         return (intro==null||intro.getVisibility()!=VISIBLE)&&!((ExpeditionOverlay)root().findViewById(R.id.expedition_overlay)).modalOpen();
     }
@@ -69,6 +70,8 @@ public final class JoystickOverlay extends View {
     private void release(){sticks.clear();secondary=secondarySlot=-1;cursor().release();lastFrame=0;invalidate();}
     void clear(){release();items().resetControl();lastX=lastY=-1;}
     void cancelForModal(){release();}
+    void cancelForMultiTouch(){release();group=orders().selectedGroup();lastX=lastY=-1;}
+    boolean isStickHolding(){return !editing&&enabled()&&sticks.held();}
     void modeChanged(){release();items().releasePointerGesture();items().keepPrimaryTarget();lastX=lastY=-1;}
     boolean editing(){return editing;}
     public boolean back(){if(!editing)return false;finishEdit(false);return true;}
@@ -113,7 +116,7 @@ public final class JoystickOverlay extends View {
     }
     private void axis(int side,float x,float y){float travel=radius()*.66f;sticks.axis(side,(x-padX(side))/travel,(y-padY(side))/travel);}
     private int itemAt(float x,float y){float u=(GardenSession.expeditionSeats>0||surface().camera.large())?BattleHudLayout.unit(getWidth(),getHeight()):dp;return ActiveSlots.hit(x/u,y/u,getWidth()/u,getHeight()/u);}
-    private void useItem(int slot){if(GardenSession.expeditionSeats>0)((ExpeditionOverlay)root().findViewById(R.id.expedition_overlay)).joystickItem(slot);else orders().activeItem(slot);}
+    void useItem(int slot){if(GardenSession.expeditionSeats>0)((ExpeditionOverlay)root().findViewById(R.id.expedition_overlay)).joystickItem(slot);else orders().activeItem(slot);}
     private void text(Canvas c,String value,float x,float y,float size,int color){paint.setStyle(Paint.Style.FILL);paint.setColor(color);paint.setTextSize(size);paint.setTextAlign(Paint.Align.CENTER);c.drawText(value,x,y,paint);}
     private void button(Canvas c,RectF box,String label){paint.setStyle(Paint.Style.FILL);paint.setColor(0xb31b3439);c.drawRoundRect(box,8*dp,8*dp,paint);text(c,label,box.centerX(),box.centerY()+4*dp,11*dp,0xffe0eee6);}
     private void slider(Canvas c,int kind,float value){

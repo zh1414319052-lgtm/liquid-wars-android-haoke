@@ -67,6 +67,9 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     private long introStartedActive=-1;
     private com.xenris.liquidwarsos.cloud.ModelGameSupport models;
     private com.xenris.liquidwarsos.GardenSession gardenSession;
+    private int modeFlags;
+    private int sandboxItem = -1;
+    private volatile boolean genePromptShown;
     public boolean expedition(){return gardenSession!=null&&com.xenris.liquidwarsos.GardenSession.expeditionSeats>0;}
     private boolean createGarden(){return NativeInterface.createExpeditionGame(StaticBits.team,com.xenris.liquidwarsos.GardenSession.expeditionSeats,StaticBits.seed);}
 
@@ -82,6 +85,10 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         context = this;
         spectator=getIntent().getBooleanExtra("spectator",false);
         if(getIntent().getBooleanExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,false))gardenSession=new com.xenris.liquidwarsos.GardenSession(getIntent().getIntExtra("expedition_seats",6));
+        sandboxItem = getIntent().getIntExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_SANDBOX_ITEM, -1);
+        int defaultFlags = expedition() ? com.xenris.liquidwarsos.TacticalModes.loadExpeditionFlags(this) : 0;
+        modeFlags = getIntent().getIntExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS, defaultFlags);
+        if(spectator) modeFlags = 0;
 
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         // Private local reproducibility fixture.
@@ -108,6 +115,8 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         Util.loadPlayerInitialPositions(xs, ys);
         NativeInterface.configureAlliances(StaticBits.alliances);
         NativeInterface.configureOperations(StaticBits.operationsMode);
+        if(modeFlags!=0)NativeInterface.configureModes(modeFlags,sandboxItem);
+        genePromptShown=false;
 
         if(!expedition())models=new com.xenris.liquidwarsos.cloud.ModelGameSupport(this,spectator,spectator?0x3f:(0x3f & ~(1<<StaticBits.team)));
         intro=findViewById(R.id.match_intro);
@@ -121,7 +130,7 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
             if(!myGLSurfaceView.renderReady()){
                 android.widget.Toast.makeText(GameActivity.this,R.string.garden_unavailable,android.widget.Toast.LENGTH_LONG).show();finish();
             }
-        }},20000);
+        }},35000);
         if((getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0
                 &&getIntent().getBooleanExtra("qa_ruins_ready",false))myGLSurfaceView.post(this::showRuinsReady);
     }
@@ -210,6 +219,20 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
                     long warmup=com.xenris.liquidwarsos.MatchIntro.DURATION_MS-(elapsedActiveMillis()-introStartedActive);
                     if(warmup>0){intro.showMillis(warmup);SystemClock.sleep(20);continue;}
                     introDone=true;intro.showMillis(0);if(models!=null)models.beginPlay();
+                    if(!spectator&&!genePromptShown&&(modeFlags&com.xenris.liquidwarsos.TacticalModes.FLAG_GENE)!=0&&(modeFlags&com.xenris.liquidwarsos.TacticalModes.FLAG_SANDBOX)==0){
+                        genePromptShown=true;
+                        final int[] snap=NativeInterface.modesSnapshot();
+                        final int[] offer=(snap!=null&&snap.length>=6&&snap[0]==com.xenris.liquidwarsos.TacticalModes.MAGIC)
+                                ?new int[]{snap[3],snap[4],snap[5]}:new int[]{1,2,3};
+                        runOnUiThread(()->{
+                            if(!running||isFinishing()||isDestroyed())return;
+                            if(dialog!=null)dialog.dismiss();
+                            dialog=com.xenris.liquidwarsos.TacticalModes.showGenePicker(GameActivity.this,offer,geneId->{
+                                dialog=null;
+                                NativeInterface.selectGene(StaticBits.team,geneId);
+                            });
+                        });
+                    }
                 }
                 stepGame();
                 if(expedition()){
@@ -303,6 +326,8 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         Intent next = new Intent(this, GameActivity.class);
         next.putExtra("spectator",spectator);
         next.putExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,gardenSession!=null);
+        next.putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS,modeFlags);
+        if(sandboxItem>=0)next.putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_SANDBOX_ITEM,sandboxItem);
         // Keep explicit debug QA guards across the real replay button. Normal
         // launches have no such extras; stored player/API settings never change.
         if((getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0){
@@ -322,6 +347,8 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         if(!createGarden()){finish();return;}
         NativeInterface.configureAlliances(StaticBits.alliances);
         NativeInterface.configureOperations(StaticBits.operationsMode);
+        if(modeFlags!=0)NativeInterface.configureModes(modeFlags,sandboxItem);
+        genePromptShown=false;
         synchronized(xs){orders.clear();Util.loadPlayerInitialPositions(xs,ys);}
         gameFinished=false;lostGame=false;itemEpoch=0;introDone=false;introStartedActive=-1;
         elapsedPlayMillis=0;resumedAt=SystemClock.elapsedRealtime();

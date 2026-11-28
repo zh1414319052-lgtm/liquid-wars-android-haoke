@@ -44,6 +44,25 @@ public class MyGLSurfaceView extends android.widget.FrameLayout {
     public void syncWorld(){int[] s=NativeInterface.sceneInfo();if(s!=null&&s.length>=6){android.app.Activity a=DisplayFrameRate.activity(getContext());boolean spectator=a!=null&&a.getIntent().getBooleanExtra("spectator",false);if(camera.id!=s[2]||camera.width!=s[0]||camera.height!=s[1])camera.world(s[0],s[1],s[2],s[3],spectator,s[4],s[5]);worldBound=true;applyCamera();if(getParent() instanceof android.view.View){android.view.View intro=((android.view.View)getParent()).findViewById(R.id.match_intro);if(intro!=null)intro.invalidate();}}}
     public void applyCamera(){godotCamera=new float[]{camera.left,camera.bottom,camera.viewWidth,camera.viewHeight,(DisplayFrameRate.activity(getContext())!=null&&DisplayFrameRate.activity(getContext()).getIntent().getBooleanExtra("spectator",false)?1:0)};NativeInterface.setCamera(camera.left,camera.bottom,camera.viewWidth,camera.viewHeight,DisplayFrameRate.activity(getContext())!=null&&DisplayFrameRate.activity(getContext()).getIntent().getBooleanExtra("spectator",false));}
     private final short[] heldX=new short[5],heldY=new short[5];
+    private final short[] multiX={-1,-1,-1,-1,-1},multiY={-1,-1,-1,-1,-1};
+    private boolean suppressCancel;
+    public void beginMultiTouchTakeover(){suppressCancel=true;}
+    public void endMultiTouchTakeover(){suppressCancel=false;}
+    public boolean applyMultiTouch(MotionEvent event,int[] allowedIds,int allowedCount,boolean forceEndTouch){
+        if(surfaceCallbacks==null||getWidth()<=0||getHeight()<=0)return false;
+        boolean updated=TouchTargets.update(event,getWidth(),getHeight(),multiX,multiY,camera,getLeft(),getTop(),allowedIds,allowedCount,forceEndTouch);
+        if(!updated)return false;
+        System.arraycopy(multiX,0,heldX,0,5);System.arraycopy(multiY,0,heldY,0,5);
+        controls(multiX,multiY);
+        if(getParent() instanceof android.view.View){
+            android.view.View parent=(android.view.View)getParent();
+            ItemOverlay overlay=parent.findViewById(R.id.item_overlay);
+            if(overlay!=null)overlay.noteTargets(multiX,multiY);
+            JoystickOverlay stick=parent.findViewById(R.id.joystick_overlay);
+            if(stick!=null)stick.invalidate();
+        }
+        return true;
+    }
     public void refreshHeldTargets(ItemOverlay overlay){if(resumed&&hasWindowFocus()&&camera.fillTouchTargets(heldX,heldY)){controls(heldX,heldY);overlay.noteTargets(heldX,heldY);}}
     private final AtomicBoolean framePending=new AtomicBoolean();
     private final VsyncPacer pacer=new VsyncPacer(this::displayFrame);
@@ -100,7 +119,7 @@ public class MyGLSurfaceView extends android.widget.FrameLayout {
     private void updatePacer(){boolean active=attached&&resumed&&surfaceReady&&hasWindowFocus()&&getWindowVisibility()==VISIBLE;if(active)pacer.start();else pacer.stop();if(audio!=null)audio.foreground(active);}
     @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(pacer!=null)updatePacer();}
     public void onResume(){if(garden3D())NativeInterface.gardenPauseVisual(false);if(classic!=null)classic.onResume();resumed=true;worldBound=false;framePending.set(false);refreshRate();updatePacer();}
-    public void onPause(){if(getParent() instanceof android.view.View){JoystickOverlay stick=((android.view.View)getParent()).findViewById(R.id.joystick_overlay);if(stick!=null)stick.cancelForModal();}resumed=false;audio.foreground(false);camera.endTouch();camera.resetSmoothing();pacer.stop();if(garden3D())NativeInterface.gardenPauseVisual(true);DisplayFrameRate.release(this);if(classic!=null)classic.onPause();framePending.set(false);}
+    public void onPause(){if(getParent() instanceof BattleTouchLayout)((BattleTouchLayout)getParent()).cancelMultiTouch();if(getParent() instanceof android.view.View){JoystickOverlay stick=((android.view.View)getParent()).findViewById(R.id.joystick_overlay);if(stick!=null)stick.cancelForModal();}resumed=false;audio.foreground(false);camera.endTouch();camera.resetSmoothing();pacer.stop();if(garden3D())NativeInterface.gardenPauseVisual(true);DisplayFrameRate.release(this);if(classic!=null)classic.onPause();framePending.set(false);}
     @Override protected void onAttachedToWindow(){super.onAttachedToWindow();attached=true;((DisplayManager)getContext().getSystemService(Context.DISPLAY_SERVICE)).registerDisplayListener(displayListener,new Handler(Looper.getMainLooper()));updatePacer();}
     @Override protected void onDetachedFromWindow(){attached=false;pacer.stop();audio.release();((DisplayManager)getContext().getSystemService(Context.DISPLAY_SERVICE)).unregisterDisplayListener(displayListener);super.onDetachedFromWindow();}
     @Override
@@ -115,6 +134,7 @@ public class MyGLSurfaceView extends android.widget.FrameLayout {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if(suppressCancel&&event.getActionMasked()==MotionEvent.ACTION_CANCEL)return true;
         TacticalOverlay tactical=getParent() instanceof android.view.View?((android.view.View)getParent()).findViewById(R.id.tactical_overlay):null;
         if(tactical!=null&&tactical.joystickEnabled()){camera.endTouch();return true;}
         if(surfaceCallbacks != null)

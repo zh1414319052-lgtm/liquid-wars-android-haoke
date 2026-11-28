@@ -16,6 +16,8 @@ public final class GodotBattlePlugin extends GodotPlugin {
     @Override public String getPluginName(){return "LiquidBattle";}
     /** Actual display pixels; Godot's render target can be supersampled. */
     @UsedByGodot public int[] displaySize(){return new int[]{surface.getWidth(),surface.getHeight()};}
+    @UsedByGodot public byte[] fogGrid(int lastVersion){return NativeInterface.godotFog(lastVersion);}
+    @UsedByGodot public float[] stormState(){return NativeInterface.godotStorm();}
     /** Immutable native birth, not a cursor; bounded polling also covers replay. */
     @UsedByGodot public int[] sampleOrigin(){
         int[] info=NativeInterface.sceneInfo();

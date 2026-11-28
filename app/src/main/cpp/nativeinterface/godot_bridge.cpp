@@ -13,3 +13,19 @@ extern "C" jfloatArray Java_com_xenris_liquidwarsos_NativeInterface_godotFrame(
     if(result)env->SetFloatArrayRegion(result,0,data.size(),data.data());
     return result;
 }
+extern "C" jbyteArray Java_com_xenris_liquidwarsos_NativeInterface_godotFog(JNIEnv* env,jclass,jint lastVersion){
+    int ver=0;std::vector<uint8_t> bytes;
+    if(!garden3d::fogData(ver,bytes)||ver==lastVersion||bytes.empty())return env->NewByteArray(0);
+    std::vector<jbyte> out(4+bytes.size());
+    out[0]=jbyte(ver&255);out[1]=jbyte((ver>>8)&255);out[2]=jbyte((ver>>16)&255);out[3]=jbyte((ver>>24)&255);
+    for(size_t i=0;i<bytes.size();i++)out[4+i]=static_cast<jbyte>(bytes[i]);
+    auto arr=env->NewByteArray(int(out.size()));
+    if(arr)env->SetByteArrayRegion(arr,0,int(out.size()),out.data());
+    return arr;
+}
+extern "C" jfloatArray Java_com_xenris_liquidwarsos_NativeInterface_godotStorm(JNIEnv* env,jclass){
+    std::vector<float> s;garden3d::stormState(s);
+    auto arr=env->NewFloatArray(int(s.size()));
+    if(arr)env->SetFloatArrayRegion(arr,0,int(s.size()),s.data());
+    return arr;
+}

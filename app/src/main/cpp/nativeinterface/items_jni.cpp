@@ -36,4 +36,29 @@ extern "C" jboolean Java_com_xenris_liquidwarsos_NativeInterface_areAllied(JNIEn
 extern "C" jint Java_com_xenris_liquidwarsos_NativeInterface_allianceScore(JNIEnv*,jclass,jint a){std::lock_guard<std::mutex> g(nativeStateMutex);if(!state||a<0||a>=6)return 0;int n=0;for(int t=0;t<6;t++)if(state->alliances[a]==state->alliances[t])n+=state->players[t].score;return n;}
 
 #include "../application/minimap_sight.hpp"
+#include "../application/modes_ext.hpp"
 extern "C" jintArray Java_com_xenris_liquidwarsos_NativeInterface_minimapSnapshot(JNIEnv* env,jclass,jboolean all){std::vector<int> cached;if(!all&&garden3d::hudSnapshot(2,cached))return cached.empty()?nullptr:ints(env,cached);std::lock_guard<std::mutex> g(nativeStateMutex);if(!state)return nullptr;return ints(env,minimap_sight::snapshot(*state,all));}
+extern "C" void Java_com_xenris_liquidwarsos_NativeInterface_configureModes(JNIEnv*,jclass,jint flags,jint sandboxItem){
+    std::lock_guard<std::mutex> g(nativeStateMutex);
+    if(!state||!state->modes)return;
+    state->modes->configure(*state,flags,sandboxItem);
+    if(state->garden3D)garden3d::sampleStep();
+}
+extern "C" void Java_com_xenris_liquidwarsos_NativeInterface_selectGene(JNIEnv*,jclass,jint team,jint geneId){
+    std::lock_guard<std::mutex> g(nativeStateMutex);
+    if(!state||!state->modes)return;
+    state->modes->selectGene(*state,team,geneId);
+    if(state->garden3D)garden3d::sampleStep();
+}
+extern "C" jboolean Java_com_xenris_liquidwarsos_NativeInterface_spawnSandboxItem(JNIEnv*,jclass,jint kind){
+    std::lock_guard<std::mutex> g(nativeStateMutex);
+    if(!state||!state->modes)return JNI_FALSE;
+    return state->modes->spawnSandboxItem(*state,kind)?JNI_TRUE:JNI_FALSE;
+}
+extern "C" jintArray Java_com_xenris_liquidwarsos_NativeInterface_modesSnapshot(JNIEnv* env,jclass){
+    std::vector<int> cached;
+    if(garden3d::hudSnapshot(6,cached))return cached.empty()?nullptr:ints(env,cached);
+    std::lock_guard<std::mutex> g(nativeStateMutex);
+    if(!state||!state->modes)return nullptr;
+    return ints(env,state->modes->snapshot(*state,state->me));
+}

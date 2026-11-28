@@ -69,8 +69,32 @@ public class MainMenuActivity extends LocalizedActivity {
         });
         row.addView(seats,new android.widget.LinearLayout.LayoutParams(pad*5,pad*3));box.addView(row);
         android.widget.TextView localHint=new android.widget.TextView(this);localHint.setTypeface(font);localHint.setTextSize(12);localHint.setText(com.xenris.liquidwarsos.BattleText.t("本地由你和电脑参战；每队1000颗，按兵力排名","Local play with AI; 1,000 units per army, ranked by army size"));box.addView(localHint);
+        final int[] modeFlags={com.xenris.liquidwarsos.TacticalModes.loadExpeditionFlags(this)};
+        int[][] optSpecs={
+            {com.xenris.liquidwarsos.TacticalModes.FLAG_KING,0},
+            {com.xenris.liquidwarsos.TacticalModes.FLAG_TERRAIN_STORM,1},
+            {com.xenris.liquidwarsos.TacticalModes.FLAG_FOG,2},
+            {com.xenris.liquidwarsos.TacticalModes.FLAG_GENE,3}
+        };
+        String[] optTitles={
+            com.xenris.liquidwarsos.BattleText.t("擒王模式（王核）· 吞噬敌方王核令其全军归降","King Core Mode · Capturing a rival King converts their whole army"),
+            com.xenris.liquidwarsos.BattleText.t("战略地形与边界收缩 · 古道+15%速/林地+20%防+残局风暴圈","Strategic Terrain & Storm · Road speed, grove cover & shrinking safe zone"),
+            com.xenris.liquidwarsos.BattleText.t("战争迷雾云层 · 视野外笼罩流动云雾，强化侦察伏击","Fog of War Clouds · Animated mist hides unseen island terrain"),
+            com.xenris.liquidwarsos.BattleText.t("开局液态基因（3选1）· 每局自选1项被动特性","Liquid Gene (Pick 1 of 3) · Choose a passive trait at match start")
+        };
+        for(int idx=0;idx<optSpecs.length;idx++){
+            final int bit=optSpecs[idx][0];
+            android.widget.CheckBox cb=new android.widget.CheckBox(this);
+            cb.setTypeface(font);cb.setTextSize(12.5f);cb.setText(optTitles[idx]);
+            cb.setChecked((modeFlags[0]&bit)!=0);
+            cb.setOnCheckedChangeListener((b,checked)->{
+                if(checked)modeFlags[0]|=bit;else modeFlags[0]&=~bit;
+                com.xenris.liquidwarsos.TacticalModes.saveExpeditionFlags(this,modeFlags[0]);
+            });
+            box.addView(cb);
+        }
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.addView(box);
-        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).setPositiveButton(com.xenris.liquidwarsos.BattleText.t("开始本地对战","Start local battle"),(d,k)->startActivity(new Intent(this,GodotGardenActivity.class).putExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,true).putExtra("expedition_seats",seats.getSelectedItemPosition()+2))).setNegativeButton(com.xenris.liquidwarsos.BattleText.t("返回","Back"),null).create();dialog.show();for(int i:new int[]{-1,-2}){dialog.getButton(i).setTypeface(font);dialog.getButton(i).setTextColor(0xffb4ddc9);}
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).setPositiveButton(com.xenris.liquidwarsos.BattleText.t("开始本地对战","Start local battle"),(d,k)->startActivity(new Intent(this,GodotGardenActivity.class).putExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,true).putExtra("expedition_seats",seats.getSelectedItemPosition()+2).putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS,modeFlags[0]))).setNegativeButton(com.xenris.liquidwarsos.BattleText.t("返回","Back"),null).create();dialog.show();for(int i:new int[]{-1,-2}){dialog.getButton(i).setTypeface(font);dialog.getButton(i).setTextColor(0xffb4ddc9);}
     }
     public void spectatorMenu(View view){startActivity(new Intent(this,SinglePlayerGameSetupActivity.class).putExtra("spectatorSetup",true));}
 

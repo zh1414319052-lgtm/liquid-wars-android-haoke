@@ -2,6 +2,7 @@
 #include "expedition.hpp"
 #include "state.hpp"
 #include "expedition_balance.hpp"
+#include "modes_ext.hpp"
 #include <algorithm>
 #include <cmath>
 #include <queue>
@@ -91,7 +92,7 @@ void Expedition::spawnLoot(State& s,bool refreshCoins){
   for(int attempt=0;count<target&&attempt<4&&int(loot.size())<s.teamCount*LootPerSeat;attempt++){
    int x=0,y=0;if(!spot(s,x,y,Items::PICKUP_RADIUS+2,48,sector))break;
    bool separate=true;for(const auto& p:loot)if(dist(x,y,p.x,p.y)<sq(30)){separate=false;break;}if(!separate)continue;
-   int kind=COIN;if(category==1){int slot=int(random(ITEMS));kind=slot==BLACK_HOLE?BLACK_HOLE_LOOT:slot;if(random(3)==0)kind=AUTO_BASE+int(random(Items::COUNT));if(kind==AUTO_BASE+Items::RESET&&s.items->resetSpawned)kind=AUTO_BASE+Items::CAUSAL;if(kind==AUTO_BASE+Items::RESET)s.items->resetSpawned=true;}
+   int kind=COIN;if(category==1){int slot=int(random(ITEMS));kind=slot==BLACK_HOLE?BLACK_HOLE_LOOT:slot==EVAPORATE?EVAPORATE_LOOT:slot;if(random(3)==0){int autoK=int(random(Items::COUNT));kind=autoK==Items::DEATH?EVAPORATE_LOOT:AUTO_BASE+autoK;}if(kind==AUTO_BASE+Items::RESET&&s.items->resetSpawned)kind=AUTO_BASE+Items::CAUSAL;if(kind==AUTO_BASE+Items::RESET)s.items->resetSpawned=true;}
    loot.push_back({++sequence,kind,x,y,clock});count++;
   }
  }
@@ -102,13 +103,20 @@ bool Expedition::blockedByLoot(int x,int y)const{
 }
 int Expedition::moves(const State& s,Dot& d)const{
  if(cutoff>=0||s.items->warmup>0||frozen(d))return 0;
- d.expeditionSpeed+=ShoesPercent[seats[d.team].shoes];
+ int extra=ShoesPercent[seats[d.team].shoes];
+ if(s.modes&&s.modes->flags!=0){
+  int pct=s.modes->speedPercent(s,d,extra);
+  d.expeditionSpeed+=uint16_t(pct);
+  int n=0;while(d.expeditionSpeed>=100){d.expeditionSpeed-=100;n++;}return n;
+ }
+ d.expeditionSpeed+=extra;
  int n=1;if(d.expeditionSpeed>=100){d.expeditionSpeed-=100;n++;}return n;
 }
 void Expedition::contact(State& s,Dot& defender,Dot& attacker){
  if(attacker.team==defender.team||frozen(attacker)||cutoff>=0)return;
  int attack=100;if(s.operations->sites.size()>1&&s.operations->sites[1].owner==attacker.team&&!s.operations->sites[1].contested)attack=AttackPercent;
  int defense=ArmorPercent[seats[defender.team].armor]*(inHome(s,defender)?2:1);
+ if(s.modes&&s.modes->handleContact(s,defender,attacker,attack,defense))return;
  // Thousandth-health accumulator: even maximum 2.6x defense takes damage.
  defender.expeditionDamage+=uint16_t(750*attack/defense);
  while(defender.expeditionDamage>=1000){defender.expeditionDamage-=1000;if(--defender.health==0){
@@ -187,6 +195,10 @@ void Expedition::bots(State& s){
  for(int t=0;t<s.teamCount;t++){
   auto& seat=seats[t];if(!seat.bot||s.players[t].score<=0)continue;
   if(s.items->stock[t][CLEANSE]&&(s.items->active(t,Items::FREEZE)||s.items->pulling(t)))command(s,t,seat.lastCommand+1,CLEANSE,3,0,0);
+  if(s.items->stock[t][EVAPORATE]&&s.items->ready[t][EVAPORATE]<=clock&&!s.items->active(t,Items::FREEZE)){
+   bool worthy=false;for(int e=0;e<s.teamCount;e++)if(!s.allied(t,e)&&s.players[e].score>=180){worthy=true;break;}
+   if(worthy)command(s,t,seat.lastCommand+1,EVAPORATE,3,0,0);
+  }
   if(seat.coins>=40){int eq=seat.shoes<=seat.armor?0:1;purchase(s,t,seat.lastCommand+1,eq);}
   // AI uses the same public pickups/sites and sensed opponents as players.
   auto own=s.operations->groups[t][0];if(!own.count)continue;int tx=own.x,ty=own.y,best=0x3fffffff;
@@ -238,5 +250,6 @@ std::vector<int> Expedition::snapshot(const State& s,int viewer,bool authority)c
 uint64_t Expedition::hash(const State& s)const{
  uint64_t h=1469598103934665603ull;auto mix=[&](int v){h^=uint32_t(v);h*=1099511628211ull;};
  mix(rng);mix(sequence);mix(nextLoot);mix(nextAI);for(const auto& p:loot){mix(p.hp);mix(p.eater);for(int v:p.damage)mix(v);}for(int v:snapshot(s,-1,true))mix(v);
+ for(int t=0;t<s.teamCount;t++){mix(s.items->stock[t][Items::EVAPORATE_SLOT]);mix(s.items->ready[t][Items::EVAPORATE_SLOT]);}
  for(auto d:s.dots){mix(d->expeditionDamage);mix(d->expeditionSpeed);mix(d->freezeUntil);mix(d->freezeImmuneUntil);}return h;
 }

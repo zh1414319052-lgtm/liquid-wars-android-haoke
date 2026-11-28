@@ -10,11 +10,11 @@ class State;
 class Items {
 public:
  enum Kind { DOUBLE, QUARRY, FREEZE, TELEPORT, RESET, PHASE, INVINCIBLE, DEATH, FRIEND, ANTIGROW, ROCKSEAL, THAW, ANCHOR, CAUSAL, PHASENAIL, SHATTER, WARD, LIBERTY, INVISIBLE, REVEAL, COUNT };
- static constexpr int ACTIVE_FREEZE=20,ACTIVE_CLEANSE=21,ACTIVE_BLACK_HOLE=22,ACTIVE_COUNT=3,STOCK_CAP=10;
- static constexpr int BLACK_HOLE_SLOT=2,BLACK_HOLE_MS=10000,BLACK_HOLE_RADIUS=6;
+ static constexpr int ACTIVE_FREEZE=20,ACTIVE_CLEANSE=21,ACTIVE_BLACK_HOLE=22,ACTIVE_EVAPORATE=23,ACTIVE_COUNT=4,STOCK_CAP=10;
+ static constexpr int BLACK_HOLE_SLOT=2,EVAPORATE_SLOT=3,BLACK_HOLE_MS=10000,BLACK_HOLE_RADIUS=6;
  static constexpr int BLACK_HOLE_WARNING_MS=1500,BLACK_HOLE_RAMP_MS=1000;
- static constexpr int BLACK_HOLE_FACTS=0x4c574248;
- static constexpr int FREEZE_MS=10000,FREEZE_COOLDOWN=30000,CLEANSE_MS=6000,CLEANSE_COOLDOWN=8000,THAW_GRACE=5000;
+ static constexpr int BLACK_HOLE_FACTS=0x4c574248,EVAP_FACTS=0x4c574556;
+ static constexpr int FREEZE_MS=10000,FREEZE_COOLDOWN=30000,CLEANSE_MS=6000,CLEANSE_COOLDOWN=8000,THAW_GRACE=5000,EVAPORATE_COOLDOWN=45000;
  std::array<std::array<int,ACTIVE_COUNT>,MAX_TEAMS> stock{},ready{};
  int holeStart=0,holeUntil=0,holeAbsorbed=0,lastHoleAbsorb=-1;
  std::array<bool,MAX_TEAMS> holeExempt{};
@@ -28,7 +28,7 @@ public:
  std::array<int,MAX_TEAMS> immunity{},activeSerial{},activeResult{};
  std::array<std::deque<int>,MAX_TEAMS> activeSeen;
  bool rewindPending=false;
- bool pickupAllowed(int team,int kind)const{return kind>=0&&(kind<COUNT||(kind<COUNT+ACTIVE_COUNT&&stock[team][kind-COUNT]<STOCK_CAP));}
+ bool pickupAllowed(int team,int kind)const{return kind>=0&&(kind==DEATH?stock[team][EVAPORATE_SLOT]<STOCK_CAP:kind<COUNT||(kind<COUNT+ACTIVE_COUNT&&stock[team][kind-COUNT]<STOCK_CAP));}
  int activate(State&,int team,int serial,int kind);
  void freezeEnemies(State&,int team,int duration);
  void thaw(State&,int team,int duration);

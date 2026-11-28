@@ -30,6 +30,7 @@
 #include "items.hpp"
 #include "operations.hpp"
 class Expedition;
+class ModesExt;
 
 class State {
     public:
@@ -38,6 +39,7 @@ class State {
         const int teamCount;
         const bool expeditionMode;
         Expedition* expedition=nullptr;
+        ModesExt* modes=nullptr;
         bool currentlyDrawing;
         float timeSidebar;
         int displayWidth;

@@ -15,10 +15,11 @@
     <string name="notes_close">Close</string>
     <string name="notes_first_only">Shown once for this version. Reopen from “What’s new”.</string>
     <string name="notes_changes">This update</string>
-    <string name="notes_changes_body">• Both larger sticks control the same follow point. Map touches do not command in stick mode.\n• Use Settings beside Help to resize, reposition and adjust stick sensitivity, then save or restore defaults.\n• Settings persist across matches, restarts and in-place app updates; existing game rules are unchanged.</string>
+    <string name="notes_changes_body">• Four new optional tactical modes: King Core (reinforced high-defense King), 3D strategic terrain &amp; shrinking tidal storm, 3D live fog-of-war clouds, and 3-pick-1 opening Liquid Genes.\n• Death Time is reworked into Half Evaporate — a 4th active slot item (Classic &amp; 3D) that instantly halves every non-invincible enemy army by 50% (preserving Kings), 45s cooldown.\n• Added 2D Item Guide Sandbox Tryout plus 3D visual clarity, VFX layering, and HUD layout refinements.</string>
     <string name="notes_tips">Item tips · classic and 3D</string>
     <string name="notes_freeze">Freeze — tap to freeze every enemy for 10 seconds. No target selection needed.</string>
     <string name="notes_cleanse">Cleanse — works even while frozen. Immediately unfreezes your army and removes black hole attraction.</string>
     <string name="notes_blackhole">Black hole — appears at the map center for 10 seconds and attracts everyone, including you. Nearby units are pulled faster; obstacles still block them. Use Cleanse to escape the pull.</string>
+    <string name="notes_evaporate">Half Evaporate — tap to instantly remove 50% of every non-invincible enemy army (preserving Kings), 45s cooldown. Death Ward blocks once.</string>
     <string name="notes_stock">Each active item stacks up to 10. Each use consumes one. Collect them before you need them.</string>
 </resources>

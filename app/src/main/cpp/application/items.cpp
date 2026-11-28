@@ -3,6 +3,7 @@
 #include "state.hpp"
 #include "combat.hpp"
 #include "expedition.hpp"
+#include "modes_ext.hpp"
 #include <algorithm>
 #include <climits>
 #include <cmath>
@@ -49,6 +50,7 @@ void Items::rewind(State& s){
  stock={};ready={};immunity={};activeSerial={};activeResult={};activeSeen={};rewindPending=false;
  holeStart=holeUntil=holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);audioCaptures.fill(0);
  if(s.expedition){auto bots=s.expedition->seats;delete s.expedition;s.expedition=new Expedition(s,int(randomState));for(int t=0;t<s.teamCount;t++)s.expedition->seats[t].bot=bots[t].bot;}
+ if(s.modes)s.modes->onRewind(s);
 
 }
 void Items::spawnPair(State& s){
@@ -100,7 +102,19 @@ void Items::begin(State& s){
   nextWave=hasPickups()?-1:elapsed+1000;
  }
 }
-int Items::moves(const State& s,Dot& d)const{if(enabled&&(warmup>0||active(d.team,FREEZE)))return 0;return s.expedition?s.expedition->moves(s,d):1;}
+int Items::moves(const State& s,Dot& d)const{
+ if(enabled&&(warmup>0||active(d.team,FREEZE)))return 0;
+ if(s.expedition)return s.expedition->moves(s,d);
+ if(s.modes&&s.modes->flags!=0){
+  int pct=s.modes->speedPercent(s,d,0);
+  if(pct!=100){
+   d.expeditionSpeed+=uint16_t(pct);
+   int n=0;while(d.expeditionSpeed>=100){d.expeditionSpeed-=100;n++;}
+   return n;
+  }
+ }
+ return 1;
+}
 
 bool Items::pull(State& s,Dot& d){
  const int pullAge=elapsed-holeStart-BLACK_HOLE_WARNING_MS;
@@ -110,9 +124,12 @@ bool Items::pull(State& s,Dot& d){
  const auto open=[&](int x,int y){return !s.map->isWall(x,y)&&!blockedByPickup(x,y)&&(!s.expedition||!s.expedition->blockedByLoot(x,y));};
  const auto inCore=[&](){return square(cx-d.x)+square(cy-d.y)<=square(BLACK_HOLE_RADIUS)&&open(d.x,d.y);};
  const auto absorb=[&](){
+  const bool wasKing=d.isKing;const int lostTeam=d.team;
   s.field[d.x][d.y]=nullptr;--s.players[d.team].score;
   ++holeAbsorbed;lastHoleAbsorb=elapsed;
-  delete &d;return true;
+  delete &d;
+  if(wasKing&&s.modes)s.modes->onKingLostToHazard(s,lostTeam);
+  return true;
  };
  if(inCore())return absorb();
 
@@ -157,7 +174,7 @@ void Items::contact(State& s,Dot& defender,Dot& attacker){
  if(enabled){until[defender.team][INVISIBLE]=0;until[attacker.team][INVISIBLE]=0;if(active(defender.team,INVINCIBLE))return;}
  int before=defender.team;
  if(s.expedition)s.expedition->contact(s,defender,attacker);
- else combat::contact(defender,attacker.team,s.players);
+ else if(!s.modes||!s.modes->handleContact(s,defender,attacker,100,100))combat::contact(defender,attacker.team,s.players);
  if(defender.team!=before){defender.squad=attacker.squad;++audioCaptures[attacker.team];++audioCaptures[before];}
 }
 
@@ -203,7 +220,7 @@ void Items::quarry(State& s,int team){if(s.expedition)return;const int W=s.map->
 
 void Items::grant(State& s,int team,int kind,int x,int y){
  if(team<0||team>=s.teamCount||kind<0||kind>=COUNT+ACTIVE_COUNT||s.players[team].score<=0)return;
- if(kind>=COUNT){if(stock[team][kind-COUNT]<STOCK_CAP){stock[team][kind-COUNT]++;emit(kind,team,x,y,1);}return;}
+ if(kind>=COUNT){if(stock[team][kind-COUNT]<STOCK_CAP){stock[team][kind-COUNT]++;emit(kind,team,x,y,kind==ACTIVE_EVAPORATE?0:1);}return;}
  capture(s);int amount=0;
  switch(kind){
  case DOUBLE:amount=grow(s,team,std::min(std::max(1,s.players[team].score/4),std::max(1,s.dotsPerTeam/2)));break;
@@ -211,7 +228,10 @@ void Items::grant(State& s,int team,int kind,int x,int y){
  case FREEZE:freezeEnemies(s,team,EFFECT_MS);break;
  case PHASE:if(opposed(s,team,PHASENAIL)){amount=-1;break;}until[team][PHASE]=elapsed+EFFECT_MS;break;
  case INVINCIBLE:if(opposed(s,team,SHATTER)){amount=-1;break;}until[team][INVINCIBLE]=elapsed+EFFECT_MS;break;
- case TELEPORT:case DEATH:case FRIEND:pending[team]=kind;nonce[team]=(last.serial+1)%30000+1;break;
+ case DEATH:
+  if(stock[team][EVAPORATE_SLOT]<STOCK_CAP){stock[team][EVAPORATE_SLOT]++;emit(ACTIVE_EVAPORATE,team,x,y,0);}
+  return;
+ case TELEPORT:case FRIEND:pending[team]=kind;nonce[team]=(last.serial+1)%30000+1;break;
  case INVISIBLE:if(opposed(s,team,REVEAL)){amount=-1;break;}until[team][INVISIBLE]=elapsed+EFFECT_MS;break;
  case REVEAL:until[team][REVEAL]=elapsed+EFFECT_MS;for(int t=0;t<s.teamCount;t++)if(!s.allied(team,t))until[t][INVISIBLE]=0;break;
  case RESET:resetSpawned=true;if(opposed(s,team,CAUSAL)){amount=-1;break;}if(s.expedition)rewindPending=true;else rewind(s);break;
@@ -267,17 +287,25 @@ void Items::deathStrike(State& s,int target){
  int x=0,y=0;for(auto d:s.dots)if(d->team==target){x+=d->x;y+=d->y;}x/=s.players[target].score;y/=s.players[target].score;
  if(active(target,WARD)){until[target][WARD]=0;emit(WARD,target,x,y,1,owner,2);emit(DEATH,owner,x,y,-1,target,5);return;}
  if(active(target,INVINCIBLE)){emit(DEATH,owner,x,y,-1,target,3);return;}
- int loss=s.players[target].score,removed=0;
- std::vector<Dot*> alive;alive.reserve(s.dots.size());for(auto d:s.dots)if(d->team==target&&removed<loss){s.field[d->x][d->y]=nullptr;delete d;removed++;}else alive.push_back(d);
- s.dots.swap(alive);s.players[target].score-=removed;until[target].fill(0);pending[target]=0;quarryBudget[target]=0;s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);emit(DEATH,owner,x,y,removed,target,2);
+ int loss=s.players[target].score/2,removed=0,seen=0;
+ if(loss<=0)return;
+ std::vector<Dot*> alive;alive.reserve(s.dots.size());
+ for(auto d:s.dots){
+  if(d->team==target&&!d->isKing&&removed<loss&&((seen++&1)==0||s.players[target].score-seen<=loss-removed)){
+   s.field[d->x][d->y]=nullptr;delete d;removed++;
+  }else alive.push_back(d);
+ }
+ s.dots.swap(alive);s.players[target].score-=removed;s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);emit(DEATH,owner,x,y,removed,target,2);
 }
 void Items::end(State& s){if(!enabled||warmup>0)return;if(s.expedition)s.expedition->end(s);if(elapsed/STEP_MS%14==0)for(int t=0;t<s.teamCount;t++)if(active(t,QUARRY))quarry(s,t);if(!s.expedition)collect(s);
- if(warmup==0&&wave>0&&!hasPickups()&&nextWave<0)nextWave=elapsed+STEP_MS;
+ bool sandbox=s.modes&&(s.modes->flags&ModesExt::FLAG_SANDBOX)!=0;
+ if(!sandbox&&warmup==0&&wave>0&&!hasPickups()&&nextWave<0)nextWave=elapsed+STEP_MS;
  if(s.points.size()!=s.dots.size()*3){s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);}}
 
 void Items::freezeEnemies(State& s,int team,int duration){
  for(int t=0;t<s.teamCount;t++)if(!s.allied(team,t)&&s.players[t].score>0&&!protectedBy(s,t,THAW)&&immunity[t]<=elapsed&&!active(t,FREEZE)){
-  until[t][FREEZE]=elapsed+duration;immunity[t]=elapsed+duration+THAW_GRACE;
+  int dur=s.modes?s.modes->freezeDuration(t,duration):duration;
+  until[t][FREEZE]=elapsed+dur;immunity[t]=elapsed+dur+THAW_GRACE;
  }
  for(auto d:s.dots){d->freezeUntil=until[d->team][FREEZE];d->freezeImmuneUntil=immunity[d->team];}
 }
@@ -294,30 +322,73 @@ int Items::activate(State& s,int team,int serial,int kind){
  if(s.players[team].score<=0||(s.expedition&&s.expedition->cutoff>=0))return result(Expedition::FINISHED);
  if(!stock[team][kind])return result(Expedition::EMPTY);
  if(ready[team][kind]>elapsed)return result(Expedition::COOLDOWN);
- int x=0,y=0,cooldown=0;
+ int x=0,y=0,cooldown=0,evapTotal=0;
  if(kind==0){if(active(team,FREEZE))return result(Expedition::BLOCKED);freezeEnemies(s,team,FREEZE_MS);cooldown=FREEZE_COOLDOWN;}
  else if(kind==1){
   thaw(s,team,CLEANSE_MS);
   if(pulling(team)){holeExempt[team]=true;resetPullOffsets(s,team);}
   cooldown=CLEANSE_COOLDOWN;
- }else{
+ }else if(kind==BLACK_HOLE_SLOT){
   if(active(team,FREEZE)||blackHoleActive()||warmup>0)return result(Expedition::BLOCKED);
   holeStart=elapsed;holeUntil=elapsed+BLACK_HOLE_MS;holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);
   x=s.map->width/2;y=s.map->height/2;
+ }else{
+  if(active(team,FREEZE)||warmup>0)return result(Expedition::BLOCKED);
+  std::array<int,MAX_TEAMS> targetLoss{},targetRemoved{},targetSeen{},sumX{},sumY{},cnt{};
+  bool anyValid=false;
+  for(auto d:s.dots){if(d->team<s.teamCount){sumX[d->team]+=d->x;sumY[d->team]+=d->y;cnt[d->team]++;}}
+  for(int e=0;e<s.teamCount;e++){
+   if(s.allied(team,e)||s.players[e].score<=1)continue;
+   int ex=cnt[e]?sumX[e]/cnt[e]:s.map->width/2,ey=cnt[e]?sumY[e]/cnt[e]:s.map->height/2;
+   if(active(e,INVINCIBLE)){emit(DEATH,team,ex,ey,-1,e,3);continue;}
+   if(active(e,WARD)){until[e][WARD]=0;emit(WARD,e,ex,ey,1,team,2);emit(DEATH,team,ex,ey,-1,e,5);anyValid=true;continue;}
+   int loss=s.players[e].score/2;
+   if(loss>0){targetLoss[e]=loss;anyValid=true;}
+  }
+  if(!anyValid)return result(Expedition::BLOCKED);
+  std::vector<Dot*> alive;alive.reserve(s.dots.size());
+  for(auto d:s.dots){
+   int e=d->team;
+   if(e<s.teamCount&&targetLoss[e]>0&&!d->isKing&&targetRemoved[e]<targetLoss[e]){
+    int remTotal=s.players[e].score-targetSeen[e];
+    int need=targetLoss[e]-targetRemoved[e];
+    targetSeen[e]++;
+    if(((targetSeen[e]&1)==1)||remTotal<=need){
+     s.field[d->x][d->y]=nullptr;delete d;targetRemoved[e]++;continue;
+    }
+   }else if(e<s.teamCount&&targetLoss[e]>0){targetSeen[e]++;}
+   alive.push_back(d);
+  }
+  s.dots.swap(alive);
+  for(int e=0;e<s.teamCount;e++){
+   if(targetRemoved[e]>0){
+    s.players[e].score-=targetRemoved[e];
+    evapTotal+=targetRemoved[e];
+    int ex=cnt[e]?sumX[e]/cnt[e]:s.map->width/2,ey=cnt[e]?sumY[e]/cnt[e]:s.map->height/2;
+    emit(DEATH,team,ex,ey,targetRemoved[e],e,2);
+   }
+  }
+  s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);
+  if(cnt[team]>0){x=sumX[team]/cnt[team];y=sumY[team]/cnt[team];}
+  cooldown=EVAPORATE_COOLDOWN;
  }
  stock[team][kind]--;ready[team][kind]=elapsed+cooldown;
- emit(COUNT+kind,team,x,y,0,-1,2);return result(Expedition::OK);
+ emit(COUNT+kind,team,x,y,evapTotal,-1,2);return result(Expedition::OK);
 }
 void Items::appendBlackHoleFacts(std::vector<int>& out,int viewer)const{
  out.insert(out.end(),{BLACK_HOLE_FACTS,holeStart,holeUntil,viewer>=0?stock[viewer][BLACK_HOLE_SLOT]:0,
-                       viewer>=0&&holeExempt[viewer]?1:0,holeAbsorbed,lastHoleAbsorb});
+                       viewer>=0&&holeExempt[viewer]?1:0,holeAbsorbed,lastHoleAbsorb,
+                       viewer>=0?stock[viewer][EVAPORATE_SLOT]:0,viewer>=0?ready[viewer][EVAPORATE_SLOT]:0});
 }
 std::vector<int> Items::activeSnapshot(const State& s,int viewer)const{
  std::vector<int> out{0x4c574131,elapsed,s.teamCount};
  for(int t=0;t<s.teamCount;t++){
   bool own=viewer<0||viewer==t;
   for(int v:{stock[t][0],stock[t][1],ready[t][0],ready[t][1],until[t][FREEZE],immunity[t],activeSerial[t],activeResult[t],stock[t][BLACK_HOLE_SLOT],int(holeExempt[t])})out.push_back(own?v:0);
- }appendBlackHoleFacts(out,viewer);return out;
+ }appendBlackHoleFacts(out,viewer);
+ out.push_back(EVAP_FACTS);
+ for(int t=0;t<s.teamCount;t++){bool own=viewer<0||viewer==t;out.push_back(own?stock[t][EVAPORATE_SLOT]:0);out.push_back(own?ready[t][EVAPORATE_SLOT]:0);}
+ return out;
 }
 std::vector<int> Items::snapshot(const State& s)const{const int W=s.map->width,H=s.map->height;[[maybe_unused]] const int N=W*H;
  std::vector<int> out={elapsed,nextWave,wave,int(s.dots.size()),MAX_PARTICLES,s.map->revision(),last.serial,last.kind,last.team,last.x,last.y,last.amount,last.at,s.players[0].score,s.players[1].score,s.players[2].score,s.players[3].score,s.players[4].score,s.players[5].score};

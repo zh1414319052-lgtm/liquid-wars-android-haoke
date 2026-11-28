@@ -6,8 +6,8 @@ import android.graphics.*;
 
 /** Shared active-item presentation. Only authority snapshots change inventory. */
 final class ActiveSlots {
-    static final int COUNT = 3, BLACK_HOLE = 2, WIDTH = 208;
-    private static final int STRIDE = 10, MARKER = 0x4c574131;
+    static final int COUNT = 4, BLACK_HOLE = 2, EVAPORATE = 3, WIDTH = 238;
+    private static final int STRIDE = 10, MARKER = 0x4c574131, EVAP_MARKER = 0x4c574556, SLOT_W = 52, SLOT_STEP = 57;
     private final Paint paint = new Paint(3);
     private final RectF bounds = new RectF();
     private final Bitmap[] icons;
@@ -18,7 +18,7 @@ final class ActiveSlots {
     ActiveSlots(Context context) {
         paint.setTypeface(Typeface.createFromAsset(context.getAssets(), "fonts/NotoSansSC-Intro.ttf"));
         icons = new Bitmap[]{BlackHoleVisual.load(context, "freeze"), BlackHoleVisual.load(context, "cleanse"),
-                BlackHoleVisual.load(context, "black-hole")};
+                BlackHoleVisual.load(context, "black-hole"), BlackHoleVisual.load(context, "death")};
     }
 
     Bitmap blackHoleIcon() { return icons[BLACK_HOLE]; }
@@ -37,12 +37,18 @@ final class ActiveSlots {
         for (int b = data.length - 3; b >= 209; b--) {
             if (data[b] != MARKER) continue;
             int teams = data[b + 2], at = b + 3 + team * STRIDE, footer = b + 3 + teams * STRIDE;
-            if (teams < 2 || teams > 10 || team < 0 || team >= teams || footer + 6 >= data.length
+            if (teams < 2 || teams > 10 || team < 0 || team >= teams || footer + 8 >= data.length
                     || data[footer] != BlackHoleVisual.FACTS) continue;
             int time = data[b + 1];
             set(data[at], data[at + 1], data[at + 2] - time, data[at + 3] - time,
                     data[at + 4] - time, data[at + 5] - time);
             setHole(data[at + 8], data[footer + 1], data[footer + 2], time, data[at + 9] != 0);
+            int evapBlock = footer + 9;
+            if (evapBlock + teams * 2 < data.length && data[evapBlock] == EVAP_MARKER) {
+                setEvaporate(data[evapBlock + 1 + team * 2], data[evapBlock + 2 + team * 2], time);
+            } else {
+                setEvaporate(data[footer + 7], data[footer + 8], time);
+            }
             holeAbsorbed = data[footer + 5]; lastHoleAbsorb = data[footer + 6];
             return;
         }
@@ -53,6 +59,7 @@ final class ActiveSlots {
         set(snap.bag(team, 0), snap.bag(team, 1), snap.cooldown(team, 0), snap.cooldown(team, 1),
                 snap.raw[a + 27] - snap.time, snap.raw[a + 30] - snap.time);
         setHole(snap.holeStock, snap.holeStart, snap.holeUntil, snap.time, snap.holeExempt);
+        setEvaporate(snap.evapStock, snap.evapReady, snap.time);
         holeAbsorbed = snap.holeAbsorbed; lastHoleAbsorb = snap.lastHoleAbsorb;
     }
 
@@ -68,10 +75,15 @@ final class ActiveSlots {
         cooldown[BLACK_HOLE] = Math.max(0, until - time);
     }
 
+    private void setEvaporate(int stock, int readyAt, int time) {
+        count[EVAPORATE] = stock;
+        cooldown[EVAPORATE] = Math.max(0, readyAt - time);
+    }
+
     static int hit(float x, float y, float width, float height) {
         if (y < height - 68 || y > height - 8) return -1;
         float start = width - WIDTH;
-        for (int k = 0; k < COUNT; k++) if (x >= start + k * 66 && x < start + k * 66 + 60) return k;
+        for (int k = 0; k < COUNT; k++) if (x >= start + k * SLOT_STEP && x < start + k * SLOT_STEP + SLOT_W) return k;
         return -1;
     }
 
@@ -86,30 +98,48 @@ final class ActiveSlots {
         float x = width - WIDTH, y = height - 68;
         for (int k = 0; k < COUNT; k++) {
             boolean hole = k == BLACK_HOLE;
+            boolean evap = k == EVAPORATE;
             boolean ready = count[k] > 0 && cooldown[k] == 0 && (k == 1 || frozen == 0);
-            float xx = x + k * 66;
-            paint.setColor(ready ? (hole ? 0xbd503570 : 0xa83b6c60) : 0x88172b32);
-            canvas.drawRoundRect(xx, y, xx + 60, y + 60, 9, 9, paint);
+            float xx = x + k * SLOT_STEP;
+            paint.setColor(ready ? (hole ? 0xbd503570 : evap ? 0xbd732e39 : 0xa83b6c60) : 0x88172b32);
+            canvas.drawRoundRect(xx, y, xx + SLOT_W, y + 60, 9, 9, paint);
             paint.setAlpha(ready ? 255 : 140);
             paint.setFilterBitmap(!hole);
-            bounds.set(xx + 5, y + 3, xx + 43, y + 41);
+            bounds.set(xx + 4, y + 5, xx + 38, y + 39);
             if (icons[k] != null) canvas.drawBitmap(icons[k], null, bounds, paint);
             paint.setAlpha(255);
-            label(canvas, "×" + count[k], xx + 46, y + 16, 12, 0xfff1ecd5);
-            String name = hole ? BattleText.t("黑洞", "Black hole") : k == 0 ? BattleText.t("冻结", "Freeze") : BattleText.t("净化", "Cleanse");
-            label(canvas, name, xx + 30, y + 53, hole ? 11 : 12, 0xffedf3e6);
-            if (cooldown[k] > 0) label(canvas, (cooldown[k] + 999) / 1000 + "s", xx + 30, y + 34, 13, 0xffffd599);
+            label(canvas, "×" + count[k], xx + 40, y + 16, 11, 0xfff1ecd5);
+            String name = hole ? BattleText.t("黑洞", "Hole") : evap ? BattleText.t("蒸发", "Evap")
+                    : k == 0 ? BattleText.t("冻结", "Freeze") : BattleText.t("净化", "Cleanse");
+            label(canvas, name, xx + SLOT_W * 0.5f, y + 53, 11, 0xffedf3e6);
+            if (cooldown[k] > 0) {
+                paint.setColor(0x960e1c22);
+                canvas.drawRoundRect(xx + 6, y + 18, xx + SLOT_W - 6, y + 38, 6, 6, paint);
+                label(canvas, (cooldown[k] + 999) / 1000 + "s", xx + SLOT_W * 0.5f, y + 33, 12, 0xffffdd9e);
+            }
         }
+        String status = null;
+        int statusColor = 0xffe4f7ff;
         if (cooldown[BLACK_HOLE] > 0) {
-            String status = holeExempt ? BattleText.t("黑洞吸引已净化", "Black-hole pull cleansed")
+            status = holeExempt ? BattleText.t("黑洞吸引已净化", "Black-hole pull cleansed")
                     : BattleText.t("黑洞吸引中 · 可净化", "Black-hole pull · Cleanse");
-            label(canvas, status, width - 112, height - 71, 9, 0xffedd9ff);
+            statusColor = 0xffedd9ff;
         } else if (frozen > 0) {
-            label(canvas, BattleText.t("被冻结 ", "Frozen ") + (frozen + 999) / 1000
-                    + BattleText.t("s · 可净化", "s · Cleanse"), width - 112, height - 71, 9, 0xffe4f7ff);
+            status = BattleText.t("被冻结 ", "Frozen ") + (frozen + 999) / 1000
+                    + BattleText.t("s · 可净化", "s · Cleanse");
+            statusColor = 0xffccf2ff;
         } else if (immune > 0) {
-            label(canvas, BattleText.t("免冻 ", "Immune ") + (immune + 999) / 1000 + "s",
-                    width - 112, height - 71, 9, 0xffc9eee1);
+            status = BattleText.t("免冻 ", "Immune ") + (immune + 999) / 1000 + "s";
+            statusColor = 0xffb8f2dc;
+        }
+        if (status != null) {
+            paint.setTextSize(10.5f);
+            float sw = Math.max(94f, paint.measureText(status) + 18f);
+            float sy = GardenSession.expeditionSeats > 0 ? height - 134 : height - 92;
+            float sx = width - 16 - sw;
+            paint.setColor(0xdc14262c);
+            canvas.drawRoundRect(sx, sy, sx + sw, sy + 21, 7, 7, paint);
+            label(canvas, status, sx + sw * 0.5f, sy + 14.5f, 10.5f, statusColor);
         }
     }
 }

@@ -78,4 +78,10 @@ public class NativeInterface {
     public static native void setTimeSidebar(float t);
     public static native void gardenPauseVisual(boolean paused);
     public static native double[] gardenDiagnostics();
+    public static native void configureModes(int flags,int sandboxItem);
+    public static native void selectGene(int team,int geneId);
+    public static native boolean spawnSandboxItem(int kind);
+    public static native int[] modesSnapshot();
+    public static native byte[] godotFog(int lastVersion);
+    public static native float[] godotStorm();
 }

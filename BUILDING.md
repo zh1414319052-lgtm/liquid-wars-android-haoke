@@ -1,4 +1,4 @@
-# 构建 / Build 2.13 (86)
+# 构建 / Build 2.14 (87)
 
 JDK 21、Android SDK 35 / build-tools 35.0.1、NDK 28.2.13676358、项目自带 Gradle wrapper。Godot Android 依赖为 4.7.2.stable；minSdk 26、targetSdk 34。仅设置本进程 JAVA_HOME / ANDROID_HOME，或使用不提交的 local.properties。
 

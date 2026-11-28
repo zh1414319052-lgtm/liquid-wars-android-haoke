@@ -65,7 +65,52 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
         initButtons();
         com.xenris.liquidwarsos.OperationMode.bind(this,true,null);
         com.xenris.liquidwarsos.ui.DifficultyPicker.bind(this, false, null);
+        initTacticalChecks();
         if(getIntent().getBooleanExtra("spectatorSetup",false))((android.widget.TextView)findViewById(R.id.start_button)).setText(R.string.model_spectate);
+    }
+
+    private int classicModeFlags;
+
+    private void initTacticalChecks() {
+        classicModeFlags = com.xenris.liquidwarsos.TacticalModes.loadClassicFlags(this);
+        View hint = findViewById(R.id.map_count_hint);
+        View row = hint == null ? null : (View) hint.getParent();
+        if (row == null || !(row.getParent() instanceof android.widget.LinearLayout)) return;
+        android.widget.LinearLayout container = (android.widget.LinearLayout) row.getParent();
+        android.graphics.Typeface font = android.graphics.Typeface.createFromAsset(getAssets(), "fonts/NotoSansSC-Lobby600.ttf");
+        float dp = getResources().getDisplayMetrics().density;
+
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setPadding(Math.round(4 * dp), Math.round(8 * dp), Math.round(4 * dp), Math.round(4 * dp));
+
+        android.widget.CheckBox cbKing = new android.widget.CheckBox(this);
+        cbKing.setTypeface(font);
+        cbKing.setTextSize(12.5f);
+        cbKing.setTextColor(0xffe1ece7);
+        cbKing.setText(com.xenris.liquidwarsos.BattleText.t("擒王模式（王核）· 吞噬敌王核令其全军归降", "King Core Mode · Capture rival King to win their army"));
+        cbKing.setChecked((classicModeFlags & com.xenris.liquidwarsos.TacticalModes.FLAG_KING) != 0);
+        cbKing.setOnCheckedChangeListener((b, c) -> {
+            if (c) classicModeFlags |= com.xenris.liquidwarsos.TacticalModes.FLAG_KING;
+            else classicModeFlags &= ~com.xenris.liquidwarsos.TacticalModes.FLAG_KING;
+            com.xenris.liquidwarsos.TacticalModes.saveClassicFlags(this, classicModeFlags);
+        });
+        box.addView(cbKing);
+
+        android.widget.CheckBox cbGene = new android.widget.CheckBox(this);
+        cbGene.setTypeface(font);
+        cbGene.setTextSize(12.5f);
+        cbGene.setTextColor(0xffe1ece7);
+        cbGene.setText(com.xenris.liquidwarsos.BattleText.t("开局液态基因（3选1）· 每局随机 3 选 1 被动特性", "Liquid Gene (Pick 1 of 3) · Pick a passive trait at start"));
+        cbGene.setChecked((classicModeFlags & com.xenris.liquidwarsos.TacticalModes.FLAG_GENE) != 0);
+        cbGene.setOnCheckedChangeListener((b, c) -> {
+            if (c) classicModeFlags |= com.xenris.liquidwarsos.TacticalModes.FLAG_GENE;
+            else classicModeFlags &= ~com.xenris.liquidwarsos.TacticalModes.FLAG_GENE;
+            com.xenris.liquidwarsos.TacticalModes.saveClassicFlags(this, classicModeFlags);
+        });
+        box.addView(cbGene);
+
+        container.addView(box);
     }
 
     @Override
@@ -124,6 +169,7 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
         startingMatch = true;
         StaticBits.alliances=com.xenris.liquidwarsos.AllianceSettings.load(this);
         Intent intent = new Intent(this, GameActivity.class);
+        intent.putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS, classicModeFlags);
         startActivity(intent);
     }
 

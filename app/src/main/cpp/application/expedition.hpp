@@ -9,9 +9,9 @@ class State;class Dot;
 // New-mode rules live beside the original simulation, never in Godot/Java.
 class Expedition {
 public:
- enum Item {FREEZE,CLEANSE,BLACK_HOLE,ITEMS};
- static constexpr int COIN_KIND=2,AUTO_BASE=3,BLACK_HOLE_LOOT=23;
- static constexpr int activeSlotForLoot(int kind){return kind==BLACK_HOLE_LOOT?BLACK_HOLE:kind>=0&&kind<COIN_KIND?kind:-1;}
+ enum Item {FREEZE,CLEANSE,BLACK_HOLE,EVAPORATE,ITEMS};
+ static constexpr int COIN_KIND=2,AUTO_BASE=3,BLACK_HOLE_LOOT=23,EVAPORATE_LOOT=24;
+ static constexpr int activeSlotForLoot(int kind){return kind==BLACK_HOLE_LOOT?BLACK_HOLE:kind==EVAPORATE_LOOT?EVAPORATE:kind>=0&&kind<COIN_KIND?kind:-1;}
  enum Result {OK,EMPTY,COOLDOWN,INVALID,OUT_OF_RANGE,BLOCKED,NO_SPACE,NO_COINS,MAX_LEVEL,FINISHED,STALE};
  static constexpr int PROTOCOL=193,HOME_RADIUS=expedition_balance::HomeRadius,SIGHT=expedition_balance::SightRadius,MAX_LEVELS=3;
  struct Seat {

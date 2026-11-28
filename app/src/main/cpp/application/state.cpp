@@ -21,6 +21,7 @@
 #include "garden3d.hpp"
 #include <climits>
 #include "expedition.hpp"
+#include "modes_ext.hpp"
 
 State* state;
 
@@ -60,9 +61,11 @@ State::State(int team, int mapId, int seed, int dotsPerTeam, bool garden,int exp
     if(garden3D)items->nextWave=INT_MAX; // This local visual slice has no random items.
     operations=new Operations(*this);
     if(expeditionMode)expedition=new Expedition(*this,seed);
+    modes=new ModesExt(seed);
 }
 
 State::~State() {
+    delete modes;
     delete expedition;
     for(auto dot:dots)delete dot;
     delete items;

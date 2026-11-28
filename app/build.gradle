@@ -24,8 +24,8 @@ android {
         manifestPlaceholders = [appLabel: project.hasProperty('gardenQa186') ? '@string/qa_app_name' : '@string/app_name']
         minSdk 26
         targetSdk 34
-        versionName "2.13"
-        versionCode 86
+        versionName "2.14"
+        versionCode 87
         resValue "string", "ui_version", versionName
         resourceConfigurations += ["en", "zh", "b+zh+Hant"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

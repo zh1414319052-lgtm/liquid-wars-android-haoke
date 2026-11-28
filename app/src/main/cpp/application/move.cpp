@@ -18,6 +18,7 @@
 #include "move.hpp"
 #include "combat.hpp"
 #include "expedition.hpp"
+#include "modes_ext.hpp"
 
 void Move::stepDots() {
     state->items->begin(*state);
@@ -38,6 +39,7 @@ void Move::stepDots() {
         for(int n=0;n<moves;n++)moveDotToward(dot, player,n==0);
     }
     if(survivors!=count)state->dots.resize(survivors);
+    if(state->modes)state->modes->step(*state);
     state->items->end(*state);
 }
 
@@ -201,9 +203,13 @@ void Move::moveDotToward(Dot* dot, const Player* player,bool allowContact) {
     nx = dot->x + dx;
     ny = dot->y + dy;
     if(state->items->canEnter(*state,dot->team,nx,ny) && (state->field[nx][ny]->team == dot->team)) {
-        if(state->field[nx][ny]->health < MAX_HEALTH) {
+        Dot* ally = state->field[nx][ny];
+        if(ally->isKing && ally->kingHp < ally->kingMaxHp) {
+            if((state->moveRandom->next() % 100) > 95 && state->modes)
+                state->modes->onDotHealedNeighbor(*state, *ally);
+        } else if(ally->health < MAX_HEALTH) {
             if((state->moveRandom->next() % 100) > 95)
-                state->field[nx][ny]->health++;
+                ally->health++;
         }
         return;
     }

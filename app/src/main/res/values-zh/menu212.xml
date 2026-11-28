@@ -11,10 +11,11 @@
     <string name="notes_close">关闭</string>
     <string name="notes_first_only">本版本首次启动时显示，可从主菜单“更新说明”再次查看。</string>
     <string name="notes_changes">本次调整</string>
-    <string name="notes_changes_body">• 左右加大摇杆共用原跟随触点，摇杆模式下地图点击不再指挥粒子。\n• 帮助右侧「设置」可调节摇杆大小与灵敏度、拖动位置，支持保存、取消与恢复默认。\n• 大小、位置与灵敏度跨对局和覆盖升级保存，现有玩法保持不变。</string>
+    <string name="notes_changes_body">• 新增四大可选战术玩法：擒王模式（强化双倍防御王核）、3D 战略地形与潮汐安全圈收缩、3D 实时战争迷雾云层、开局液态基因（3 选 1）。\n• 「死亡时间」重做并更名为「半数蒸发」主动道具（经典与 3D 通用），入右下角第 4 槽，一键削减场上所有非无敌敌军 50% 数量（保留王核），冷却 45 秒。\n• 新增 2D 道具图鉴「沙盒试用」入口，可逐一实战体验全部道具；持续优化 3D 画面护眼清晰度、特效层次与 HUD 防遮挡布局。</string>
     <string name="notes_tips">道具使用技巧 · 经典与3D通用</string>
     <string name="notes_freeze">时间冻结：点击后冻结所有敌方行动10秒，无需指定目标。</string>
     <string name="notes_cleanse">净化：被冻住也能使用，立即解除自己的冻结，并解除黑洞引力。建议留一个应急。</string>
     <string name="notes_blackhole">黑洞：在地图中心持续10秒，连自己也会被吸引；越近引力越强，障碍仍会阻挡。注意远离中心，必要时使用净化。</string>
+    <string name="notes_evaporate">半数蒸发：点击后立即削减场上所有非无敌敌军一半数量（50%，保留王核），冷却45秒；替命符可挡一次。</string>
     <string name="notes_stock">主动道具每种最多积累10个，每次使用消耗1个。提前拾取，按需使用。</string>
 </resources>

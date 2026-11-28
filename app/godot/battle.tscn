@@ -18,12 +18,13 @@ far = 600.0
 current = true
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-65,-28,0)
-light_color = Color(1,0.98,0.94,1)
-light_energy = 0.65
+rotation_degrees = Vector3(-48,-34,0)
+light_color = Color(1,0.95,0.86,1)
+light_energy = 0.78
 shadow_enabled = true
-shadow_opacity = 0.72
+shadow_opacity = 0.52
+shadow_blur = 2.4
 directional_shadow_mode = 0
-directional_shadow_max_distance = 550.0
-shadow_bias = 0.1
-shadow_normal_bias = 2.0
+directional_shadow_max_distance = 420.0
+shadow_bias = 0.65
+shadow_normal_bias = 3.2

@@ -36,6 +36,8 @@ class Dot {
         uint16_t expeditionSpeed=0; // Movement cadence, never simulation clock.
         int16_t pullX=0,pullY=0; // Fractions of a cell, at 1/256 resolution.
         int freezeUntil=0,freezeImmuneUntil=0; // Local area effect, per real unit.
+        bool isKing=false;
+        uint16_t kingHp=0,kingMaxHp=0;
         Dot(unsigned short x, unsigned short y, unsigned char team);
         float getRed();
         float getGreen();

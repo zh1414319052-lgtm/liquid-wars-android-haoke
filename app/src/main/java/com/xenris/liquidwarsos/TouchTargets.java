@@ -28,34 +28,58 @@ public final class TouchTargets {
         update(event,viewWidth,viewHeight,xs,ys,null);
     }
     public static void update(MotionEvent event,int viewWidth,int viewHeight,short[] xs,short[] ys,WorldCamera camera){
+        update(event,viewWidth,viewHeight,xs,ys,camera,0f,0f,null,0,false);
+    }
+
+    public static boolean update(MotionEvent event,int viewWidth,int viewHeight,short[] xs,short[] ys,WorldCamera camera,
+                                 float offsetX,float offsetY,int[] allowedPointerIds,int allowedCount,boolean forceEndTouch){
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_CANCEL) {
             // Keep the last primary destination, just as when the last finger is lifted.
             clearFrom(xs, ys, 1);
             if(camera!=null)camera.endTouch();
-            return;
+            return xs[0] >= 0 && ys[0] >= 0;
         }
         if (viewWidth <= 0 || viewHeight <= 0) {
-            return;
+            return false;
         }
 
         if(camera!=null&&action==MotionEvent.ACTION_DOWN)camera.endTouch();
-        if(camera!=null&&(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN))camera.beginTouch(event.getPointerId(event.getActionIndex()));
-        int liftedIndex = action == MotionEvent.ACTION_POINTER_UP ? event.getActionIndex() : -1;
+        int liftedIndex = (!forceEndTouch && action == MotionEvent.ACTION_POINTER_UP) ? event.getActionIndex() : -1;
+        boolean ending = forceEndTouch || action == MotionEvent.ACTION_UP;
         int target = 0;
         for (int pointer = 0; pointer < event.getPointerCount() && target < xs.length; pointer++) {
             if (pointer == liftedIndex) {
                 continue;
             }
-            xs[target] = camera==null?GameViewport.mapX(event.getX(pointer),viewWidth):camera.touchX(event.getX(pointer),viewWidth,event.getPointerId(pointer));
-            ys[target] = camera==null?(short)(MyRenderer.HEIGHT-1-scale(event.getY(pointer),viewHeight,MyRenderer.HEIGHT)):camera.touchY(event.getY(pointer),viewHeight,event.getPointerId(pointer));
-            if(camera!=null)camera.trackTouch(target,event.getPointerId(pointer),event.getX(pointer)/viewWidth,event.getY(pointer)/viewHeight);
+            int pointerId = event.getPointerId(pointer);
+            if (allowedPointerIds != null && !contains(allowedPointerIds, allowedCount, pointerId)) {
+                continue;
+            }
+            float localX = event.getX(pointer) - offsetX;
+            float localY = event.getY(pointer) - offsetY;
+            if(camera!=null&&!ending)camera.beginTouch(pointerId);
+            xs[target] = camera==null?GameViewport.mapX(localX,viewWidth):camera.touchX(localX,viewWidth,pointerId);
+            ys[target] = camera==null?(short)(MyRenderer.HEIGHT-1-scale(localY,viewHeight,MyRenderer.HEIGHT)):camera.touchY(localY,viewHeight,pointerId);
+            if(camera!=null&&!ending)camera.trackTouch(target,pointerId,localX/viewWidth,localY/viewHeight);
             target++;
         }
+        if (target == 0) {
+            return false;
+        }
         clearFrom(xs, ys, target);
-        if(camera!=null)camera.finishTouchTargets(target);
-        if(camera!=null&&action==MotionEvent.ACTION_POINTER_UP)camera.endTouch(event.getPointerId(event.getActionIndex()));
-        if(camera!=null&&action==MotionEvent.ACTION_UP)camera.endTouch();
+        if(camera!=null)camera.finishTouchTargets(ending ? 0 : target);
+        if(camera!=null&&action==MotionEvent.ACTION_POINTER_UP&&!forceEndTouch)camera.endTouch(event.getPointerId(event.getActionIndex()));
+        if(camera!=null&&ending)camera.endTouch();
+        return true;
+    }
+
+    private static boolean contains(int[] ids, int count, int targetId) {
+        int limit = Math.min(count, ids.length);
+        for (int i = 0; i < limit; i++) {
+            if (ids[i] == targetId) return true;
+        }
+        return false;
     }
 
     private static void clearFrom(short[] xs, short[] ys, int fromIndex) {

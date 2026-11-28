@@ -43,7 +43,7 @@ public final class ReleaseNotesHost {
         s.add(body,s.text(activity.getString(R.string.notes_changes),19,MenuSkin.ACCENT,true),18);
         s.add(body,s.text(activity.getString(R.string.notes_changes_body),16,MenuSkin.INK,false),8);
         s.add(body,s.text(activity.getString(R.string.notes_tips),19,MenuSkin.ACCENT,true),18);
-        for(int text:new int[]{R.string.notes_freeze,R.string.notes_cleanse,R.string.notes_blackhole})s.add(body,s.text(activity.getString(text),16,MenuSkin.INK,false),10);
+        for(int text:new int[]{R.string.notes_freeze,R.string.notes_cleanse,R.string.notes_blackhole,R.string.notes_evaporate})s.add(body,s.text(activity.getString(text),16,MenuSkin.INK,false),10);
         s.add(body,s.text(activity.getString(R.string.notes_stock),14,MenuSkin.MUTED,false),14);
         panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         AlertDialog candidate=new AlertDialog.Builder(activity).setView(panel).create();
