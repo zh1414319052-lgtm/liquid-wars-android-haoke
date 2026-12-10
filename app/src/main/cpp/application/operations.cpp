@@ -87,13 +87,181 @@ bool Operations::target(const State& s,const Dot& d,int& x,int& y)const{
  int k=split[d.team]?std::min(2,int(d.squad)):0;const auto& r=routes[d.team][k];if(!r.enabled)return false;
  x=y=-1;if(r.hold||r.points.empty())return true;
  if(r.tracking){x=r.points[0].x;y=r.points[0].y;return true;}
- if(r.goal<0)return true;
- auto end=r.points[r.at];if(std::abs(int(d.x)-end.x)<GRID*2&&std::abs(int(d.y)-end.y)<GRID*2&&clear(s,d.x,d.y,end.x,end.y)){x=end.x;y=end.y;return true;}
- int n=(int(d.y)/GRID)*cols+int(d.x)/GRID;if(n<0||n>=int(nodes.size())||r.distance.size()!=nodes.size())return true;
- // At most five local candidates; no particle performs an individual search.
- const int delta[]={0,1,-1,cols,-cols};int best=-1,value=INF;
- for(int a=0;a<5;a++){int j=n+delta[a];if(j<0||j>=int(nodes.size())||((a==1||a==2)&&j/cols!=n/cols))continue;const auto& p=nodes[j];if(p.x<0||r.distance[j]==INF)continue;int cost=r.distance[j]*4+std::abs(int(d.x)-p.x)+std::abs(int(d.y)-p.y);if(cost<value&&clear(s,d.x,d.y,p.x,p.y)){best=j;value=cost;}}
- if(best>=0){x=nodes[best].x;y=nodes[best].y;}return true;
+ auto end=r.points[r.at];
+ if(r.goal<0){x=end.x;y=end.y;return true;}
+ if(std::abs(int(d.x)-end.x)<GRID*2&&std::abs(int(d.y)-end.y)<GRID*2&&clear(s,d.x,d.y,end.x,end.y)){x=end.x;y=end.y;return true;}
+ int n=(int(d.y)/GRID)*cols+int(d.x)/GRID;
+ if(n<0||n>=int(nodes.size())||r.distance.size()!=nodes.size()){x=end.x;y=end.y;return true;}
+ // Check 3x3 neighborhood (including diagonals) for line-of-sight flow step.
+ int cx=n%cols,cy=n/cols;
+ int best=-1,value=INF;
+ int fallbackBest=-1,fallbackValue=INF;
+ for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+  int nx=cx+dx,ny=cy+dy;
+  if(nx<0||nx>=cols||ny<0||ny>=rows)continue;
+  int j=ny*cols+nx;
+  const auto& p=nodes[j];
+  if(p.x<0||r.distance[j]==INF)continue;
+  int cost=r.distance[j]*4+std::abs(int(d.x)-p.x)+std::abs(int(d.y)-p.y);
+  if(cost<fallbackValue){fallbackBest=j;fallbackValue=cost;}
+  if(cost<value&&clear(s,d.x,d.y,p.x,p.y)){best=j;value=cost;}
+ }
+ // Never freeze an active unit in a jagged map edge/crevice by returning (-1,-1).
+ if(best>=0){x=nodes[best].x;y=nodes[best].y;}
+ else if(fallbackBest>=0){x=nodes[fallbackBest].x;y=nodes[fallbackBest].y;}
+ else{x=end.x;y=end.y;}
+ return true;
+}
+
+void Operations::invalidateDirectFlow(int team){
+ if(team<0){
+  for(auto& row:directFlows)for(auto& f:row){f.goalCell=-1;f.builtClock=-10000;}
+ }else if(team<MAX_TEAMS){
+  for(auto& f:directFlows[team]){f.goalCell=-1;f.builtClock=-10000;}
+ }
+}
+
+void Operations::ensureDirectGrid(State& s){
+ const int rev=s.map->revision();
+ const int step=(s.map->width>1600||s.map->height>1000)?32:16;
+ const int c=(s.map->width+step-1)/step,r=(s.map->height+step-1)/step;
+ if(directGrid.terrain==rev&&directGrid.step==step&&directGrid.cols==c&&directGrid.rows==r&&!directGrid.nodes.empty())return;
+ directGrid.step=step;directGrid.cols=c;directGrid.rows=r;directGrid.terrain=rev;
+ directGrid.nodes.assign(size_t(c)*r,Node{});
+ auto wallClear=[&](int x0,int y0,int x1,int y1){
+  int n=std::max(std::abs(x1-x0),std::abs(y1-y0));int px=x0,py=y0;
+  for(int i=0;i<=n;i++){
+   int xx=n?x0+(x1-x0)*i/n:x0,yy=n?y0+(y1-y0)*i/n:y0;
+   if(s.map->isWall(xx,yy))return false;
+   if(xx!=px&&yy!=py&&(s.map->isWall(xx,py)||s.map->isWall(px,yy)))return false;
+   px=xx;py=yy;
+  }
+  return true;
+ };
+ for(int cy=0;cy<r;cy++)for(int cx=0;cx<c;cx++){
+  auto& nd=directGrid.nodes[cy*c+cx];int best=INF;
+  int x0=cx*step,y0=cy*step,x1=std::min(s.map->width,x0+step),y1=std::min(s.map->height,y0+step);
+  int mx=(x0+x1)/2,my=(y0+y1)/2;
+  for(int y=y0;y<y1;y+=2)for(int x=x0;x<x1;x+=2){
+   if(s.map->isWall(x,y))continue;
+   int sc=sq(x-mx)+sq(y-my);
+   if(sc<best){best=sc;nd.x=short(x);nd.y=short(y);}
+  }
+  if(nd.x<0){
+   for(int y=y0;y<y1;y++)for(int x=x0;x<x1;x++){
+    if(s.map->isWall(x,y))continue;
+    int sc=sq(x-mx)+sq(y-my);
+    if(sc<best){best=sc;nd.x=short(x);nd.y=short(y);}
+   }
+  }
+ }
+ const int dx4[]={1,-1,0,0},dy4[]={0,0,1,-1};
+ for(int cy=0;cy<r;cy++)for(int cx=0;cx<c;cx++){
+  int i=cy*c+cx;auto& a=directGrid.nodes[i];if(a.x<0)continue;
+  for(int k=0;k<4;k++){
+   int nx=cx+dx4[k],ny=cy+dy4[k];
+   if(nx<0||nx>=c||ny<0||ny>=r)continue;
+   const auto& b=directGrid.nodes[ny*c+nx];
+   if(b.x>=0&&wallClear(a.x,a.y,b.x,b.y))a.edges|=1u<<k;
+  }
+ }
+ invalidateDirectFlow(-1);
+}
+
+int Operations::directNodeAt(const State& s,int x,int y)const{
+ if(directGrid.nodes.empty()||directGrid.cols<=0||directGrid.rows<=0)return -1;
+ int cx=std::max(0,std::min(directGrid.cols-1,x/directGrid.step));
+ int cy=std::max(0,std::min(directGrid.rows-1,y/directGrid.step));
+ int direct=cy*directGrid.cols+cx;
+ if(directGrid.nodes[direct].x>=0)return direct;
+ int best=-1,bestScore=INF;
+ for(int radius=1;radius<=3&&best<0;radius++){
+  for(int dy=-radius;dy<=radius;dy++)for(int dx=-radius;dx<=radius;dx++){
+   int nx=cx+dx,ny=cy+dy;
+   if(nx<0||nx>=directGrid.cols||ny<0||ny>=directGrid.rows)continue;
+   int idx=ny*directGrid.cols+nx;
+   const auto& n=directGrid.nodes[idx];
+   if(n.x<0)continue;
+   int sc=sq(n.x-x)+sq(n.y-y);
+   if(sc<bestScore){bestScore=sc;best=idx;}
+  }
+ }
+ (void)s;
+ return best;
+}
+
+void Operations::refreshDirectFlow(State& s,DirectFlow& f,int targetX,int targetY){
+ ensureDirectGrid(s);
+ int goal=directNodeAt(s,targetX,targetY);
+ if(goal<0){f.goalCell=-1;return;}
+ const int rev=directGrid.terrain;
+ if(f.goalCell==goal&&f.terrain==rev&&f.dist.size()==directGrid.nodes.size())return;
+ if(f.terrain==rev&&f.dist.size()==directGrid.nodes.size()&&clock-f.builtClock<98&&f.goalCell>=0)return;
+ f.goalCell=goal;f.terrain=rev;f.builtClock=clock;
+ const int total=int(directGrid.nodes.size());
+ f.dist.assign(total,INF);
+ std::vector<int> q;q.reserve(total);
+ q.push_back(goal);f.dist[goal]=0;
+ const int c=directGrid.cols;
+ const int delta[]={1,-1,c,-c};
+ for(size_t at=0;at<q.size();at++){
+  int u=q[at];
+  unsigned char edges=directGrid.nodes[u].edges;
+  int nextDist=f.dist[u]+directGrid.step;
+  for(int k=0;k<4;k++)if(edges&(1u<<k)){
+   int v=u+delta[k];
+   if(f.dist[v]==INF){f.dist[v]=nextDist;q.push_back(v);}
+  }
+ }
+}
+
+bool Operations::directGuide(State& s,int team,int slot,int dotX,int dotY,int targetX,int targetY,int& outX,int& outY){
+ if(team<0||team>=MAX_TEAMS||slot<0||slot>=5)return false;
+ if(s.items&&s.items->active(team,Items::PHASE))return false;
+ int adx=std::abs(targetX-dotX),ady=std::abs(targetY-dotY);
+ if(adx+ady<=directGrid.step+4)return false;
+ auto& f=directFlows[team][slot];
+ refreshDirectFlow(s,f,targetX,targetY);
+ if(f.goalCell<0||f.dist.size()!=directGrid.nodes.size())return false;
+ int c=directGrid.cols,r=directGrid.rows,step=directGrid.step;
+ int cx=std::max(0,std::min(c-1,dotX/step)),cy=std::max(0,std::min(r-1,dotY/step));
+ int cur=cy*c+cx;
+ int curDist=f.dist[cur];
+ if(curDist==INF){
+  int near=directNodeAt(s,dotX,dotY);
+  if(near>=0&&f.dist[near]<INF){outX=directGrid.nodes[near].x;outY=directGrid.nodes[near].y;return true;}
+  return false;
+ }
+ // Only bend away from straight line when the BFS path detours around an obstacle or a wall blocks the line.
+ int manhattan=adx+ady;
+ bool needsDetour=curDist>manhattan+step*2;
+ if(!needsDetour){
+  // Quick 4-point ray probe for thin walls directly ahead.
+  for(int p=1;p<=4;p++){
+   int sx=dotX+(targetX-dotX)*p/5,sy=dotY+(targetY-dotY)*p/5;
+   if(s.map->isWall(sx,sy)){needsDetour=true;break;}
+  }
+ }
+ if(!needsDetour)return false;
+ int best=-1,bestScore=INF;
+ for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+  if(dx==0&&dy==0)continue;
+  int nx=cx+dx,ny=cy+dy;
+  if(nx<0||nx>=c||ny<0||ny>=r)continue;
+  int idx=ny*c+nx;
+  if(f.dist[idx]>=curDist)continue;
+  // Require direct edge or shared open intermediate for diagonals so units don't hug a wall corner.
+  if(dx!=0&&dy!=0){
+   int a=cy*c+nx,b=ny*c+cx;
+   if(directGrid.nodes[a].x<0||directGrid.nodes[b].x<0)continue;
+  }
+  const auto& nd=directGrid.nodes[idx];
+  if(nd.x<0)continue;
+  int sc=f.dist[idx]*4+std::abs(dotX-nd.x)+std::abs(dotY-nd.y);
+  if(sc<bestScore){bestScore=sc;best=idx;}
+ }
+ if(best>=0){outX=directGrid.nodes[best].x;outY=directGrid.nodes[best].y;return true;}
+ return false;
 }
 void Operations::locateSites(State& s){
  sites.clear();if(nodes.empty())return;int count=0;for(const auto& n:nodes)count=std::max(count,n.component+1);std::vector<int> sizes(count);for(auto n:nodes)if(n.component>=0)sizes[n.component]++;if(sizes.empty())return;int component=int(std::max_element(sizes.begin(),sizes.end())-sizes.begin());

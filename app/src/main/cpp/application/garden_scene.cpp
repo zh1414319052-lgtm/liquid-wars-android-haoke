@@ -9,7 +9,7 @@
 namespace garden3d {
 bool assetsValid(){
  for(const char* name:{"garden3d/height.bin","garden3d/arena-map.png","garden3d/arena-image.png","garden3d/sites.bin"}){int n=0;auto p=acAssets->getFile(name,&n);bool good=p&&n>=16;free(p);if(!good)return false;}
- for(const char* name:{"garden3d/live/meshes.bin","garden3d/live/river.bin","garden3d/live/world.vert","garden3d/live/world.frag"}){int n=0;auto p=acAssets->getFile(name,&n);bool good=p&&n>=8;free(p);if(!good)return false;}return true;
+ return true;
 }
 void place(State& s,int seed){
  s.field.clear();for(auto d:s.dots)delete d;s.dots.clear();s.spawnFallbacks=0;

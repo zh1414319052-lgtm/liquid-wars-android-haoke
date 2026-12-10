@@ -59,6 +59,7 @@ class State {
         Random* moveRandom;
         Random* aiRandom;
         int dotsPerTeam;
+        int aiDifficulty=1;
         Items* items=nullptr;
         Operations* operations=nullptr;
         int birthX[MAX_TEAMS]={},birthY[MAX_TEAMS]={},spawnFallbacks=0;

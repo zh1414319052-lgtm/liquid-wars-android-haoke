@@ -121,7 +121,7 @@ void Expedition::contact(State& s,Dot& defender,Dot& attacker){
  defender.expeditionDamage+=uint16_t(750*attack/defense);
  while(defender.expeditionDamage>=1000){defender.expeditionDamage-=1000;if(--defender.health==0){
   s.players[defender.team].score--;s.players[attacker.team].score++;defender.team=attacker.team;defender.health=MAX_HEALTH/2;
-  defender.expeditionDamage=defender.expeditionSpeed=0;defender.squad=attacker.squad;defender.damageQuarter=defender.armorCarry=0;defender.freezeUntil=defender.freezeImmuneUntil=0;break;
+  defender.expeditionDamage=defender.expeditionSpeed=0;defender.squad=attacker.squad;defender.fingerSlot=attacker.fingerSlot;defender.wallSlideSteps=0;defender.damageQuarter=defender.armorCarry=0;defender.freezeUntil=defender.freezeImmuneUntil=0;break;
  }}
 }
 int Expedition::command(State& s,int t,int serial,int kind,int g,int x,int y){
@@ -172,7 +172,9 @@ void Expedition::begin(State& s){
  for(auto d:s.dots){d->freezeUntil=s.items->until[d->team][Items::FREEZE];d->freezeImmuneUntil=s.items->immunity[d->team];}
  if(clock>=nextLoot){spawnLoot(s);nextLoot=clock+LootEveryMs;}
  if(clock%EconomyTickMs==0)economy(s);
- if(clock>=nextAI){bots(s);nextAI=clock+700;}
+ const int botLvl=std::max(0,std::min(3,s.aiDifficulty));
+ static constexpr int kBotIntervalMs[4]={750,420,260,160};
+ if(clock>=nextAI){bots(s);nextAI=clock+kBotIntervalMs[botLvl];}
 }
 void Expedition::end(State& s){
  if(cutoff>=0)return;
@@ -192,25 +194,274 @@ void Expedition::end(State& s){
 }
 void Expedition::finish(State& s){if(cutoff>=0)return;cutoff=clock;for(int t=0;t<s.teamCount;t++)finalCounts[t]=s.players[t].score;}
 void Expedition::bots(State& s){
+ const int mapCx=s.map->width/2,mapCy=s.map->height/2;
+ const bool stormActive=s.modes&&(s.modes->flags&ModesExt::FLAG_TERRAIN_STORM)&&s.modes->stormStage>=2;
+ const bool kingActive=s.modes&&(s.modes->flags&ModesExt::FLAG_KING);
+ const int lvl=std::max(0,std::min(3,s.aiDifficulty));
+ static constexpr float kBotDtSec[4]={0.75f,0.42f,0.26f,0.16f};
+ const float dt=kBotDtSec[lvl];
+
+ // Track smooth centroid velocities for all live teams (fair observation of movement).
+ for(int t=0;t<s.teamCount;t++){
+  auto g=s.operations->groups[t][0];
+  auto& st=seats[t];
+  if(!g.count||s.players[t].score<=0){st.prevX=st.prevY=-1;st.velX=st.velY=0.f;continue;}
+  if(st.prevX>=0){
+   float ivx=std::max(-220.f,std::min(220.f,float(g.x-st.prevX)/dt));
+   float ivy=std::max(-220.f,std::min(220.f,float(g.y-st.prevY)/dt));
+   st.velX=st.velX*0.45f+ivx*0.55f;
+   st.velY=st.velY*0.45f+ivy*0.55f;
+  }
+  st.prevX=g.x;st.prevY=g.y;
+ }
+
  for(int t=0;t<s.teamCount;t++){
   auto& seat=seats[t];if(!seat.bot||s.players[t].score<=0)continue;
-  if(s.items->stock[t][CLEANSE]&&(s.items->active(t,Items::FREEZE)||s.items->pulling(t)))command(s,t,seat.lastCommand+1,CLEANSE,3,0,0);
-  if(s.items->stock[t][EVAPORATE]&&s.items->ready[t][EVAPORATE]<=clock&&!s.items->active(t,Items::FREEZE)){
-   bool worthy=false;for(int e=0;e<s.teamCount;e++)if(!s.allied(t,e)&&s.players[e].score>=180){worthy=true;break;}
-   if(worthy)command(s,t,seat.lastCommand+1,EVAPORATE,3,0,0);
+  const int ownScore=s.players[t].score;
+  auto own=s.operations->groups[t][0];if(!own.count)continue;
+  const bool frozenNow=s.items->active(t,Items::FREEZE);
+  const bool cleanseReady=(s.items->stock[t][CLEANSE]>0&&s.items->ready[t][CLEANSE]<=clock);
+
+  // 1) Active items: instant Cleanse, aggressive Evaporate, Black Hole (+ Cleanse combo), smart equipment.
+  if(cleanseReady&&(frozenNow||s.items->pulling(t))){
+   command(s,t,seat.lastCommand+1,CLEANSE,3,0,0);
   }
-  if(seat.coins>=40){int eq=seat.shoes<=seat.armor?0:1;purchase(s,t,seat.lastCommand+1,eq);}
-  // AI uses the same public pickups/sites and sensed opponents as players.
-  auto own=s.operations->groups[t][0];if(!own.count)continue;int tx=own.x,ty=own.y,best=0x3fffffff;
-  for(auto p:loot){int slot=activeSlotForLoot(p.kind);if(slot>=0&&s.items->stock[t][slot]>=Items::STOCK_CAP)continue;int v=dist(own.x,own.y,p.x,p.y);if(v<best){best=v;tx=p.x;ty=p.y;}}
-  for(auto p:s.operations->sites){int v=dist(own.x,own.y,p.x,p.y)/2;if(v<best){best=v;tx=p.x;ty=p.y;}}
-  for(int enemy=0;enemy<s.teamCount;enemy++)if(!s.allied(t,enemy)&&s.players[enemy].score>0&&!s.items->concealedFrom(s,t,enemy)){Operations::Group p;int closest=INT32_MAX;for(auto d:s.dots)if(d->team==enemy){int distance=dist(own.x,own.y,d->x,d->y);if(distance<closest&&(enemyVisible(s,t,d->x,d->y,true)||enemyVisible(s,t,d->x,d->y))){closest=distance;p={1,d->x,d->y};}}if(!p.count)continue;
-   if(dist(own.x,own.y,p.x,p.y)<sq(70)&&s.items->stock[t][FREEZE])command(s,t,seat.lastCommand+1,FREEZE,3,p.x,p.y);
-   if(s.players[t].score>s.players[enemy].score*12/10&&dist(own.x,own.y,p.x,p.y)<sq(200)){tx=p.x;ty=p.y;break;}}
+  if(s.items->stock[t][EVAPORATE]>0&&s.items->ready[t][EVAPORATE]<=clock&&!frozenNow){
+   bool worthy=false;
+   int totalEnemies=0;
+   for(int e=0;e<s.teamCount;e++)if(!s.allied(t,e)&&s.players[e].score>0&&!s.items->active(e,Items::INVINCIBLE)&&!s.items->active(e,Items::WARD)){
+    totalEnemies+=s.players[e].score;
+    int leadThresh=(lvl>=2)?std::max(140,ownScore*95/100):std::max(180,ownScore*11/10);
+    if(s.players[e].score>=leadThresh){worthy=true;break;}
+   }
+   if(worthy||(lvl>=2&&totalEnemies>=ownScore*18/10))command(s,t,seat.lastCommand+1,EVAPORATE,3,0,0);
+  }
+  if(s.items->stock[t][BLACK_HOLE]>0&&s.items->ready[t][BLACK_HOLE]<=clock&&!frozenNow&&!s.items->blackHoleActive()){
+   int totalEnemies=0;for(int e=0;e<s.teamCount;e++)if(!s.allied(t,e))totalEnemies+=s.players[e].score;
+   bool safeOuter=dist(own.x,own.y,mapCx,mapCy)>sq(380);
+   if(totalEnemies>ownScore*(lvl>=2?115:130)/100&&(safeOuter||(lvl>=2&&cleanseReady))){
+    command(s,t,seat.lastCommand+1,BLACK_HOLE,3,0,0);
+   }
+  }
+  // Smart equipment upgrade: Master prioritizes 1st shoe for map control, then balances armor/shoes.
+  if(seat.coins>=40){
+   int eq=(lvl>=3&&seat.shoes==0)?0:(seat.shoes<=seat.armor?0:1);
+   if(eq==0&&seat.shoes>=MAX_LEVELS)eq=1;
+   if(eq==1&&seat.armor>=MAX_LEVELS)eq=0;
+   purchase(s,t,seat.lastCommand+1,eq);
+  }
+
+  // Helper to snap a desired destination to nearby walkable floor.
+  auto snapFloor=[&](int gx,int gy,int& fx,int& fy){
+   gx=std::max(32,std::min(s.map->width-33,gx));
+   gy=std::max(32,std::min(s.map->height-33,gy));
+   if(!s.map->isWall(gx,gy)){fx=gx;fy=gy;return true;}
+   for(int r=12;r<=160;r+=16){
+    for(int k=0;k<12;k++){
+     double a=k*3.1415926535*2.0/12.0;
+     int cx=gx+int(std::cos(a)*r),cy=gy+int(std::sin(a)*r);
+     if(cx>=24&&cx<s.map->width-24&&cy>=24&&cy<s.map->height-24&&!s.map->isWall(cx,cy)){fx=cx;fy=cy;return true;}
+    }
+   }
+   return false;
+  };
+
+  int tx=own.x,ty=own.y;
+  float bestScore=-1e9f;
+  bool directFlank=false;
+  int targetEnemy=-1;
+  auto consider=[&](int gx,int gy,float score,bool allowFlank=false,int enemySeat=-1){
+   if(stormActive){
+    int sr=std::max(80,s.modes->stormRadius-45);
+    if(dist(gx,gy,s.modes->stormX,s.modes->stormY)>sq(sr))score-=520.f;
+   }
+   if(score>bestScore){bestScore=score;tx=gx;ty=gy;directFlank=allowFlank;targetEnemy=enemySeat;}
+  };
+
+  // 2) Storm survival: retreat inside safe tidal boundary before taking storm attrition.
+  bool outsideStorm=false;
+  if(stormActive){
+   int safeR=std::max(90,int(s.modes->stormRadius*(lvl>=2?0.88f:0.84f)));
+   int d2=dist(own.x,own.y,s.modes->stormX,s.modes->stormY);
+   if(d2>sq(safeR)){
+    outsideStorm=true;
+    float d=std::max(1.f,std::sqrt(float(d2)));
+    float pullIn=std::max(0.f,d-s.modes->stormRadius*0.56f);
+    int gx=own.x+int((s.modes->stormX-own.x)*pullIn/d);
+    int gy=own.y+int((s.modes->stormY-own.y)*pullIn/d);
+    int fx=s.modes->stormX,fy=s.modes->stormY;
+    snapFloor(gx,gy,fx,fy);
+    consider(fx,fy,660.f);
+   }
+  }
+
+  // 3) Black-hole evasion when pulled without Cleanse.
+  if(s.items->blackHoleActive()&&s.items->pulling(t)&&!cleanseReady&&dist(own.x,own.y,mapCx,mapCy)<sq(540)){
+   float d=std::max(1.f,std::sqrt(float(dist(own.x,own.y,mapCx,mapCy))));
+   int gx=own.x+int((own.x-mapCx)*250.f/d),gy=own.y+int((own.y-mapCy)*250.f/d);
+   int fx=own.x,fy=own.y;
+   if(snapFloor(gx,gy,fx,fy))consider(fx,fy,540.f);
+  }
+
+  // 4) King Core defense & assassination.
+  if(kingActive&&!outsideStorm){
+   const Dot* myKing=s.modes->findKing(s,t);
+   if(myKing){
+    float hpFrac=float(myKing->kingHp)/float(std::max<uint16_t>(1,myKing->kingMaxHp));
+    bool threatened=hpFrac<0.80f;
+    int threatX=-1,threatY=-1,bestTd=sq(160);
+    for(int e=0;e<s.teamCount;e++)if(!s.allied(t,e)&&s.players[e].score>0){
+     auto eg=s.operations->groups[e][0];
+     int td=eg.count?dist(myKing->x,myKing->y,eg.x,eg.y):INT32_MAX;
+     if(td<bestTd){bestTd=td;threatX=eg.x;threatY=eg.y;threatened=true;}
+    }
+    if(threatened){
+     int gx=myKing->x,gy=myKing->y;
+     if(lvl>=2&&threatX>=0){
+      float td=std::max(1.f,std::sqrt(float(bestTd)));
+      int sx2=myKing->x+int((threatX-myKing->x)*14.f/td),sy2=myKing->y+int((threatY-myKing->y)*14.f/td);
+      if(sx2>=24&&sx2<s.map->width-24&&sy2>=24&&sy2<s.map->height-24&&!s.map->isWall(sx2,sy2)){gx=sx2;gy=sy2;}
+     }
+     consider(gx,gy,360.f+(1.f-hpFrac)*200.f);
+    }
+   }
+   for(int e=0;e<s.teamCount;e++)if(!s.allied(t,e)&&s.players[e].score>0&&!s.items->concealedFrom(s,t,e)){
+    const Dot* ek=s.modes->findKing(s,e);
+    if(!ek||(!enemyVisible(s,t,ek->x,ek->y)&&!enemyVisible(s,t,ek->x,ek->y,true)))continue;
+    float d=std::sqrt(float(dist(own.x,own.y,ek->x,ek->y)));
+    float maxRange=(lvl>=3)?560.f:480.f;
+    if(d<maxRange&&ownScore>=s.players[e].score*(lvl>=3?65:75)/100){
+     float ekFrac=float(ek->kingHp)/float(std::max<uint16_t>(1,ek->kingMaxHp));
+     float sc=(lvl>=3?365.f:325.f)+(1.f-ekFrac)*160.f-d*0.22f;
+     if(s.items->active(e,Items::INVINCIBLE))sc-=240.f;
+     consider(ek->x,ek->y,sc,true,e);
+    }
+   }
+  }
+
+  // 5) Strategic sites & loot: prioritize central spawning core site (i == 0) heavily!
+  if(!outsideStorm){
+   for(size_t si=0;si<s.operations->sites.size();si++){
+    const auto& p=s.operations->sites[si];
+    float d=std::sqrt(float(dist(own.x,own.y,p.x,p.y)));
+    bool mine=(p.owner==t);
+    bool spawner=(si==0);
+    float baseSc;
+    if(spawner){
+     // Core spawning site fuels relentless snowball growth.
+     baseSc=mine?(p.contested||p.claim>=0?375.f:(lvl>=2?135.f:55.f)):(lvl>=3?385.f:(lvl>=2?345.f:260.f));
+    }else{
+     baseSc=mine?(p.contested||p.claim>=0?265.f:40.f):245.f;
+    }
+    consider(p.x,p.y,baseSc-d*(spawner?0.16f:0.22f));
+   }
+   for(const auto& p:loot){
+    int slot=activeSlotForLoot(p.kind);
+    if(slot>=0&&s.items->stock[t][slot]>=Items::STOCK_CAP)continue;
+    float d=std::sqrt(float(dist(own.x,own.y,p.x,p.y)));
+    float base=(p.kind==COIN)?(seat.shoes<MAX_LEVELS||seat.armor<MAX_LEVELS?170.f:60.f)
+              :(p.kind==EVAPORATE_LOOT?275.f:(p.kind==BLACK_HOLE_LOOT?245.f:225.f));
+    consider(p.x,p.y,base-d*0.28f);
+   }
+  }
+
+  // 6) Visible enemy engagements: freeze threats, poach skirmishes, snowball weaker rivals, kite giants.
+  const float freezeRange=(lvl>=2)?128.f:96.f;
+  for(int enemy=0;enemy<s.teamCount;enemy++)if(!s.allied(t,enemy)&&s.players[enemy].score>0&&!s.items->concealedFrom(s,t,enemy)){
+   Operations::Group p;int closest=INT32_MAX;
+   for(auto d:s.dots)if(d->team==enemy){
+    int distance=dist(own.x,own.y,d->x,d->y);
+    if(distance<closest&&(enemyVisible(s,t,d->x,d->y,true)||enemyVisible(s,t,d->x,d->y))){closest=distance;p={1,d->x,d->y};}
+   }
+   if(!p.count)continue;
+   float d=std::sqrt(float(closest));
+   if(d<freezeRange&&s.items->stock[t][FREEZE]>0&&s.items->ready[t][FREEZE]<=clock&&!frozenNow){
+    command(s,t,seat.lastCommand+1,FREEZE,3,p.x,p.y);
+   }
+   float ratio=float(ownScore)/float(std::max(1,s.players[enemy].score));
+   // Detect if this enemy is actively fighting a third party nearby ("渔翁收割").
+   bool thirdPartyClash=false;
+   if(lvl>=2){
+    for(int ot=0;ot<s.teamCount;ot++)if(ot!=t&&ot!=enemy&&!s.allied(enemy,ot)&&s.players[ot].score>0){
+     auto og=s.operations->groups[ot][0];
+     if(og.count&&dist(p.x,p.y,og.x,og.y)<sq(130)){thirdPartyClash=true;break;}
+    }
+   }
+   float engageMinRatio=(lvl>=3)?0.86f:((lvl>=2)?0.90f:0.95f);
+   if(!outsideStorm&&d<(lvl>=3?420.f:360.f)&&(ratio>=engageMinRatio||thirdPartyClash||s.items->active(enemy,Items::FREEZE))&&!s.items->active(enemy,Items::INVINCIBLE)){
+    float sc=245.f+std::min(120.f,(ratio-0.82f)*135.f)-d*0.24f;
+    if(thirdPartyClash)sc+=(lvl>=3?85.f:55.f);
+    if(s.items->active(enemy,Items::FREEZE))sc+=115.f;
+    consider(p.x,p.y,sc,true,enemy);
+   }else if(!outsideStorm&&d<(lvl>=2?175.f:140.f)&&ratio<(lvl>=2?0.78f:0.70f)&&!s.items->active(t,Items::INVINCIBLE)){
+    // Tactical kiting away from a much larger approaching enemy.
+    int rx=own.x+int((own.x-p.x)*200.f/std::max(1.f,d)),ry=own.y+int((own.y-p.y)*200.f/std::max(1.f,d));
+    int fx=own.x,fy=own.y;
+    if(snapFloor(rx,ry,fx,fy))consider(fx,fy,310.f);
+   }
+  }
+
   int pending=s.items->pending[t];
   if(pending==Items::TELEPORT)s.items->command(s,t,s.items->nonce[t],tx,ty);
-  else if(pending)for(int e=0;e<s.teamCount;e++)if(!s.allied(t,e)&&s.players[e].score>0&&!s.items->concealedFrom(s,t,e)){auto p=s.operations->groups[e][0];if(enemyVisible(s,t,p.x,p.y)||enemyVisible(s,t,p.x,p.y,true)){s.items->command(s,t,s.items->nonce[t],e,0);break;}}
-  auto& route=s.operations->routes[t][0];if(route.points.empty()||dist(tx,ty,route.points.back().x,route.points.back().y)>sq(24))s.operations->order(s,t,3,tx,ty);
+  else if(pending)for(int e=0;e<s.teamCount;e++)if(!s.allied(t,e)&&s.players[e].score>0&&!s.items->concealedFrom(s,t,e)){
+   auto p=s.operations->groups[e][0];
+   if(enemyVisible(s,t,p.x,p.y)||enemyVisible(s,t,p.x,p.y,true)){s.items->command(s,t,s.items->nonce[t],e,0);break;}
+  }
+
+  // Close/mid-range 2 or 3-way dynamic pincer encirclement with velocity lead prediction.
+  bool usedPincer=false;
+  const float maxPincerDist=(lvl>=3)?195.f:((lvl>=2)?165.f:145.f);
+  if(directFlank&&lvl>=1){
+   int lxBase=tx,lyBase=ty;
+   if(lvl>=2&&targetEnemy>=0&&targetEnemy<s.teamCount){
+    float leadSec=(lvl>=3)?0.42f:0.26f;
+    int px=tx+int(std::max(-38.f,std::min(38.f,seats[targetEnemy].velX*leadSec)));
+    int py=ty+int(std::max(-38.f,std::min(38.f,seats[targetEnemy].velY*leadSec)));
+    if(px>=24&&px<s.map->width-24&&py>=24&&py<s.map->height-24&&!s.map->isWall(px,py)&&reachable(s,own.x,own.y,px,py)){lxBase=px;lyBase=py;}
+   }
+   float d=std::sqrt(float(dist(own.x,own.y,lxBase,lyBase)));
+   if(d>14.f&&d<maxPincerDist&&reachable(s,own.x,own.y,lxBase,lyBase)){
+    float ux=float(lxBase-own.x)/d,uy=float(lyBase-own.y)/d;
+    float perpX=-uy,perpY=ux;
+    float spread=std::max(24.f,std::min(lvl>=3?58.f:48.f,d*0.36f));
+    int ptsX[4],ptsY[4],ptCount=0;
+    auto push3d=[&](int px,int py){
+     if(ptCount>=4)return;
+     int fx,fy;
+     if(px>=20&&px<s.map->width-20&&py>=20&&py<s.map->height-20&&!s.map->isWall(px,py)&&reachable(s,own.x,own.y,px,py)){fx=px;fy=py;}
+     else{
+      int hx=(px+lxBase)/2,hy=(py+lyBase)/2;
+      if(hx>=20&&hx<s.map->width-20&&hy>=20&&hy<s.map->height-20&&!s.map->isWall(hx,hy)&&reachable(s,own.x,own.y,hx,hy)){fx=hx;fy=hy;}
+      else return;
+     }
+     for(int i=0;i<ptCount;i++)if(dist(ptsX[i],ptsY[i],fx,fy)<sq(16))return;
+     ptsX[ptCount]=fx;ptsY[ptCount]=fy;ptCount++;
+    };
+    float fwdBias=(lvl>=2)?(spread*0.22f):0.f;
+    push3d(lxBase+int(perpX*spread+ux*fwdBias),lyBase+int(perpY*spread+uy*fwdBias));
+    push3d(lxBase-int(perpX*spread-ux*fwdBias),lyBase-int(perpY*spread-uy*fwdBias));
+    if(lvl>=2&&ownScore>=180){
+     push3d(lxBase+int(ux*std::min(spread*0.82f,44.f)),lyBase+int(uy*std::min(spread*0.82f,44.f)));
+    }
+    if(lvl>=3&&ownScore>=380&&ptCount>=3){
+     push3d(lxBase,lyBase);
+    }
+    if(ptCount>=2){
+     s.operations->direct(t);
+     for(int k=0;k<5;k++){
+      s.players[t].x[k]=(k<ptCount)?short(ptsX[k]):short(-1);
+      s.players[t].y[k]=(k<ptCount)?short(ptsY[k]):short(-1);
+     }
+     usedPincer=true;
+    }
+   }
+  }
+  if(!usedPincer){
+   auto& route=s.operations->routes[t][0];
+   if(!route.enabled||route.points.empty()||dist(tx,ty,route.points.back().x,route.points.back().y)>sq(24)){
+    s.operations->order(s,t,3,tx,ty);
+   }
+  }
  }
 }
 std::vector<int> Expedition::snapshot(const State& s,int viewer,bool authority)const{

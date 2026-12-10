@@ -23,13 +23,15 @@ private:
  std::vector<unsigned char> known,traversal;
  std::vector<float> friendly,hostile;
  std::array<int,6> totals{},visibleTotals{};
+ std::array<int,6> prevCx{},prevCy{},velStamp{};
+ std::array<float,6> velX{},velY{};
  std::array<bool,6> allies{};
  void build(const State&);
- void observe(const State&,int team);
+ void observe(const State&,int team,int level);
  bool clear(const State&,int,int,int,int,int ignorePickup=-1,bool phase=false)const;
  int nodeAt(const State&,int x,int y)const;
  void search(const State&,int start,int team,bool brave);
  float power(const std::vector<float>&,int,int,int radius=2)const;
- float itemValue(const State&,int team,int slot,float own,float danger)const;
+ float itemValue(const State&,int team,int slot,float own,float danger,int level)const;
  bool landing(const State&,int team,int x,int y,int& tx,int& ty)const;
 };

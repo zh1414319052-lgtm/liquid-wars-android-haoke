@@ -1,15 +1,12 @@
 #include "state_guard.hpp"
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ai_targets.hpp"
-#include "../application/ai_tactics.hpp"
 #include "../application/local_tactics.hpp"
 #include "../application/state.hpp"
 #include "../application/model_observation.hpp"
 #include <jni.h>
-#include <memory>
-namespace { std::unique_ptr<AiTactics> planner; LocalTactics localPlanner; int plannerRevision=-1; std::array<int,6> plannerGroups{}; }
-static std::array<int,6> groups(){std::array<int,6> g;for(int p=0;p<6;p++){g[p]=state->alliances[p];if(state->items->truceUntil>state->items->elapsed&&(g[p]==state->items->truceA||g[p]==state->items->truceB))g[p]=state->items->truceA;}return g;}
-void resetAiTargets(){planner.reset();plannerRevision=-1;localPlanner.reset();}
+namespace { LocalTactics localPlanner; }
+void resetAiTargets(){localPlanner.reset();}
 extern "C" jshortArray Java_com_xenris_liquidwarsos_NativeInterface_initialPositions(JNIEnv* env,jclass) {
     std::lock_guard<std::mutex> guard(nativeStateMutex);
     if(!state)return nullptr;
@@ -25,15 +22,6 @@ extern "C" jbyteArray Java_com_xenris_liquidwarsos_NativeInterface_modelTerrain(
     std::lock_guard<std::mutex> guard(nativeStateMutex);
     if(!state)return nullptr;auto out=model_observation::terrain(*state);
     jbyteArray result=env->NewByteArray(out.size());if(result)env->SetByteArrayRegion(result,0,out.size(),reinterpret_cast<const jbyte*>(out.data()));return result;
-}
-static std::array<unsigned,6> hiddenMasks(){std::array<unsigned,6> masks{};for(int p=0;p<6;p++)for(int t=0;t<6;t++)if(state->items->concealedFrom(*state,p,t))masks[p]|=1u<<t;return masks;}
-static void ensurePlanner(){if(!planner||plannerRevision!=state->map->revision()||plannerGroups!=groups()){Map* map=state->map;planner.reset(new AiTactics(map->width,map->height,[map](int x,int y){return map->isWall(x,y);},groups()));plannerRevision=map->revision();plannerGroups=groups();}}
-extern "C" jboolean Java_com_xenris_liquidwarsos_NativeInterface_updateStrategicTargets(JNIEnv* env,jclass,jshortArray output,jintArray input) {
-    std::lock_guard<std::mutex> guard(nativeStateMutex);
-    if(!state||!output||!input||env->GetArrayLength(output)!=60||env->GetArrayLength(input)!=12)return JNI_FALSE;
-    std::array<int,12> strategy;env->GetIntArrayRegion(input,0,12,strategy.data());if(env->ExceptionCheck())return JNI_FALSE;
-    for(int p=0;p<6;p++)if(strategy[p*2]<-1||strategy[p*2]>=6||strategy[p*2]==p||strategy[p*2+1]<0||strategy[p*2+1]>2)return JNI_FALSE;
-    ensurePlanner();auto hidden=hiddenMasks();auto targets=planner->plan(state->dots,&strategy,&hidden);env->SetShortArrayRegion(output,0,60,targets.data());return env->ExceptionCheck()?JNI_FALSE:JNI_TRUE;
 }
 extern "C" jintArray Java_com_xenris_liquidwarsos_NativeInterface_aiSnapshot(JNIEnv* env,jclass) {
     std::lock_guard<std::mutex> guard(nativeStateMutex);
@@ -51,7 +39,11 @@ extern "C" jboolean Java_com_xenris_liquidwarsos_NativeInterface_updateAiTargets
     env->SetShortArrayRegion(output,0,60,targets.data());
     return env->ExceptionCheck()?JNI_FALSE:JNI_TRUE;
 }
-
+extern "C" void Java_com_xenris_liquidwarsos_NativeInterface_setAiDifficulty(JNIEnv*,jclass,jint level){
+    std::lock_guard<std::mutex> guard(nativeStateMutex);
+    if(!state)return;
+    state->aiDifficulty=level<0?0:(level>3?3:level);
+}
 extern "C" void Java_com_xenris_liquidwarsos_NativeInterface_configureAlliances(JNIEnv* env,jclass,jintArray input){
     std::lock_guard<std::mutex> guard(nativeStateMutex);
  if(!state||!input||env->GetArrayLength(input)!=6){env->ThrowNew(env->FindClass("java/lang/IllegalArgumentException"),"Invalid alliances");return;}

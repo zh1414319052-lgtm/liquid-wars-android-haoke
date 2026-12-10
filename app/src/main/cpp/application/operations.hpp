@@ -35,6 +35,8 @@ public:
  std::vector<int> travelDistances(State&,int x,int y);
  int travelDistanceAt(const State&,const std::vector<int>&,int x,int y)const;
  bool target(const State&,const Dot&,int&,int&)const;
+ bool directGuide(State&,int team,int slot,int dotX,int dotY,int targetX,int targetY,int& outX,int& outY);
+ void invalidateDirectFlow(int team=-1);
  std::vector<int> snapshot(const State&,int viewer,bool all=false)const;
  uint64_t hash()const;
  int winningTeam(const State&)const;
@@ -44,6 +46,20 @@ private:
  int cols=0,rows=0,terrain=-1,wave=-1,builtAt=-10000,navVersion=0;
  uint64_t navHash=0;
  std::vector<Node> nodes;
+ // Lightweight coarse BFS flow cache for direct follow / multi-finger obstacle avoidance.
+ struct DirectGrid {
+  int step=16,cols=0,rows=0,terrain=-1;
+  std::vector<Node> nodes;
+ };
+ struct DirectFlow {
+  int goalCell=-1,terrain=-1,builtClock=-10000;
+  std::vector<int> dist;
+ };
+ DirectGrid directGrid;
+ std::array<std::array<DirectFlow,5>,MAX_TEAMS> directFlows;
+ void ensureDirectGrid(State&);
+ int directNodeAt(const State&,int x,int y)const;
+ void refreshDirectFlow(State&,DirectFlow&,int targetX,int targetY);
  std::array<std::vector<Point>,MAX_TEAMS> staged;
  std::array<int,MAX_TEAMS> stagingGroup{{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
  void build(State&);

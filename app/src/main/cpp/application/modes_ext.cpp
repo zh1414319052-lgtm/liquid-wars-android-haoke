@@ -325,6 +325,8 @@ void ModesExt::captureKing(State& s, Dot& king, int attackerTeam) {
         d->expeditionSpeed = 0;
         d->armorCarry = 0;
         d->squad = 0;
+        d->fingerSlot = -1;
+        d->wallSlideSteps = 0;
         d->freezeUntil = 0;
         d->freezeImmuneUntil = 0;
         d->isKing = false;
@@ -428,6 +430,8 @@ bool ModesExt::handleContact(State& s, Dot& defender, Dot& attacker, int attackP
             defender.expeditionDamage = 0;
             defender.expeditionSpeed = 0;
             defender.squad = attacker.squad;
+            defender.fingerSlot = attacker.fingerSlot;
+            defender.wallSlideSteps = 0;
             defender.armorCarry = 0;
             defender.freezeUntil = 0;
             defender.freezeImmuneUntil = 0;
@@ -450,6 +454,8 @@ bool ModesExt::handleContact(State& s, Dot& defender, Dot& attacker, int attackP
                 defender.expeditionDamage = 0;
                 defender.expeditionSpeed = 0;
                 defender.squad = attacker.squad;
+            defender.fingerSlot = attacker.fingerSlot;
+            defender.wallSlideSteps = 0;
                 defender.damageQuarter = 0;
                 defender.armorCarry = 0;
                 defender.freezeUntil = 0;

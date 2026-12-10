@@ -11,11 +11,11 @@
     <string name="notes_close">关闭</string>
     <string name="notes_first_only">本版本首次启动时显示，可从主菜单“更新说明”再次查看。</string>
     <string name="notes_changes">本次调整</string>
-    <string name="notes_changes_body">• 新增四大可選戰術玩法：擒王模式（強化雙倍防禦王核）、3D 戰略地形與潮汐安全圈收縮、3D 即時戰爭迷霧雲層、開局液態基因（3 選 1）。\n• 「死亡時間」重做並更名為「半數蒸發」主動道具（經典與 3D 通用），進入右下角第 4 槽，一鍵削減場上所有非無敵敵軍 50% 數量（保留王核），冷卻 45 秒。\n• 新增 2D 道具圖鑑「沙盒試用」入口，可逐一實戰體驗全部道具；持續優化 3D 畫面護眼清晰度、特效層次與 HUD 防遮擋佈局。</string>
-    <string name="notes_tips">道具使用技巧 · 經典與3D通用</string>
-    <string name="notes_freeze">時間凍結：點擊後凍結所有敵方行動10秒，無需指定目標。</string>
-    <string name="notes_cleanse">淨化：被凍住也能使用，立即解除自己的凍結，並解除黑洞引力。建議留一個應急。</string>
-    <string name="notes_blackhole">黑洞：在地圖中心持續10秒，連自己也會被吸引；越近引力越強，障礙仍會阻擋。注意遠離中心，必要時使用淨化。</string>
-    <string name="notes_evaporate">半數蒸發：點擊後立即削減場上所有非無敵敵軍一半數量（50%，保留王核），冷卻45秒；替命符可擋一次。</string>
+    <string name="notes_changes_body">• 重做多指平均分兵与防误触：2–5 指按下即按空间最优原则 1/N 均等分流（五指即刻各分 20% 互不交叉），首指擦碰边缘 HUD 不再锁死多指，遇系统手势中断保留分兵落点。\n• 根治地图边缘吞兵与岩缝卡死：修复路径模式贴墙卡死漏洞，为直接指挥与多指分兵新增按需绕障流场及 90°/135° 贴墙脱困滑行。\n• 手机小屏可视化与手感升级：开放 2D 经典图画幅缩放（1.0x/1.35x/1.75x + 跟随镜头与小地图）、粒子大小调节、指尖防遮挡偏移准星及指挥时自动半隐底栏。\n• 2D/3D 人机史诗增强并新增纯公平「宗师」极限档：修复 2D 主动技能拦截漏洞，全面提速决策并解锁公平全图视野、走位预判截击、3–4 路立体包饺子、渔翁收割、3D 中央产兵点死守与黑洞+净化连招（3D 同步可选难度），外接大模型新增超时本地 AI 临时托管。</string>
+    <string name="notes_tips">道具使用技巧 · 经典与3D通用</string>
+    <string name="notes_freeze">时间冻结：点击后冻结所有敌方行动10秒，无需指定目标。</string>
+    <string name="notes_cleanse">净化：被冻住也能使用，立即解除自己的冻结，并解除黑洞引力。建议留一个应急。</string>
+    <string name="notes_blackhole">黑洞：在地图中心持续10秒，连自己也会被吸引；越近引力越强，障碍仍会阻挡。注意远离中心，必要时使用净化。</string>
+    <string name="notes_evaporate">半数蒸发：点击后立即削减场上所有非无敌敌军一半数量（50%，保留王核），冷却45秒；替命符可挡一次。</string>
     <string name="notes_stock">主动道具每种最多积累10个，每次使用消耗1个。提前拾取，按需使用。</string>
 </resources>

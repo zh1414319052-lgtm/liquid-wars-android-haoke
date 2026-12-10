@@ -38,6 +38,9 @@ class Dot {
         int freezeUntil=0,freezeImmuneUntil=0; // Local area effect, per real unit.
         bool isKing=false;
         uint16_t kingHp=0,kingMaxHp=0;
+        int8_t fingerSlot=-1; // Multi-finger balanced partition slot (0..4), -1 when single-point.
+        uint8_t wallSlideSteps=0; // Edge/crevice escape wall-slide persistence.
+        int8_t wallSlideDir=0; // -1 anticlockwise, +1 clockwise.
         Dot(unsigned short x, unsigned short y, unsigned char team);
         float getRed();
         float getGreen();

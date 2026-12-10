@@ -68,6 +68,9 @@ final class MultiTouchSplit {
             reset();
             if (blockedContext || actionRole != Role.BATTLE) {
                 startedOnUi = true;
+                if (!blockedContext && actionRole != Role.BATTLE) {
+                    addIgnored(actionPointerId);
+                }
                 out.forwardToChildren = true;
                 return out;
             }
@@ -76,7 +79,29 @@ final class MultiTouchSplit {
             return out;
         }
 
-        if (startedOnUi || blockedContext) {
+        if (blockedContext) {
+            out.forwardToChildren = true;
+            if (maskedAction == MotionEvent.ACTION_UP || maskedAction == MotionEvent.ACTION_CANCEL) {
+                out.resetAfter = true;
+            }
+            return out;
+        }
+
+        if (startedOnUi) {
+            // Allow 2+ battlefield fingers to activate multi-finger split even if finger 1 brushed edge HUD.
+            if (maskedAction == MotionEvent.ACTION_POINTER_DOWN && actionRole == Role.BATTLE) {
+                addBattle(actionPointerId);
+                if (battleCount >= 2) {
+                    startedOnUi = false;
+                    splitActive = true;
+                    out.cancelChildren = true;
+                    out.dispatchSplit = true;
+                    return out;
+                }
+            } else if (maskedAction == MotionEvent.ACTION_POINTER_UP) {
+                removeBattle(actionPointerId);
+                removeIgnored(actionPointerId);
+            }
             out.forwardToChildren = true;
             if (maskedAction == MotionEvent.ACTION_UP || maskedAction == MotionEvent.ACTION_CANCEL) {
                 out.resetAfter = true;

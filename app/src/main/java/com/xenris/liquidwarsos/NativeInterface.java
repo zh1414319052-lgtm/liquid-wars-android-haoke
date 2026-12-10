@@ -40,6 +40,7 @@ public class NativeInterface {
     /** Read-only deterministic rule diagnostic; does not include camera or consume RNG. */
     public static native long stateHash();
     public static native void setCamera(float left,float bottom,float width,float height,boolean spectator);
+    public static native void setParticleScale(float scale);
     public static native void onDrawFrame();
     public static native void onSurfaceChanged(int width, int height);
     public static native void init(AssetManager assetManager);
@@ -53,7 +54,6 @@ public class NativeInterface {
     public static native int getNearestDot(int p, short px, short py);
     /** Read-only planner output: six teams x (five x, five y), only used by solo/host. */
     public static native boolean updateAiTargets(short[] targets,int localMask,int difficulty);
-    public static native boolean updateStrategicTargets(short[] targets,int[] strategy);
     public static native int[] aiSnapshot();
     /** Game-thread-only immutable copies for external model observers. */
     public static native int[] modelSnapshot();
@@ -84,4 +84,5 @@ public class NativeInterface {
     public static native int[] modesSnapshot();
     public static native byte[] godotFog(int lastVersion);
     public static native float[] godotStorm();
+    public static native void setAiDifficulty(int level);
 }

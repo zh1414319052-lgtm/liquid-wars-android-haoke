@@ -22,6 +22,9 @@ import android.view.MotionEvent;
 import java.util.Arrays;
 
 public final class TouchTargets {
+    /** Optional upward finger-offset (in view pixels) to avoid thumb occlusion on small screens. */
+    public static volatile float verticalOffsetPx = 0f;
+
     private TouchTargets() {}
 
     public static void update(MotionEvent event, int viewWidth, int viewHeight, short[] xs, short[] ys) {
@@ -31,12 +34,20 @@ public final class TouchTargets {
         update(event,viewWidth,viewHeight,xs,ys,camera,0f,0f,null,0,false);
     }
 
+    public static float applyVerticalOffset(float localY, int viewHeight) {
+        float offset = verticalOffsetPx;
+        if (offset <= 0.5f || viewHeight <= 0) return localY;
+        // Smoothly taper offset near the top edge so the top strip remains 100% reachable.
+        float zone = Math.max(offset * 2.2f, 1f);
+        float factor = localY < zone ? Math.max(0f, localY / zone) : 1f;
+        return Math.max(0f, Math.min(viewHeight - 1f, localY - offset * factor));
+    }
+
     public static boolean update(MotionEvent event,int viewWidth,int viewHeight,short[] xs,short[] ys,WorldCamera camera,
                                  float offsetX,float offsetY,int[] allowedPointerIds,int allowedCount,boolean forceEndTouch){
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_CANCEL) {
-            // Keep the last primary destination, just as when the last finger is lifted.
-            clearFrom(xs, ys, 1);
+            // Preserve all active multi-finger targets (e.g., if OS three-finger gesture intercepts).
             if(camera!=null)camera.endTouch();
             return xs[0] >= 0 && ys[0] >= 0;
         }
@@ -57,7 +68,7 @@ public final class TouchTargets {
                 continue;
             }
             float localX = event.getX(pointer) - offsetX;
-            float localY = event.getY(pointer) - offsetY;
+            float localY = applyVerticalOffset(event.getY(pointer) - offsetY, viewHeight);
             if(camera!=null&&!ending)camera.beginTouch(pointerId);
             xs[target] = camera==null?GameViewport.mapX(localX,viewWidth):camera.touchX(localX,viewWidth,pointerId);
             ys[target] = camera==null?(short)(MyRenderer.HEIGHT-1-scale(localY,viewHeight,MyRenderer.HEIGHT)):camera.touchY(localY,viewHeight,pointerId);

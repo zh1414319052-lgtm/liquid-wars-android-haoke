@@ -1,0 +1,10 @@
+<resources>
+    <string name="ai_difficulty">电脑难度</string>
+    <string-array name="ai_difficulty_options"><item>休闲</item><item>标准</item><item>困难</item><item>宗师</item></string-array>
+    <string-array name="ai_room_labels"><item>休闲 AI</item><item>标准 AI</item><item>困难 AI</item><item>宗师 AI</item></string-array>
+    <string name="ai_relaxed_description">反应较慢，单点追击，适合熟悉玩法。</string>
+    <string name="ai_classic_description">会绕路抢道具、双路包夹、遇强拉扯并释放主动技能，适合日常对战。</string>
+    <string name="ai_hard_description">公平全图视野、高频决策、3 路包夹截击、渔翁收割与主动技能连招；纯离线，不加血不加兵。</string>
+    <string name="ai_master_description">纯公平极限高手：毫秒级微操、走位预判封路、4 路立体包饺子、残局连招与疯狂滚雪球；零数值作弊。</string>
+    <string name="ai_client_hint">电脑难度由房主选择，显示在房间名称后；本机按房主下发的目标行动。</string>
+</resources>

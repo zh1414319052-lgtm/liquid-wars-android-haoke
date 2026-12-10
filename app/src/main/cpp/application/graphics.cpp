@@ -32,7 +32,8 @@ std::mutex cameraMutex;
 float cameraX=0,cameraY=0,cameraW=WIDTH,cameraH=HEIGHT;
 bool cameraSpectator=false,drawSpectator=false;
 GLuint particleTexture = 0;
-float pointPixels = 1, halfWidth = 1, halfHeight = 1;
+float particleScaleSetting = 1.0f;
+float pointPixels = 1, baseHalfWidth = 1, baseHalfHeight = 1, halfWidth = 1, halfHeight = 1;
 // 4 vertices/particle, at most65532 vertices per16-bit indexed draw.
 const size_t BATCH_CAPACITY = 16383;
 std::vector<GLfloat> quadPositions, quadUVs;
@@ -163,6 +164,12 @@ void setRenderCamera(float x,float y,float w,float h,bool spectator){
     std::lock_guard<std::mutex> guard(cameraMutex);cameraX=x;cameraY=y;cameraW=w;cameraH=h;cameraSpectator=spectator;
 }
 
+void setParticleScale(float scale){
+    if(!std::isfinite(scale))return;
+    std::lock_guard<std::mutex> guard(cameraMutex);
+    particleScaleSetting=std::max(0.8f,std::min(2.0f,scale));
+}
+
 void setColour(int p);
 
 void onSurfaceCreated() {
@@ -191,12 +198,13 @@ void onDrawFrame() {
         return;
 
     state->currentlyDrawing = true;
-    float cx,cy,cw,ch;{std::lock_guard<std::mutex> guard(cameraMutex);cx=cameraX;cy=cameraY;cw=cameraW;ch=cameraH;drawSpectator=cameraSpectator;}
+    float cx,cy,cw,ch,ps;{std::lock_guard<std::mutex> guard(cameraMutex);cx=cameraX;cy=cameraY;cw=cameraW;ch=cameraH;drawSpectator=cameraSpectator;ps=particleScaleSetting;}
     cw=std::min(cw,2.f*state->map->width);ch=std::min(ch,2.f*state->map->height);
     cx=cw>state->map->width?(state->map->width-cw)/2:std::max(0.f,std::min(float(state->map->width)-cw,cx));
     cy=ch>state->map->height?(state->map->height-ch)/2:std::max(0.f,std::min(float(state->map->height)-ch,cy));
     if(state->garden3D){garden3d::draw(cx,cy,cw,ch,drawSpectator);state->currentlyDrawing=false;return;}
-    if(state->map->width>WIDTH)halfHeight=halfWidth*ch*state->displayWidth/(cw*std::max(1,state->displayHeight));
+    halfWidth=baseHalfWidth*ps;
+    halfHeight=state->map->width>WIDTH?halfWidth*ch*state->displayWidth/(cw*std::max(1,state->displayHeight)):baseHalfHeight*ps;
     acLib->glOrthogonal(cx,cx+cw,cy,cy+ch,-1,1);
 
     glClear(GL_COLOR_BUFFER_BIT);
@@ -269,8 +277,10 @@ void onSurfaceChanged(int width, int height) {
         pointSize = (float)height/HEIGHT;
     pointPixels = std::max(2.25f,pointSize*1.28f + .70f);
     glPointSize(pointPixels); // Compatible fallback if the coverage texture cannot be created.
-    halfWidth = (pointPixels+1.8f)*.5f*WIDTH/std::max(1,width);
-    halfHeight = (pointPixels+1.8f)*.5f*HEIGHT/std::max(1,height);
+    baseHalfWidth = (pointPixels+1.8f)*.5f*WIDTH/std::max(1,width);
+    baseHalfHeight = (pointPixels+1.8f)*.5f*HEIGHT/std::max(1,height);
+    halfWidth = baseHalfWidth * particleScaleSetting;
+    halfHeight = baseHalfHeight * particleScaleSetting;
     // Clear earlier GL errors so a failed map upload cannot disable particle fallback.
     glGetError();
     uploadParticle(particleTexture);

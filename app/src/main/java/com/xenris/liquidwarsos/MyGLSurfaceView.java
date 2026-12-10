@@ -41,7 +41,7 @@ public class MyGLSurfaceView extends android.widget.FrameLayout {
     public GameAudio audio(){return audio;}
     private SurfaceCallbacks surfaceCallbacks;
     public final WorldCamera camera=new WorldCamera();private boolean worldBound;
-    public void syncWorld(){int[] s=NativeInterface.sceneInfo();if(s!=null&&s.length>=6){android.app.Activity a=DisplayFrameRate.activity(getContext());boolean spectator=a!=null&&a.getIntent().getBooleanExtra("spectator",false);if(camera.id!=s[2]||camera.width!=s[0]||camera.height!=s[1])camera.world(s[0],s[1],s[2],s[3],spectator,s[4],s[5]);worldBound=true;applyCamera();if(getParent() instanceof android.view.View){android.view.View intro=((android.view.View)getParent()).findViewById(R.id.match_intro);if(intro!=null)intro.invalidate();}}}
+    public void syncWorld(){int[] s=NativeInterface.sceneInfo();if(s!=null&&s.length>=6){android.app.Activity a=DisplayFrameRate.activity(getContext());boolean spectator=a!=null&&a.getIntent().getBooleanExtra("spectator",false);BattleVisualPrefs.applySaved(getContext(),camera);if(camera.id!=s[2]||camera.width!=s[0]||camera.height!=s[1])camera.world(s[0],s[1],s[2],s[3],spectator,s[4],s[5]);worldBound=true;applyCamera();if(getParent() instanceof android.view.View){android.view.View intro=((android.view.View)getParent()).findViewById(R.id.match_intro);if(intro!=null)intro.invalidate();}}}
     public void applyCamera(){godotCamera=new float[]{camera.left,camera.bottom,camera.viewWidth,camera.viewHeight,(DisplayFrameRate.activity(getContext())!=null&&DisplayFrameRate.activity(getContext()).getIntent().getBooleanExtra("spectator",false)?1:0)};NativeInterface.setCamera(camera.left,camera.bottom,camera.viewWidth,camera.viewHeight,DisplayFrameRate.activity(getContext())!=null&&DisplayFrameRate.activity(getContext()).getIntent().getBooleanExtra("spectator",false));}
     private final short[] heldX=new short[5],heldY=new short[5];
     private final short[] multiX={-1,-1,-1,-1,-1},multiY={-1,-1,-1,-1,-1};
@@ -62,6 +62,24 @@ public class MyGLSurfaceView extends android.widget.FrameLayout {
             if(stick!=null)stick.invalidate();
         }
         return true;
+    }
+    public void copyMultiTargets(short[] outX,short[] outY){
+        System.arraycopy(multiX,0,outX,0,5);
+        System.arraycopy(multiY,0,outY,0,5);
+    }
+    public void commitPreservedMultiTouch(short[] preservedX,short[] preservedY){
+        if(surfaceCallbacks==null||preservedX[0]<0||preservedY[0]<0)return;
+        camera.endTouch();
+        System.arraycopy(preservedX,0,multiX,0,5);System.arraycopy(preservedY,0,multiY,0,5);
+        System.arraycopy(preservedX,0,heldX,0,5);System.arraycopy(preservedY,0,heldY,0,5);
+        controls(multiX,multiY);
+        if(getParent() instanceof android.view.View){
+            android.view.View parent=(android.view.View)getParent();
+            ItemOverlay overlay=parent.findViewById(R.id.item_overlay);
+            if(overlay!=null)overlay.noteTargets(multiX,multiY);
+            JoystickOverlay stick=parent.findViewById(R.id.joystick_overlay);
+            if(stick!=null)stick.invalidate();
+        }
     }
     public void refreshHeldTargets(ItemOverlay overlay){if(resumed&&hasWindowFocus()&&camera.fillTouchTargets(heldX,heldY)){controls(heldX,heldY);overlay.noteTargets(heldX,heldY);}}
     private final AtomicBoolean framePending=new AtomicBoolean();

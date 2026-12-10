@@ -13,16 +13,18 @@ public final class JoystickOverlay extends View {
     private final float dp;
     private final SharedPreferences prefs;
     private final JoystickPlacement placement=new JoystickPlacement();
+    private final BattleVisualPrefs visual=new BattleVisualPrefs();
     final DualStickInput sticks=new DualStickInput();
     private int epoch=-1,generation=-1,group=-1,lastX=-1,lastY=-1;
-    private int button=-1,drag=-1,dragPointer=-1,sliderPointer=-1,sliderKind=-1,secondary=-1,secondarySlot=-1;
+    private int button=-1,visualButton=-1,drag=-1,dragPointer=-1,sliderPointer=-1,sliderKind=-1,secondary=-1,secondarySlot=-1;
     private long lastFrame,sentAt;
     private boolean editing;
     private float offsetX,offsetY;
 
     public JoystickOverlay(Context c,AttributeSet a){
         super(c,a);dp=getResources().getDisplayMetrics().density;
-        prefs=c.getSharedPreferences("battle-controls",0);placement.load(prefs);
+        prefs=c.getSharedPreferences("battle-controls",0);placement.load(prefs);visual.load(prefs);
+        TouchTargets.verticalOffsetPx=visual.touchOffsetDp()*dp;
         paint.setTypeface(Typeface.createFromAsset(c.getAssets(),"fonts/NotoSansSC-Lobby600.ttf"));
         setContentDescription(BattleText.t("左右摇杆与位置设置","Left and right sticks and placement settings"));
     }
@@ -60,6 +62,15 @@ public final class JoystickOverlay extends View {
     private int padAt(float x,float y){for(int i=0;i<2;i++)if(Math.hypot(x-padX(i),y-padY(i))<=radius()+7*dp)return i;return -1;}
     private RectF editButton(int i){float width=62*dp;return new RectF(getWidth()/2f+(i-1.5f)*(width+6*dp),12*dp,getWidth()/2f+(i-1.5f)*(width+6*dp)+width,46*dp);}
     private int editButtonAt(float x,float y){for(int i=0;i<3;i++)if(editButton(i).contains(x,y))return i;return -1;}
+    private RectF visualOptionRect(int i){
+        float half=Math.min(180*dp,getWidth()/2f-12*dp)-10*dp;
+        float gap=6*dp,w=(half*2f-gap)/2f,h=32*dp;
+        float col=(i%2),row=(i/2);
+        float left=getWidth()/2f-half+col*(w+gap);
+        float top=196*dp+row*(h+6*dp);
+        return new RectF(left,top,left+w,top+h);
+    }
+    private int visualOptionAt(float x,float y){for(int i=0;i<4;i++)if(visualOptionRect(i).contains(x,y))return i;return -1;}
     private RectF settingTrack(int kind){return new RectF(getWidth()/2f-135*dp,(76+60*kind)*dp,getWidth()/2f+135*dp,(110+60*kind)*dp);}
     private int sliderAt(float x,float y){for(int i=0;i<2;i++){RectF t=settingTrack(i);t.inset(-12*dp,-4*dp);if(t.contains(x,y))return i;}return -1;}
     private void adjustSlider(float x){
@@ -75,10 +86,12 @@ public final class JoystickOverlay extends View {
     void modeChanged(){release();items().releasePointerGesture();items().keepPrimaryTarget();lastX=lastY=-1;}
     boolean editing(){return editing;}
     public boolean back(){if(!editing)return false;finishEdit(false);return true;}
-    void startEdit(){orders().cancelForModal();placement.load(prefs);editing=true;button=drag=dragPointer=sliderPointer=sliderKind=-1;invalidate();}
+    void startEdit(){orders().cancelForModal();placement.load(prefs);visual.load(prefs);editing=true;button=visualButton=drag=dragPointer=sliderPointer=sliderKind=-1;invalidate();}
     private void finishEdit(boolean save){
-        if(save)placement.save(prefs);else placement.load(prefs);
-        editing=false;button=drag=dragPointer=sliderPointer=sliderKind=-1;release();
+        if(save){placement.save(prefs);visual.save(prefs);}else{placement.load(prefs);visual.load(prefs);}
+        visual.applyLive(getContext(),surface().camera);
+        surface().applyCamera();
+        editing=false;button=visualButton=drag=dragPointer=sliderPointer=sliderKind=-1;release();
     }
     void frame(long nanos){
         OperationsSnapshot s=orders().facts();if(s==null)return;
@@ -139,13 +152,18 @@ public final class JoystickOverlay extends View {
         if(editing){
             paint.setStyle(Paint.Style.FILL);paint.setColor(0xfa1b3439);
             float half=Math.min(180*dp,getWidth()/2f-12*dp);
-            c.drawRoundRect(getWidth()/2f-half,6*dp,getWidth()/2f+half,200*dp,10*dp,10*dp,paint);
+            c.drawRoundRect(getWidth()/2f-half,6*dp,getWidth()/2f+half,280*dp,10*dp,10*dp,paint);
             button(c,editButton(0),BattleText.t("恢复默认","Reset"));button(c,editButton(1),BattleText.t("取消","Cancel"));button(c,editButton(2),BattleText.t("保存","Save"));
             text(c,BattleText.t("摇杆大小 ","Stick size ")+Math.round(placement.size()*200)+"%",getWidth()/2f,68*dp,12*dp,0xffe7eee1);
             slider(c,0,(placement.size()-JoystickPlacement.MIN_SCALE)/(JoystickPlacement.MAX_SCALE-JoystickPlacement.MIN_SCALE));
             text(c,BattleText.t("摇杆灵敏度 ","Stick sensitivity ")+Math.round(placement.sensitivity()*100)+"%",getWidth()/2f,128*dp,12*dp,0xffe7eee1);
             slider(c,1,(placement.sensitivity()-JoystickPlacement.MIN_SENSITIVITY)/(JoystickPlacement.MAX_SENSITIVITY-JoystickPlacement.MIN_SENSITIVITY));
-            text(c,BattleText.t("拖动摇杆调整位置 · 保存后生效","Drag a stick to reposition · Save to keep"),getWidth()/2f,188*dp,12*dp,0xffe7eee1);
+            text(c,BattleText.t("拖动摇杆调整位置 · 点击切换画面与手感","Drag sticks to move · Tap options below"),getWidth()/2f,184*dp,11*dp,0xffb7cfc6);
+            boolean classic2d=!surface().camera.large()&&!surface().garden3D();
+            button(c,visualOptionRect(0),classic2d?(BattleText.t("2D画幅：","2D Zoom: ")+visual.zoomLabel()):BattleText.t("画幅：用左上角","Zoom: top-left"));
+            button(c,visualOptionRect(1),BattleText.t("粒子大小：","Dots: ")+visual.particleLabel());
+            button(c,visualOptionRect(2),BattleText.t("指尖偏移：","Offset: ")+visual.touchOffsetLabel());
+            button(c,visualOptionRect(3),BattleText.t("指挥半隐栏：","Fade bar: ")+(visual.hudAutoFade?BattleText.t("开","On"):BattleText.t("关","Off")));
         }
     }
     @Override public boolean onTouchEvent(MotionEvent e){
@@ -153,15 +171,29 @@ public final class JoystickOverlay extends View {
         int action=e.getActionMasked(),idx=e.getActionIndex();float x=e.getX(idx),y=e.getY(idx);
         if(editing){
             if(action==MotionEvent.ACTION_DOWN){
-                button=editButtonAt(x,y);drag=-1;
-                sliderKind=sliderAt(x,y);
+                button=editButtonAt(x,y);visualButton=button<0?visualOptionAt(x,y):-1;drag=-1;
+                sliderKind=(button<0&&visualButton<0)?sliderAt(x,y):-1;
                 if(sliderKind>=0){sliderPointer=e.getPointerId(idx);adjustSlider(x);}
-                else if(button<0){drag=padAt(x,y);dragPointer=e.getPointerId(idx);if(drag>=0){offsetX=x-padX(drag);offsetY=y-padY(drag);}}
+                else if(button<0&&visualButton<0){drag=padAt(x,y);dragPointer=e.getPointerId(idx);if(drag>=0){offsetX=x-padX(drag);offsetY=y-padY(drag);}}
             }
             else if(action==MotionEvent.ACTION_MOVE&&sliderPointer>=0){int at=e.findPointerIndex(sliderPointer);if(at>=0)adjustSlider(e.getX(at));}
             else if(action==MotionEvent.ACTION_MOVE&&drag>=0){int at=e.findPointerIndex(dragPointer);if(at>=0){placement.move(drag,e.getX(at)-offsetX,e.getY(at)-offsetY,getWidth(),getHeight());placement.move(drag,padX(drag),padY(drag),getWidth(),getHeight());}}
-            else if(action==MotionEvent.ACTION_UP){if(button>=0&&button==editButtonAt(x,y)){if(button==0)placement.defaults();else finishEdit(button==2);}button=drag=dragPointer=sliderPointer=sliderKind=-1;performClick();}
-            else if(action==MotionEvent.ACTION_CANCEL){button=drag=dragPointer=sliderPointer=sliderKind=-1;}
+            else if(action==MotionEvent.ACTION_UP){
+                if(button>=0&&button==editButtonAt(x,y)){
+                    if(button==0){placement.defaults();visual.defaults();visual.applyLive(getContext(),surface().camera);surface().applyCamera();}
+                    else finishEdit(button==2);
+                }else if(visualButton>=0&&visualButton==visualOptionAt(x,y)){
+                    boolean classic2d=!surface().camera.large()&&!surface().garden3D();
+                    if(visualButton==0&&classic2d)visual.cycleZoom();
+                    else if(visualButton==1)visual.cycleParticle();
+                    else if(visualButton==2)visual.cycleTouchOffset();
+                    else if(visualButton==3)visual.toggleHudFade();
+                    visual.applyLive(getContext(),surface().camera);
+                    surface().applyCamera();
+                }
+                button=visualButton=drag=dragPointer=sliderPointer=sliderKind=-1;performClick();
+            }
+            else if(action==MotionEvent.ACTION_CANCEL){button=visualButton=drag=dragPointer=sliderPointer=sliderKind=-1;}
             invalidate();return true;
         }
         if(action==MotionEvent.ACTION_DOWN){

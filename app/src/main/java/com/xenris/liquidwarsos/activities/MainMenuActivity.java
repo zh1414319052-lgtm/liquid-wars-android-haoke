@@ -68,6 +68,27 @@ public class MainMenuActivity extends LocalizedActivity {
             @Override public void onNothingSelected(android.widget.AdapterView<?> p){}
         });
         row.addView(seats,new android.widget.LinearLayout.LayoutParams(pad*5,pad*3));box.addView(row);
+        android.widget.LinearLayout diffRow=new android.widget.LinearLayout(this);diffRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.TextView diffLabel=new android.widget.TextView(this);diffLabel.setTypeface(font);diffLabel.setTextSize(14);diffLabel.setText(R.string.ai_difficulty);diffRow.addView(diffLabel,new android.widget.LinearLayout.LayoutParams(0,-2,1));
+        android.widget.Spinner diffSpinner=new android.widget.Spinner(this);
+        String[] diffNames=getResources().getStringArray(R.array.ai_difficulty_options);
+        android.widget.ArrayAdapter<String> diffChoices=new android.widget.ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,diffNames){
+            @Override public View getView(int p,View recycled,android.view.ViewGroup parent){View v=super.getView(p,recycled,parent);((android.widget.TextView)v).setTypeface(font);return v;}
+            @Override public View getDropDownView(int p,View recycled,android.view.ViewGroup parent){View v=super.getDropDownView(p,recycled,parent);((android.widget.TextView)v).setTypeface(font);return v;}
+        };
+        diffChoices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);diffSpinner.setAdapter(diffChoices);
+        android.content.SharedPreferences diffPrefs=getSharedPreferences("ai_difficulty",MODE_PRIVATE);
+        final int[] diffLevel={com.xenris.liquidwarsos.AiDifficulty.valid(diffPrefs.getInt("solo",com.xenris.liquidwarsos.AiDifficulty.CLASSIC))};
+        diffSpinner.setSelection(diffLevel[0]);
+        diffSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
+            @Override public void onItemSelected(android.widget.AdapterView<?> p,View v,int position,long id){
+                diffLevel[0]=com.xenris.liquidwarsos.AiDifficulty.valid(position);
+                com.xenris.liquidwarsos.StaticBits.aiDifficulty=diffLevel[0];
+                diffPrefs.edit().putInt("solo",diffLevel[0]).apply();
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> p){}
+        });
+        diffRow.addView(diffSpinner,new android.widget.LinearLayout.LayoutParams(pad*7,pad*3));box.addView(diffRow);
         android.widget.TextView localHint=new android.widget.TextView(this);localHint.setTypeface(font);localHint.setTextSize(12);localHint.setText(com.xenris.liquidwarsos.BattleText.t("本地由你和电脑参战；每队1000颗，按兵力排名","Local play with AI; 1,000 units per army, ranked by army size"));box.addView(localHint);
         final int[] modeFlags={com.xenris.liquidwarsos.TacticalModes.loadExpeditionFlags(this)};
         int[][] optSpecs={
@@ -94,7 +115,7 @@ public class MainMenuActivity extends LocalizedActivity {
             box.addView(cb);
         }
         android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.addView(box);
-        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).setPositiveButton(com.xenris.liquidwarsos.BattleText.t("开始本地对战","Start local battle"),(d,k)->startActivity(new Intent(this,GodotGardenActivity.class).putExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,true).putExtra("expedition_seats",seats.getSelectedItemPosition()+2).putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS,modeFlags[0]))).setNegativeButton(com.xenris.liquidwarsos.BattleText.t("返回","Back"),null).create();dialog.show();for(int i:new int[]{-1,-2}){dialog.getButton(i).setTypeface(font);dialog.getButton(i).setTextColor(0xffb4ddc9);}
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).setPositiveButton(com.xenris.liquidwarsos.BattleText.t("开始本地对战","Start local battle"),(d,k)->startActivity(new Intent(this,GodotGardenActivity.class).putExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,true).putExtra("expedition_seats",seats.getSelectedItemPosition()+2).putExtra("ai_difficulty",diffLevel[0]).putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS,modeFlags[0]))).setNegativeButton(com.xenris.liquidwarsos.BattleText.t("返回","Back"),null).create();dialog.show();for(int i:new int[]{-1,-2}){dialog.getButton(i).setTypeface(font);dialog.getButton(i).setTextColor(0xffb4ddc9);}
     }
     public void spectatorMenu(View view){startActivity(new Intent(this,SinglePlayerGameSetupActivity.class).putExtra("spectatorSetup",true));}
 

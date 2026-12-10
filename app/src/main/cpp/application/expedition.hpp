@@ -18,6 +18,8 @@ public:
   int coins=0,shoes=0,armor=0,lastCommand=0,lastResult=0,teleports=0;
   bool bot=true;
   int deathCaster=-1,deathAt=0,lifeUntil=0,deathAllowedAt=0;
+  int prevX=-1,prevY=-1;
+  float velX=0.f,velY=0.f;
 
   std::array<int,3> frozen{},immune{},devourUntil{},devourBudget{};
  };

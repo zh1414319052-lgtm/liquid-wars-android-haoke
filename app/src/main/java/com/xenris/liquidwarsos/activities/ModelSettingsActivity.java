@@ -150,7 +150,14 @@ public class ModelSettingsActivity extends LocalizedActivity {
         extras.addView(automatic,new LinearLayout.LayoutParams(0,-2,1));hgap(extras,8);extras.addView(button(t("高级设置","Advanced"),false,this::advanced));details.addView(extras);gap(details,8);
         notice=text(draft().dirty()?t("有未保存的更改","You have unsaved changes"):t("各队独立配置 · 未启用时使用本地 AI","Independent per team · local AI when disabled"),13,muted,false);notice.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);details.addView(notice);gap(details,8);
         if(session.loadFailed[session.selected])notice(t("旧配置无法解密，原文件未改动。请重新填写后保存。","Saved settings could not be decrypted. Original file kept; enter settings again to save."),true);
-        details.addView(text(t("密钥加密保存在本机。获取列表不发送对战指令；对战调用由服务商计费。每队持续请求、最多一个在途；模型直接控制五个触点。等待、过期、错误或停止 API 时，模型队伍原地停住，绝不由本地 AI 接管。","Keys are encrypted locally. Discovery sends no game prompt. Providers charge for match requests: continuous requests, one in flight per team. Models directly control five fingers; model teams stop while waiting or after expired/failed replies; local AI never takes over."),12,muted,false));
+        Switch fallbackSwitch=new Switch(this);
+        SharedPreferences rtPrefs=getSharedPreferences("model_runtime",0);
+        fallbackSwitch.setText(t("延迟/超时由本地 AI 临时托管（推荐）","Local AI fallback while waiting/timeout (recommended)"));
+        fallbackSwitch.setTextColor(ink);fallbackSwitch.setTextSize(13);fallbackSwitch.setMinimumHeight(dp(44));
+        fallbackSwitch.setChecked(rtPrefs.getBoolean("fallback_local",true));
+        fallbackSwitch.setOnCheckedChangeListener((b,v)->rtPrefs.edit().putBoolean("fallback_local",v).apply());
+        details.addView(fallbackSwitch);gap(details,6);
+        details.addView(text(t("密钥加密保存在本机。DeepSeek 等外部接口属实验功能，请勿选用慢速推理模型（如 reasoner/R1）。开启上方临时托管后，响应延迟或报错时本地战术 AI 会临时接管行动，防止队伍原地发呆。","Keys are encrypted locally. External APIs such as DeepSeek are experimental — avoid slow reasoning models (e.g. reasoner/R1). With local fallback enabled, tactical local AI guides the team during network latency or errors so it never stalls."),12,muted,false));
     }
     private void capture(){if(binding||session==null||session.tab!=0||key==null||enabled==null)return;ModelConfig c=draft().value();draft().edit(new ModelConfig(enabled.isChecked(),c.protocol,c.base,c.model,key.getText().toString()));if(teamButtons[session.selected]!=null){String state=draft().dirty()?t("未保存","Unsaved"):draft().value().enabled?t("模型 AI","Model AI"):t("本地 AI","Local AI");teamButtons[session.selected].setText((session.selected+1)+"  "+Util.teamToNameString(this,session.selected)+"\n"+state);}}
     private void notice(String message,boolean error){if(notice!=null){notice.setText(message);notice.setTextColor(error?0xffe3a49b:accent);}}

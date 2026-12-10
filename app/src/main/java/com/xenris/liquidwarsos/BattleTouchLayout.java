@@ -15,6 +15,10 @@ import android.widget.FrameLayout;
 public final class BattleTouchLayout extends FrameLayout {
     private final MultiTouchSplit split = new MultiTouchSplit();
     private final int[] singlePointer = new int[1];
+    private final short[] peakX = {-1, -1, -1, -1, -1};
+    private final short[] peakY = {-1, -1, -1, -1, -1};
+    private int peakCount;
+    private boolean battleHolding;
 
     public BattleTouchLayout(Context context) {
         super(context);
@@ -26,6 +30,23 @@ public final class BattleTouchLayout extends FrameLayout {
 
     public BattleTouchLayout(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
+    }
+
+    public boolean isBattleTouching() {
+        return battleHolding;
+    }
+
+    private void clearPeak() {
+        peakCount = 0;
+        java.util.Arrays.fill(peakX, (short) -1);
+        java.util.Arrays.fill(peakY, (short) -1);
+    }
+
+    private void setBattleHolding(boolean holding) {
+        if (battleHolding == holding) return;
+        battleHolding = holding;
+        TacticalOverlay tac = tactical();
+        if (tac != null) tac.invalidate();
     }
 
     private MyGLSurfaceView surface() { return findViewById(R.id.mySurfaceView); }
@@ -92,6 +113,8 @@ public final class BattleTouchLayout extends FrameLayout {
     void cancelMultiTouch() {
         boolean wasSplit = split.splitActive();
         split.reset();
+        clearPeak();
+        setBattleHolding(false);
         if (wasSplit) {
             MyGLSurfaceView surf = surface();
             if (surf != null) surf.camera.endTouch();
@@ -118,12 +141,23 @@ public final class BattleTouchLayout extends FrameLayout {
             role = classify(ax, ay, slot);
         }
 
+        if (masked == MotionEvent.ACTION_DOWN) {
+            clearPeak();
+            setBattleHolding(!blocked && role == MultiTouchSplit.Role.BATTLE);
+        } else if (masked == MotionEvent.ACTION_UP || masked == MotionEvent.ACTION_CANCEL) {
+            setBattleHolding(false);
+        }
+
         JoystickOverlay joy = joystick();
         TacticalOverlay tac = tactical();
         boolean stickHolding = joy != null && joy.isStickHolding();
         boolean followMode = tac != null && tac.followEnabled();
 
         MultiTouchSplit.Action act = split.onEvent(masked, pointerId, role, slot, blocked, stickHolding, followMode);
+
+        if (split.splitActive() && split.battleCount() > 0) {
+            setBattleHolding(true);
+        }
 
         if (act.cancelChildren) {
             cancelChildren(ev);
@@ -137,11 +171,20 @@ public final class BattleTouchLayout extends FrameLayout {
         if (act.dispatchSplit) {
             MyGLSurfaceView surf = surface();
             if (surf != null) {
-                if (act.finalBattlePointerId >= 0) {
+                if (masked == MotionEvent.ACTION_CANCEL && peakCount >= 2) {
+                    // Protect active multi-finger split targets if OS three-finger gesture intercepts.
+                    surf.commitPreservedMultiTouch(peakX, peakY);
+                } else if (act.finalBattlePointerId >= 0) {
                     singlePointer[0] = act.finalBattlePointerId;
                     surf.applyMultiTouch(ev, singlePointer, 1, act.forceEndTouch);
-                } else {
-                    surf.applyMultiTouch(ev, split.battleIds(), split.battleCount(), act.forceEndTouch);
+                    clearPeak();
+                } else if (surf.applyMultiTouch(ev, split.battleIds(), split.battleCount(), act.forceEndTouch)) {
+                    if (split.battleCount() >= 2) {
+                        surf.copyMultiTargets(peakX, peakY);
+                        peakCount = split.battleCount();
+                    } else {
+                        clearPeak();
+                    }
                 }
             }
             handled = true;
@@ -164,6 +207,8 @@ public final class BattleTouchLayout extends FrameLayout {
 
         if (act.resetAfter) {
             split.reset();
+            clearPeak();
+            setBattleHolding(false);
         }
         return handled;
     }

@@ -115,6 +115,10 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         Util.loadPlayerInitialPositions(xs, ys);
         NativeInterface.configureAlliances(StaticBits.alliances);
         NativeInterface.configureOperations(StaticBits.operationsMode);
+        if(getIntent().hasExtra("ai_difficulty")){
+            StaticBits.aiDifficulty=com.xenris.liquidwarsos.AiDifficulty.valid(getIntent().getIntExtra("ai_difficulty",StaticBits.aiDifficulty));
+        }
+        NativeInterface.setAiDifficulty(StaticBits.aiDifficulty);
         if(modeFlags!=0)NativeInterface.configureModes(modeFlags,sandboxItem);
         genePromptShown=false;
 
@@ -131,23 +135,6 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
                 android.widget.Toast.makeText(GameActivity.this,R.string.garden_unavailable,android.widget.Toast.LENGTH_LONG).show();finish();
             }
         }},35000);
-        if((getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0
-                &&getIntent().getBooleanExtra("qa_ruins_ready",false))myGLSurfaceView.post(this::showRuinsReady);
-    }
-
-    private void showRuinsReady(){
-        if(!running||isFinishing()||isDestroyed())return;
-        android.view.View content=getLayoutInflater().inflate(R.layout.ruins_trial_ready,null);
-        android.graphics.Typeface font=android.graphics.Typeface.createFromAsset(getAssets(),"fonts/NotoSansSC-Intro.ttf");
-        for(int id:new int[]{R.id.ruins_ready_title,R.id.ruins_ready_message,R.id.ruins_start,R.id.ruins_exit}){
-            TextView text=content.findViewById(id);text.setTypeface(font);
-            text.setFontVariationSettings(id==R.id.ruins_ready_message?"'wght' 400":"'wght' 600");
-        }
-        dialog=new AlertDialog.Builder(this).setView(content).setCancelable(false).create();
-        dialog.setCanceledOnTouchOutside(false);
-        content.findViewById(R.id.ruins_start).setOnClickListener(v->{if(dialog!=null){dialog.dismiss();dialog=null;}});
-        content.findViewById(R.id.ruins_exit).setOnClickListener(v->finish());
-        dialog.show();
     }
 
     @Override
@@ -347,6 +334,10 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         if(!createGarden()){finish();return;}
         NativeInterface.configureAlliances(StaticBits.alliances);
         NativeInterface.configureOperations(StaticBits.operationsMode);
+        if(getIntent().hasExtra("ai_difficulty")){
+            StaticBits.aiDifficulty=com.xenris.liquidwarsos.AiDifficulty.valid(getIntent().getIntExtra("ai_difficulty",StaticBits.aiDifficulty));
+        }
+        NativeInterface.setAiDifficulty(StaticBits.aiDifficulty);
         if(modeFlags!=0)NativeInterface.configureModes(modeFlags,sandboxItem);
         genePromptShown=false;
         synchronized(xs){orders.clear();Util.loadPlayerInitialPositions(xs,ys);}

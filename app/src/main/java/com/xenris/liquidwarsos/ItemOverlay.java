@@ -19,11 +19,11 @@ public final class ItemOverlay extends View {
  private boolean targetReady;private float targetX,targetY;private int observedEpoch=-1;
  private final short[] visibleX=empty(),visibleY=empty();
  private int[] minimap;private long lastSight;private boolean miniTeleport;private int miniNonce,miniPointer=-1,lastRejectSerial=-1;private MiniMapLayout gestureMini;
- private int lastCameraEvent,lastCameraTeleport;private long lastSnapshot,lastCameraRead;private int visualTime;private boolean miniTouch,cameraTouch,detailTouch;private Bitmap miniBitmap;private int miniMapId=-1;
+ private int lastCameraEvent,lastCameraTeleport;private long lastSnapshot,lastCameraRead;private int visualTime;private boolean miniTouch,cameraTouch,detailTouch,zoomTouch;private Bitmap miniBitmap;private int miniMapId=-1;
  // One vsync source shared with GL; expensive read-only HUD facts stay at ~30 Hz.
  void onDisplayFrame(long frameTime){if(GardenSession.expeditionSeats>0)return;if(!attached||!isShown())return;long now=frameTime/1000000L;boolean factsChanged=false;WorldCamera cam=surface().camera;
   if(lastSnapshot==0||now-lastSnapshot>=33){int[] next=NativeInterface.itemSnapshot();factsChanged=!Arrays.equals(data,next);data=next;modesSnap=NativeInterface.modesSnapshot();if(modesSnap!=null&&modesSnap.length>=20&&modesSnap[0]==TacticalModes.MAGIC&&modesSnap[12]>0&&modesSnap[12]!=lastKingEvent){lastKingEvent=modesSnap[12];int win=modesSnap[14],fl=modesSnap[17];kingBanner=win==StaticBits.team?BattleText.t("擒王成功！收编敌军 +"+fl+" 颗","King Captured! +"+fl):BattleText.t(Util.teamToNameString(getContext(),win)+" 擒王成功！+"+fl,Util.teamToNameString(getContext(),win)+" captured a King! +"+fl);kingBannerUntil=android.os.SystemClock.uptimeMillis()+3400;surface().audio().play(AudioEvents.ITEM);factsChanged=true;}slots.classic(data,StaticBits.team);lastSnapshot=now;if(data!=null&&data.length>208){if(observedEpoch>=0&&observedEpoch!=data[146]){resetControl();if(!spectator()){int own=147+StaticBits.team*10;cam.relocate(data[own+2],data[own+3]);}}observedEpoch=data[146];if(data[13+StaticBits.team]<=0){resetControl();cam.following=false;}if(!spectator())for(int k=0;k<data[208];k++){int at=209+k*9;if(at+8>=data.length)break;int serial=data[at];if(serial>lastCameraEvent&&data[at+1]==3&&data[at+2]==StaticBits.team&&data[at+5]>0&&data[at+8]==2){resetControl();cam.relocate(data[at+3],data[at+4]);lastCameraTeleport=serial;}lastCameraEvent=Math.max(lastCameraEvent,serial);}}}
-  if((cam.large()||teleportReady())&&(lastSight==0||now-lastSight>=100)){minimap=NativeInterface.minimapSnapshot(spectator());lastSight=now;factsChanged=true;}
+  if((cam.large()||cam.classicZoomed()||teleportReady())&&(lastSight==0||now-lastSight>=100)){minimap=NativeInterface.minimapSnapshot(spectator());lastSight=now;factsChanged=true;}
   visualTime=NativeInterface.playTimeMillis();if(!spectator()&&factsChanged)followArmy();if(targetReady&&!spectator())cam.followTarget(targetX,targetY);cam.frame(frameTime);if(!spectator())surface().refreshHeldTargets(this);surface().applyCamera();if(factsChanged||animated())invalidate();
  }
  private boolean animated(){
@@ -42,7 +42,7 @@ public final class ItemOverlay extends View {
  int pendingNonce(){return nonce();}
  String itemName(int kind){return kind>=0&&kind<names.length?names[kind]:"道具";}
  void chooseMapTeleport(int x,int y,int token){if(teleportReady()&&nonce()==token)choose(x,y);}
- boolean blocksTactical(float x,float y){if(GardenSession.expeditionSeats>0)return ((ExpeditionOverlay)((View)getParent()).findViewById(R.id.expedition_overlay)).blocks(x,y);WorldCamera c=surface().camera;if(c.large()&&((ExpeditionOverlay)((View)getParent()).findViewById(R.id.expedition_overlay)).blocks(x,y))return true;return (!c.large()&&isSandboxRespawn(x,y))||(!c.large()&&slots.hit(x/dp,y/dp,getWidth()/dp,getHeight()/dp)>=0)||topControl(x,y)>=0||aiming||(!c.large()&&teleportReady()&&miniLayout().contains(x,y))||(teleportReady()&&y>getHeight()-80*dp)||(data!=null&&data.length>208&&data[147+StaticBits.team*10]>0&&y>getHeight()-80*dp&&Math.abs(x-getWidth()/2f)<controlCardWidth()/2);}
+ boolean blocksTactical(float x,float y){if(GardenSession.expeditionSeats>0)return ((ExpeditionOverlay)((View)getParent()).findViewById(R.id.expedition_overlay)).blocks(x,y);WorldCamera c=surface().camera;if(c.large()&&((ExpeditionOverlay)((View)getParent()).findViewById(R.id.expedition_overlay)).blocks(x,y))return true;return (!c.large()&&isSandboxRespawn(x,y))||(!c.large()&&slots.hit(x/dp,y/dp,getWidth()/dp,getHeight()/dp)>=0)||topControl(x,y)>=0||aiming||(!c.large()&&(teleportReady()||c.classicZoomed())&&miniLayout().contains(x,y))||(teleportReady()&&y>getHeight()-80*dp)||(data!=null&&data.length>208&&data[147+StaticBits.team*10]>0&&y>getHeight()-80*dp&&Math.abs(x-getWidth()/2f)<controlCardWidth()/2);}
  private boolean isSandboxMode(){return modesSnap!=null&&modesSnap.length>=20&&modesSnap[0]==TacticalModes.MAGIC&&(modesSnap[1]&TacticalModes.FLAG_SANDBOX)!=0&&modesSnap[19]>=0;}
  private boolean isSandboxRespawn(float x,float y){if(!isSandboxMode())return false;float xd=x/dp,yd=y/dp;return yd>=8&&yd<=35&&xd>=152&&xd<=242;}
  boolean isAiming(){return aiming;}
@@ -65,7 +65,7 @@ public final class ItemOverlay extends View {
   if(GardenSession.expeditionSeats>0)return false;
   MyGLSurfaceView v=surface();if(v==null)return false;
   WorldCamera c=v.camera;
-  return (!c.large()&&isSandboxRespawn(x,y))||topControl(x,y)>=0||aiming||(!c.large()&&teleportReady()&&miniLayout().contains(x,y))||(teleportReady()&&y>getHeight()-80*dp)||(data!=null&&data.length>208&&data[147+StaticBits.team*10]>0&&y>getHeight()-80*dp&&Math.abs(x-getWidth()/2f)<controlCardWidth()/2);
+  return (!c.large()&&isSandboxRespawn(x,y))||topControl(x,y)>=0||aiming||(!c.large()&&(teleportReady()||c.classicZoomed())&&miniLayout().contains(x,y))||(teleportReady()&&y>getHeight()-80*dp)||(data!=null&&data.length>208&&data[147+StaticBits.team*10]>0&&y>getHeight()-80*dp&&Math.abs(x-getWidth()/2f)<controlCardWidth()/2);
  }
  private boolean spectator(){android.app.Activity a=DisplayFrameRate.activity(getContext());return a!=null&&a.getIntent().getBooleanExtra("spectator",false);}
  boolean teleportReady(){return !spectator()&&data!=null&&data.length>208&&data[13+StaticBits.team]>0&&data[147+StaticBits.team*10]==3;}
@@ -92,11 +92,29 @@ public final class ItemOverlay extends View {
  }
  void drawFollowTargets(Canvas c){
   if(spectator())return;MyGLSurfaceView v=surface();
+  int activeCount=0;for(int k=0;k<5;k++)if(visibleX[k]>=0&&visibleY[k]>=0)activeCount++;
+  if(activeCount==0)return;
+  int teamColor=TeamPalette.color(StaticBits.team);
+  float offsetPx=TouchTargets.verticalOffsetPx;
   c.save();c.clipRect(v.getLeft(),v.getTop(),v.getRight(),v.getBottom());
+  int shown=0;
   for(int k=0;k<5;k++)if(visibleX[k]>=0&&visibleY[k]>=0){
+   shown++;
    float x=v.getLeft()+v.camera.screenX(visibleX[k],v.getWidth()),y=v.getTop()+v.camera.screenY(visibleY[k],v.getHeight());
-   p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.9f*dp);p.setColor(0x8097caba);c.drawCircle(x,y,3.5f*dp,p);
-   p.setStyle(Paint.Style.FILL);p.setColor((TeamPalette.color(StaticBits.team)&0xffffff)|0x70000000);c.drawCircle(x,y,1.1f*dp,p);
+   if(offsetPx>1f){
+    p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.0f*dp);p.setColor((teamColor&0xffffff)|0x48000000);
+    c.drawLine(x,y+4.5f*dp,x,Math.min(v.getBottom()-2*dp,y+offsetPx),p);
+   }
+   if(activeCount>=2){
+    float r=9.5f*dp;
+    p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(0xb8101e26);c.drawCircle(x,y,r,p);
+    p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f*dp);p.setColor((teamColor&0xffffff)|0xee000000);c.drawCircle(x,y,r,p);
+    p.setStyle(Paint.Style.FILL);p.setColor(0xfff4f8f5);p.setTextSize(10f*dp);p.setTextAlign(Paint.Align.CENTER);
+    c.drawText(String.valueOf(shown),x,y+3.5f*dp,p);
+   }else{
+    p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.1f*dp);p.setColor(0xa097caba);c.drawCircle(x,y,4.6f*dp,p);
+    p.setStyle(Paint.Style.FILL);p.setColor((teamColor&0xffffff)|0x95000000);c.drawCircle(x,y,1.6f*dp,p);
+   }
   }c.restore();
  }
  @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(!focus)releasePointerGesture();}
@@ -109,7 +127,7 @@ public final class ItemOverlay extends View {
  private void text(Canvas c,String s,float x,float y,float size,int color){p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(color);p.setTextSize(size*dp);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);}
  private void card(Canvas c,float x,float y,float w,float h){p.setStyle(Paint.Style.FILL);p.setColor(0x70182530);c.drawRoundRect(x,y,x+w,y+h,8*dp,8*dp,p);}
  private void icon(Canvas c,int k,float x,float y,float radius){Drawable d=icons[k];if(d==null)return;d.setBounds(Math.round(x-radius),Math.round(y-radius),Math.round(x+radius),Math.round(y+radius));d.draw(c);}
- private int topControl(float x,float y){if(surface().camera.large())return -1;x/=dp;y/=dp;float w=getWidth()/dp;if(y<8||y>35)return -1;if(x>w-185&&x<w-149)return 0;if(x>w-143&&x<w-82)return 1;if(x>w-76&&x<w-8)return 2;if(surface().camera.large()&&x>=152&&x<=200)return 3;if(surface().garden3D()&&surface().camera.width>=3264&&x>=206&&x<=254)return 4;return x>=8&&x<=146?5:-1;}
+ private int topControl(float x,float y){if(surface().camera.large())return -1;x/=dp;y/=dp;float w=getWidth()/dp;if(y<8||y>35)return -1;if(!surface().garden3D()&&!spectator()&&x>w-237&&x<w-191)return 6;if(x>w-185&&x<w-149)return 0;if(x>w-143&&x<w-82)return 1;if(x>w-76&&x<w-8)return 2;if(surface().camera.large()&&x>=152&&x<=200)return 3;if(surface().garden3D()&&surface().camera.width>=3264&&x>=206&&x<=254)return 4;return x>=8&&x<=146?5:-1;}
  private void audioButton(Canvas c){float x=getWidth()-167*dp,y=21*dp;card(c,x-18*dp,8*dp,36*dp,27*dp);p.setShader(null);p.setColor(surface().audio().enabled()?0xffb6dfcc:0xff8a999b);p.setStyle(Paint.Style.FILL);Path speaker=new Path();speaker.moveTo(x-12*dp,y-4*dp);speaker.lineTo(x-7*dp,y-4*dp);speaker.lineTo(x,y-10*dp);speaker.lineTo(x,y+10*dp);speaker.lineTo(x-7*dp,y+4*dp);speaker.lineTo(x-12*dp,y+4*dp);speaker.close();c.drawPath(speaker,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.8f*dp);if(surface().audio().enabled()){c.drawArc(x-4*dp,y-7*dp,x+9*dp,y+7*dp,-65,130,false,p);c.drawArc(x-6*dp,y-12*dp,x+15*dp,y+12*dp,-60,120,false,p);}else{c.drawLine(x+5*dp,y-5*dp,x+13*dp,y+5*dp,p);c.drawLine(x+5*dp,y+5*dp,x+13*dp,y-5*dp,p);}p.setStyle(Paint.Style.FILL);}
  @Override protected void onDraw(Canvas c){super.onDraw(c);if(GardenSession.expeditionSeats>0)return;if(data==null||data.length<209)return;View surface=surface();if(surface==null)return;left=surface.getLeft();top=surface.getTop();sw=surface.getWidth();sh=surface.getHeight();View intro=((View)getParent()).findViewById(R.id.match_intro);if(intro!=null&&intro.getVisibility()==VISIBLE)return;
   WorldCamera cam=surface().camera;fx.viewer=StaticBits.team;fx.all=spectator();fx.worldWidth=cam.width;fx.worldHeight=cam.height;fx.space(left-cam.left/cam.viewWidth*sw,top+(cam.bottom+cam.viewHeight-cam.height)/cam.viewHeight*sh,sw*cam.width/cam.viewWidth,sh*cam.height/cam.viewHeight,dp,visualTime);fx.viewportLeft=left;fx.viewportTop=top;fx.viewportWidth=sw;fx.viewportHeight=sh;c.save();c.clipRect(left,top,left+sw,top+sh);fx.draw(c,data);blackHole.draw(c,cam,left,top,sw,sh,dp,visualTime,slots.holeStart,slots.holeUntil,slots.holeAbsorbed,slots.lastHoleAbsorb);
@@ -133,10 +151,17 @@ public final class ItemOverlay extends View {
    p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.5f*dp);p.setColor(0xffffd85a);c.drawRoundRect(getWidth()/2f-bw/2,44*dp,getWidth()/2f+bw/2,72*dp,9*dp,9*dp,p);
    text(c,kingBanner,getWidth()/2f,63*dp,13,0xffffe88a);
   }
-  if(!cam.large()&&teleportReady())drawNavigation(c,cam);
+  if(!cam.large()&&(teleportReady()||cam.classicZoomed()))drawNavigation(c,cam);
   if(data[6]>0&&data[7]>=0&&data[7]<names.length&&!fx.hidden(data,data[8])&&data[0]-data[12]<2700){int kind=data[7],team=data[8];String title=Util.teamToNameString(getContext(),team)+(zh?" · ":" · ")+names[kind];if(kind==0)title+=" +"+data[11];if(kind==23&&data[11]>0)title+=(zh?" · 削减敌军 -":" · -")+data[11]+(zh?"颗":"");if((kind==7||kind==8)&&data[208]>0){int at=209+(data[208]-1)*9,target=data[at+7];if(target>=0&&target<6)title+=(kind==7?(zh?" · 蒸发 ":" · halved "):(zh?" · 停战 ":" · ceasefire "))+Util.teamToNameString(getContext(),target)+(kind==7&&data[11]>0?" -"+data[11]:"");}if(data[11]<0){boolean retry=(kind==3||kind==7||kind==8)&&data[147+team*10]==kind;title=names[kind]+(retry?(zh?" · 目标不可用，请重选":" · TARGET UNAVAILABLE"):(zh?" · 已被克制":" · COUNTERED"));}p.setTextSize(13*dp);float w=Math.min(getWidth()-(cam.large()?499:444)*dp,p.measureText(title)+26*dp),x=cam.large()?(255*dp+getWidth()-244*dp)/2:getWidth()/2f;card(c,x-w/2,9*dp,w,32*dp);text(c,title,x,31*dp,13,TeamPalette.color(team));}
   if(!spectator()&&!cam.large()){c.save();c.scale(dp,dp);slots.draw(c,getWidth()/dp,getHeight()/dp);c.restore();}
-  if(!cam.large()){audioButton(c);card(c,getWidth()-143*dp,8*dp,61*dp,27*dp);MyGLSurfaceView gameView=surface();String rate=(DisplayFrameRate.preference(getContext())==0?(zh?"自动 ":"AUTO "):"")+Math.round(gameView.targetHz());text(c,rate,getWidth()-112.5f*dp,26*dp,10,0xffb6dfcc);}
+  if(!cam.large()){
+   if(!surface().garden3D()&&!spectator()){
+    String zl=cam.classicZoom>1.55f?"1.75x":cam.classicZoom>1.15f?"1.35x":"1.0x";
+    card(c,getWidth()-237*dp,8*dp,46*dp,27*dp);
+    text(c,zl,getWidth()-214*dp,26*dp,10,cam.classicZoomed()?0xffffdf8a:0xffb6dfcc);
+   }
+   audioButton(c);card(c,getWidth()-143*dp,8*dp,61*dp,27*dp);MyGLSurfaceView gameView=surface();String rate=(DisplayFrameRate.preference(getContext())==0?(zh?"自动 ":"AUTO "):"")+Math.round(gameView.targetHz());text(c,rate,getWidth()-112.5f*dp,26*dp,10,0xffb6dfcc);
+  }
   int row=0;for(int team=0;team<6;team++){if(!spectator()&&team!=StaticBits.team)continue;StringBuilder line=new StringBuilder();for(int k=0;k<20;k++){int ms=data[25+team*20+k];if(ms>0){if(line.length()>0)line.append(" · ");line.append(names[k]).append(' ').append((k==16?(zh?"1次 · ":"1 charge · "):"")+((ms+999)/1000)+"s");}}if(line.length()==0)continue;String s=(spectator()?Util.teamToNameString(getContext(),team)+" · ":"")+line;p.setTextSize(10*dp);float max=getWidth()-24*dp;while(p.measureText(s)>max-20*dp&&s.length()>8)s=s.substring(0,s.length()-2);float w=Math.min(max,p.measureText(s)+20*dp),y=49*dp+row++*24*dp;card(c,12*dp,y,w,22*dp);text(c,s,12*dp+w/2,y+15*dp,10,TeamPalette.color(team));}
   if(!spectator()){int g=com.xenris.liquidwarsos.cloud.SnapshotItems.group(data,StaticBits.team);StringBuilder allies=new StringBuilder();for(int t=0;t<6;t++)if(t!=StaticBits.team&&data[13+t]>0&&com.xenris.liquidwarsos.cloud.SnapshotItems.group(data,t)==g){if(allies.length()>0)allies.append(" · ");allies.append(Util.teamToNameString(getContext(),t));}if(allies.length()>0){String label=(zh?"盟友 ":"ALLIES ")+allies;p.setTextSize(11*dp);float w=p.measureText(label)+20*dp;card(c,getWidth()-w-10*dp,49*dp,w,25*dp);text(c,label,getWidth()-w/2-10*dp,66*dp,11,0xff9fe2bb);}}
   if(data[207]>0){card(c,getWidth()/2f-110*dp,getHeight()/2f-40*dp,220*dp,80*dp);text(c,zh?"时间回溯 · 重新集结":"REWIND · REGROUP",getWidth()/2f,getHeight()/2f-10*dp,16,0xffd0beff);text(c,""+((data[207]+999)/1000),getWidth()/2f,getHeight()/2f+23*dp,27,0xfff2e5ff);}
@@ -147,9 +172,11 @@ public final class ItemOverlay extends View {
   if(sandboxTouch){if(action==MotionEvent.ACTION_UP){sandboxTouch=false;if(isSandboxRespawn(x,y)&&isSandboxMode()){NativeInterface.spawnSandboxItem(modesSnap[19]);surface().audio().play(AudioEvents.ORDER);invalidate();}}else if(action==MotionEvent.ACTION_CANCEL)sandboxTouch=false;return true;}
   if(action==MotionEvent.ACTION_DOWN)slotTouch=surface().camera.large()?-1:slots.hit(x/dp,y/dp,getWidth()/dp,getHeight()/dp);if(slotTouch>=0){if(action==MotionEvent.ACTION_UP){int k=slotTouch;slotTouch=-1;if(slots.hit(x/dp,y/dp,getWidth()/dp,getHeight()/dp)==k)((TacticalOverlay)((View)getParent()).findViewById(R.id.tactical_overlay)).activeItem(k);}else if(action==MotionEvent.ACTION_CANCEL)slotTouch=-1;return true;}
   WorldCamera cam=surface().camera;
+  if(action==MotionEvent.ACTION_DOWN)zoomTouch=topControl(x,y)==6;
+  if(zoomTouch){if(action==MotionEvent.ACTION_UP){zoomTouch=false;if(topControl(x,y)==6){performClick();BattleVisualPrefs vp=new BattleVisualPrefs();vp.load(getContext().getSharedPreferences(BattleVisualPrefs.PREFS,0));vp.cycleZoom();vp.save(getContext().getSharedPreferences(BattleVisualPrefs.PREFS,0));vp.applyLive(getContext(),cam);surface().applyCamera();invalidate();}}else if(action==MotionEvent.ACTION_CANCEL)zoomTouch=false;return true;}
   if(action==MotionEvent.ACTION_DOWN)audioTouch=topControl(x,y)==0;
   if(audioTouch){if(action==MotionEvent.ACTION_UP){audioTouch=false;performClick();surface().audio().toggle();announceForAccessibility(surface().audio().enabled()?(zh?"音效已开启":"Sound on"):(zh?"音效已关闭":"Sound off"));invalidate();}else if(action==MotionEvent.ACTION_CANCEL)audioTouch=false;return true;}
-  if(action==MotionEvent.ACTION_DOWN){gestureMini=miniLayout();miniTouch=!cam.large()&&teleportReady()&&gestureMini.contains(x,y);miniTeleport=teleportReady();miniNonce=nonce();miniPointer=e.getPointerId(0);cameraTouch=topControl(x,y)==3;}
+  if(action==MotionEvent.ACTION_DOWN){gestureMini=miniLayout();miniTouch=!cam.large()&&(teleportReady()||cam.classicZoomed())&&gestureMini.contains(x,y);miniTeleport=teleportReady();miniNonce=nonce();miniPointer=e.getPointerId(0);cameraTouch=topControl(x,y)==3;}
   if(action==MotionEvent.ACTION_DOWN)detailTouch=topControl(x,y)==4;
   if(detailTouch){if(action==MotionEvent.ACTION_UP){detailTouch=false;cam.detailToggle();surface().applyCamera();invalidate();}else if(action==MotionEvent.ACTION_CANCEL)detailTouch=false;return true;}
   if(cameraTouch){if(action==MotionEvent.ACTION_UP){cameraTouch=false;int at=147+StaticBits.team*10;float cx=data!=null&&data[13+StaticBits.team]>0?data[at+2]:cam.left+cam.viewWidth/2,cy=data!=null&&data[13+StaticBits.team]>0?data[at+3]:cam.bottom+cam.viewHeight/2;cam.toggle(cx,cy);lastCameraRead=0;surface().applyCamera();invalidate();}else if(action==MotionEvent.ACTION_CANCEL)cameraTouch=false;return true;}

@@ -175,7 +175,7 @@ void Items::contact(State& s,Dot& defender,Dot& attacker){
  int before=defender.team;
  if(s.expedition)s.expedition->contact(s,defender,attacker);
  else if(!s.modes||!s.modes->handleContact(s,defender,attacker,100,100))combat::contact(defender,attacker.team,s.players);
- if(defender.team!=before){defender.squad=attacker.squad;++audioCaptures[attacker.team];++audioCaptures[before];}
+ if(defender.team!=before){defender.squad=attacker.squad;defender.fingerSlot=attacker.fingerSlot;defender.wallSlideSteps=0;++audioCaptures[attacker.team];++audioCaptures[before];}
 }
 
 std::vector<int> Items::audioSnapshot(const State& s,int viewer,bool all)const{

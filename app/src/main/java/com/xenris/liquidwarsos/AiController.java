@@ -8,20 +8,24 @@ public final class AiController {
     private final short[] refreshed=new short[60];
     private int tick;
     private int readyMask;
+    private int replanMask;
     // Package-private diagnostics read only by instrumentation; no logging/network.
     volatile long planningNanos,planningCalls,maxPlanningNanos;
     private int cloudMask,activeMask;
+    private boolean modelFallback=true;
     private short[] modelPoints;
     public static final short MODEL_IDLE=-2;
+    public void setModelFallback(boolean enabled){modelFallback=enabled;}
     public void setModelInputs(int configured,int active,short[] points){cloudMask=configured&63;activeMask=active&cloudMask;modelPoints=points;}
     public void applyModelInputs(short[][] xs,short[][] ys,int controlledMask){
         for(int p=0;p<6;p++)if((cloudMask&controlledMask&(1<<p))!=0){
             if((activeMask&(1<<p))!=0&&modelPoints!=null&&(modelPoints[p*10]>=0||modelPoints[p*10+4]==-3)){System.arraycopy(modelPoints,p*10,xs[p],0,5);System.arraycopy(modelPoints,p*10+5,ys[p],0,5);if(xs[p][0]<0)xs[p][0]=ys[p][0]=MODEL_IDLE;}
-            else{java.util.Arrays.fill(xs[p],(short)-1);java.util.Arrays.fill(ys[p],(short)-1);xs[p][0]=ys[p][0]=MODEL_IDLE;}
+            else if(!modelFallback){java.util.Arrays.fill(xs[p],(short)-1);java.util.Arrays.fill(ys[p],(short)-1);xs[p][0]=ys[p][0]=MODEL_IDLE;}
         }
     }
     private void chooseLocalItems(short[][] xs,short[][] ys,int controlled){
-        int local=controlled&~cloudMask&63;if(local==0)return;int[] s=NativeInterface.itemSnapshot();if(s==null||s.length<209)return;byte[] walls=null;
+        int blocked=modelFallback?activeMask:cloudMask;
+        int local=controlled&~blocked&63;if(local==0)return;int[] s=NativeInterface.itemSnapshot();if(s==null||s.length<209)return;byte[] walls=null;
         for(int t=0;t<6;t++){if((local&(1<<t))==0||s[13+t]<=0)continue;int at=147+t*10,kind=s[at];if(kind!=3&&kind!=7&&kind!=8)continue;int target=-1,best=-1;
             for(int e=0;e<6;e++)if(s[13+e]>0&&s[147+e*10+8]!=s[at+8]){if(kind==7&&(s[25+e*20+6]>0||s[25+e*20+16]>0))continue;if(kind==8&&s[25+e*20+17]>0)continue;if(s[13+e]>best){best=s[13+e];target=e;}}
             if(target<0)continue;int x=target,y=0;
@@ -32,14 +36,18 @@ public final class AiController {
             xs[t][3]=(short)x;ys[t][3]=(short)y;xs[t][4]=-3;ys[t][4]=(short)s[at+1];
         }
     }
+    static boolean isValidPlannedSlot(short x0,short y0){return (x0>=0 && y0>=0) || x0==-5;}
     public AiController(int difficulty) { level=AiDifficulty.valid(difficulty); }
     public void update(short[][] xs,short[][] ys,int controlledMask) {
         if((controlledMask&0x3f)==0)return; // A six-human room needs no AI work.
-        int local=controlledMask&~cloudMask&63;
+        int blocked=modelFallback?activeMask:cloudMask;
+        int local=controlledMask&~blocked&63;
         boolean strategic=level!=AiDifficulty.RELAXED||StaticBits.operationsMode==1;
         readyMask&=local;
-        int due=0,cadence=level==AiDifficulty.HARD?4:8;
+        int cadence=level>=AiDifficulty.MASTER?1:(level>=AiDifficulty.HARD?2:4);
+        int due=replanMask&local;
         for(int p=0;p<6;p++)if(p%cadence==tick%cadence)due|=local&(1<<p);
+        replanMask&=~due;
         if(strategic && due!=0){
             // Spread independent teams across worker ticks; do not hold the shared
             // render/state mutex for six route searches in a single frame.
@@ -49,14 +57,19 @@ public final class AiController {
             else readyMask&=~due;
         }
         for(int team=0;team<6;team++) {
-            if((controlledMask&~cloudMask&(1<<team))==0)continue;
+            if((controlledMask&~blocked&(1<<team))==0)continue;
             // Retain the old call order/cadence and RNG path even when a controller
             // holds its cursor or uses a read-only strategic target instead.
             int nearest=NativeInterface.getNearestDot(team,xs[team][0],ys[team][0]);
             if(!strategic && (tick<64 || tick%12!=0))continue;
-            if(strategic && (readyMask&(1<<team))!=0 && planned[team*10]>=0 && planned[team*10+5]>=0) {
+            boolean validPlan=(readyMask&(1<<team))!=0 && isValidPlannedSlot(planned[team*10],planned[team*10+5]);
+            if(strategic && validPlan) {
                 System.arraycopy(planned,team*10,xs[team],0,5);
                 System.arraycopy(planned,team*10+5,ys[team],0,5);
+                if(planned[team*10]==-5){
+                    // Active-item packets are one-shot; immediately replan movement next tick so AI never stalls.
+                    replanMask|=(1<<team);
+                }
             } else {
                 // Hard/standard never fall back to the old omniscient target.
                 if(!strategic){xs[team][0]=(short)(nearest>>>16);ys[team][0]=(short)nearest;}

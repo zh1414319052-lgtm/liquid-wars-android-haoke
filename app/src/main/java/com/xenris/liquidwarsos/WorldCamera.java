@@ -8,6 +8,9 @@ public final class WorldCamera {
  public float left,bottom,viewWidth=800,viewHeight=480;
  public boolean overview=true,following=true;
  public boolean detail=false;
+ /** Optional 2D classic-map zoom factor (1.0f = full map, 1.35f / 1.75f = zoomed tactical follow). */
+ public float classicZoom=1.0f;
+ private boolean spectatorMode;
  private final boolean[] touchProjection=new boolean[32];
  private final int[] touchOrder={-1,-1,-1,-1,-1};
  private final float[] touchNX=new float[32],touchNY=new float[32];
@@ -15,18 +18,39 @@ public final class WorldCamera {
  private boolean hasTarget;private long lastFrame;
  public boolean touching(){for(boolean held:touchProjection)if(held)return true;return false;}
  public boolean large(){return id==1001||width>800||height>480;}
+ public boolean classicZoomed(){return !large()&&!spectatorMode&&classicZoom>1.01f;}
+ private boolean activeCamera(){return large()||classicZoomed();}
+ public void setClassicZoom(float zoom){
+  float clamped=clamp(zoom,1.0f,2.0f);
+  if(Math.abs(clamped-classicZoom)<0.005f)return;
+  classicZoom=clamped;
+  if(!large()){
+   overview=spectatorMode||classicZoom<=1.01f;
+   following=!overview;
+   focus(armyX,armyY);
+  }
+ }
  private static float clamp(float v,float a,float b){return Math.max(a,Math.min(b,v));}
  private static float soft(float v,float zone){return Math.copySign(Math.max(0,Math.abs(v)-zone),v);}
  // A smooth shoulder keeps thumb tremor in the central36% of the view from panning.
  private static float lead(float v){float t=clamp((Math.abs(v)-.18f)/.26f,0,1);return Math.copySign(.14f*t*t*(3-2*t),v);}
  public void viewport(float ratio){if(ratio>0&&Math.abs(ratio-aspect)>.0001f){float x=left+viewWidth/2,y=bottom+viewHeight/2;aspect=ratio;focus(x,y);}}
  public void world(int w,int h,int map,int transform,boolean spectator,float x,float y){
-  endTouch();width=w;height=h;id=map;flip=transform;overview=!large()||spectator||(id==1001&&w<=800);following=true;detail=false;
+  endTouch();width=w;height=h;id=map;flip=transform;spectatorMode=spectator;
+  overview=(!large()&&!(classicZoom>1.01f&&!spectator))||spectator||(id==1001&&w<=800);
+  following=true;detail=false;
   armyX=x;armyY=y;hasTarget=false;focus(x,y);
  }
  public void focus(float x,float y){goalX=x;goalY=y;resetSmoothing();place(x,y);}
  private void place(float x,float y){
-  if(!large()){viewWidth=width;viewHeight=height;left=bottom=0;return;}
+  if(!large()){
+   if(!classicZoomed()||overview){viewWidth=width;viewHeight=height;left=bottom=0;return;}
+   viewWidth=width/classicZoom;
+   viewHeight=height/classicZoom;
+   left=clamp(x-viewWidth/2,0,width-viewWidth);
+   bottom=clamp(y-viewHeight/2,0,height-viewHeight);
+   return;
+  }
   float followWidth=id==1001&&width>=3264?(detail?GARDEN_DETAIL_WIDTH:GARDEN_WIDE_WIDTH):
       id==1001&&width<=800?400:(detail?400:800);
   viewWidth=overview?Math.max(width,height*aspect):Math.min(followWidth,width);
@@ -39,7 +63,7 @@ public final class WorldCamera {
  public void frame(long nanos){
   if(lastFrame==0){lastFrame=nanos;return;}
   float dt=(nanos-lastFrame)/1e9f;lastFrame=nanos;
-  if(!large()||overview||!following||dt<=0){velocityX=velocityY=0;return;}
+  if(!activeCamera()||overview||!following||dt<=0){velocityX=velocityY=0;return;}
   // Lost frames never turn into catch-up jumps. Restart gently after lifecycle stalls.
   if(dt>.20f){velocityX=velocityY=0;return;}dt=Math.min(dt,.05f);
   float x=left+viewWidth/2,y=bottom+viewHeight/2;
@@ -68,7 +92,7 @@ public final class WorldCamera {
  public void touchTarget(float x,float y){
   if(!Float.isFinite(x)||!Float.isFinite(y))return;
   goalX=clamp(x,0,width-1);goalY=clamp(y,0,height-1);hasTarget=true;
-  if(large()&&!overview)following=true;
+  if(activeCamera()&&!overview)following=true;
  }
  public void followTarget(float x,float y){if(Float.isFinite(x)&&Float.isFinite(y)){goalX=clamp(x,0,width-1);goalY=clamp(y,0,height-1);hasTarget=true;}}
  /** Explicit discontinuities (teleport/rewind), not ordinary following. */
@@ -79,7 +103,7 @@ public final class WorldCamera {
  public void trackTouch(int slot,int pointer,float nx,float ny){if(slot<0||slot>=5||pointer<0||pointer>=32)return;touchOrder[slot]=pointer;touchNX[pointer]=clamp(nx,0,1);touchNY[pointer]=clamp(ny,0,1);}
  public void finishTouchTargets(int count){for(int k=count;k<5;k++)touchOrder[k]=-1;}
  public boolean fillTouchTargets(short[] xs,short[] ys){
-  if(!large()||overview||!following||!touching()||touchOrder[0]<0)return false;boolean changed=false;
+  if(!activeCamera()||overview||!following||!touching()||touchOrder[0]<0)return false;boolean changed=false;
   for(int k=0;k<5;k++){int p=touchOrder[k];short x=p<0?(short)-1:mapX(touchNX[p],1),y=p<0?(short)-1:mapY(touchNY[p],1);changed|=xs[k]!=x||ys[k]!=y;xs[k]=x;ys[k]=y;}return changed;
  }
  public void endTouch(){java.util.Arrays.fill(touchProjection,false);java.util.Arrays.fill(touchOrder,-1);}

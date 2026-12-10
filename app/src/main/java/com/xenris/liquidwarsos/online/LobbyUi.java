@@ -10,7 +10,6 @@ import android.text.TextUtils;
 import android.view.*;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
-import java.io.InputStream;
 
 /** Native design tokens mapped from docs/game/online-ui-1.85/lobby.haoke-ui.json. */
 public final class LobbyUi {
@@ -38,7 +37,6 @@ public final class LobbyUi {
         EditText e=new EditText(context);e.setTextSize(16);e.setTypeface(regular);e.setTextColor(INK);e.setHintTextColor(MUTED);e.setHint(hint);e.setSingleLine(true);e.setInputType(inputType);e.setTypeface(regular);e.setPadding(dp(14),dp(11),dp(14),dp(11));e.setMinHeight(dp(48));e.setHeight(dp(48));e.setIncludeFontPadding(false);e.setSelectAllOnFocus(false);e.setBackgroundTintList(null);
         StateListDrawable state=new StateListDrawable();state.addState(new int[]{android.R.attr.state_focused},surface(FIELD,12,ACCENT));state.addState(new int[]{},surface(FIELD,12,LINE));e.setBackground(state);e.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI|android.view.inputmethod.EditorInfo.IME_ACTION_NEXT);return e;
     }
-    public ImageView mascot(String name,int size){ImageView v=new ImageView(context);try(InputStream in=context.getAssets().open("emotes/"+name+".png")){v.setImageBitmap(BitmapFactory.decodeStream(in));}catch(Exception ignored){}v.setScaleType(ImageView.ScaleType.FIT_CENTER);v.setAdjustViewBounds(true);v.setMaxHeight(dp(size));v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);return v;}
     public void ellipsis(TextView t){t.setSingleLine(true);t.setEllipsize(TextUtils.TruncateAt.END);}
     public void enter(View v){v.animate().cancel();if(ValueAnimator.areAnimatorsEnabled()){v.setAlpha(.35f);v.animate().alpha(1).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();}else v.setAlpha(1);}
     public Drawable backdrop(){return new Drawable(){private final Paint p=new Paint(3);public void draw(Canvas c){Rect b=getBounds();c.drawColor(BG);p.setShader(new RadialGradient(b.width()*.16f,b.height()*.62f,Math.max(b.width()*.5f,1),new int[]{0xff194237,BG},null,Shader.TileMode.CLAMP));c.drawRect(b,p);p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0x223fae88);for(int i=0;i<4;i++)c.drawOval(new RectF(-b.width()*.3f-i*dp(50),b.height()*.18f+i*dp(28),b.width()*.43f+i*dp(24),b.height()*1.7f+i*dp(10)),p);p.setStyle(Paint.Style.FILL);}public void setAlpha(int a){}public void setColorFilter(ColorFilter f){}public int getOpacity(){return PixelFormat.OPAQUE;}};}

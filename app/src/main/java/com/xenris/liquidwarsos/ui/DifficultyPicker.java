@@ -37,6 +37,9 @@ public final class DifficultyPicker {
         });
     }
     private static int description(int level) {
-        return level==AiDifficulty.RELAXED?R.string.ai_relaxed_description:level==AiDifficulty.HARD?R.string.ai_hard_description:R.string.ai_classic_description;
+        if (level == AiDifficulty.RELAXED) return R.string.ai_relaxed_description;
+        if (level == AiDifficulty.HARD) return R.string.ai_hard_description;
+        if (level == AiDifficulty.MASTER) return R.string.ai_master_description;
+        return R.string.ai_classic_description;
     }
 }

@@ -14,6 +14,7 @@ public final class ModelGameSupport {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private final boolean zh;
     private final boolean spectator;
+    private final boolean fallbackLocal;
     private volatile boolean closed;
     private boolean hasTerrain;
     private ModelMatch.Inputs pending;
@@ -33,12 +34,13 @@ public final class ModelGameSupport {
         ModelConfig[] configs=qaMask==0?new ModelConfig[6]:ModelStore.all(a);
         for(int p=0;p<6;p++)if((controlled&qaMask&(1<<p))==0)configs[p]=ModelConfig.empty();
         match=new ModelMatch(configs,StaticBits.alliances);status=a.findViewById(R.id.model_status);zh="zh".equals(a.getResources().getConfiguration().getLocales().get(0).getLanguage());
+        fallbackLocal=a.getSharedPreferences("model_runtime",0).getBoolean("fallback_local",true);
         match.timeLimit(StaticBits.timeLimit*1000L);
         match.prepare();
         if(debug&&a.getIntent().getBooleanExtra("qa_paid_budget",false))try{match.qaBudget(new QaModelBudget(new java.io.File(a.getFilesDir(),"qa-strategy160-budget.json"),"strategy160-after-topup-20261106",Math.min(9000000L,Math.max(100000L,a.getIntent().getLongExtra("qa_budget_ceiling_micros",9000000L))),1200));}catch(java.io.IOException e){throw new IllegalStateException("QA budget ledger unavailable",e);}
         if(match.configuredMask()!=0||spectator||!java.util.Arrays.equals(StaticBits.alliances,AllianceRules.solo())){status.setVisibility(View.VISIBLE);status.setOnClickListener(v->new AlertDialog.Builder(a).setMessage(match.summary(zh)).setPositiveButton(zh?"停止全部 API（本局）":"Stop all APIs for this match",(d,w)->close()).setNegativeButton(android.R.string.cancel,null).show());ui.post(refresh);}
     }
-    private final Runnable refresh=new Runnable(){public void run(){if(closed){status.setText(zh?"API 已停止 · 模型队伍已停住":"API stopped · Model teams stopped");return;}String s=match.brief(zh);String local=spectator?(zh?"观战 · 本地 AI":"Spectating · Local AI"):(zh?"本地 AI":"Local AI");status.setText(AllianceRules.label(StaticBits.alliances)+"  "+(s.isEmpty()?local:s)+(zh?"  · 点此管理":"  · Tap to manage"));ui.postDelayed(this,250);}};
+    private final Runnable refresh=new Runnable(){public void run(){if(closed){status.setText(fallbackLocal?(zh?"API 已停止 · 已改由本地 AI 接管":"API stopped · Local AI active"):(zh?"API 已停止 · 模型队伍已停住":"API stopped · Model teams stopped"));return;}String s=match.brief(zh,fallbackLocal);String local=spectator?(zh?"观战 · 本地 AI":"Spectating · Local AI"):(zh?"本地 AI":"Local AI");status.setText(AllianceRules.label(StaticBits.alliances)+"  "+(s.isEmpty()?local:s)+(zh?"  · 点此管理":"  · Tap to manage"));ui.postDelayed(this,250);}};
     public void update(AiController controller,int controlled){
         this.controlled=controlled;
         long now=android.os.SystemClock.elapsedRealtime();
@@ -61,11 +63,11 @@ public final class ModelGameSupport {
             if(hasTerrain){int[] snapshot=NativeInterface.modelSnapshot();if(snapshot!=null){match.update(controlled,snapshot);lastObservation=now;}}
         }
         match.tickExecution();
-        pending=match.inputs();controller.setModelInputs(match.configuredMask()&controlled,pending.mask,pending.points);
+        pending=match.inputs();controller.setModelFallback(fallbackLocal);controller.setModelInputs(match.configuredMask()&controlled,pending.mask,pending.points);
     }
     /** Game-thread call before solo JNI submission or host history/wire capture. */
     public void beforeInputs(AiController controller,short[][] xs,short[][] ys){
-        if(controller==null)return;update(controller,controlled);pending=match.inputs();controller.setModelInputs(match.configuredMask()&controlled,pending.mask,pending.points);controller.applyModelInputs(xs,ys,controlled);
+        if(controller==null)return;update(controller,controlled);pending=match.inputs();controller.setModelFallback(fallbackLocal);controller.setModelInputs(match.configuredMask()&controlled,pending.mask,pending.points);controller.applyModelInputs(xs,ys,controlled);
     }
     public void didApplyInputs(){match.submitted(pending);}
     public void beginPlay(){match.beginPlay();}
