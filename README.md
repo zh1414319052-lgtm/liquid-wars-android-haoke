@@ -1,8 +1,26 @@
 # 液态战争重制版 · Haoke Liquid Wars OS
 
-Android **2.15 / versionCode 88**，GPL-3.0-or-later。沿用正式包名和发布证书，Android 8.0+，支持 ARM64、ARM32、x86、x86_64。
+**Android & Windows x64 2.15 / versionCode 88**，GPL-3.0-or-later。
 
-[下载详情](https://www.haoke.org/software/f2a585b84fbf5b85?platform=android) · [构建](BUILDING.md) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
+[下载详情（浩科工具站）](https://www.haoke.org/software/f2a585b84fbf5b85) · [Windows 详情](https://www.haoke.org/software/f2a585b84fbf5b85?platform=windows) · [Android 详情](https://www.haoke.org/software/f2a585b84fbf5b85?platform=android) · [构建](BUILDING.md) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
+
+## Windows PC 2.15 正式版（2026-12-14）
+
+Windows 10（2004 / 19041）及以上 64 位（x64），直接复用并同步安卓 2.15 原生 C++ 核心仿真引擎（Godot 4.7.2 + MSVC x64 `/MT` 静态链接免 VC++ 运行库）：
+- **全套 59 张真 2K/4K 16:9 电脑端立体沙盘地图**：49 张经典图升级 `2560×1440`（`960×540` 16:9 网格）、10 张 4 倍大图升级 `3840×2160` 四瓦片（`1920×1080` 16:9 网格），16:9 屏幕满屏零黑边；进入跨平台 Wi-Fi 局域网联机（TCP 51055 / UDP 51056，协议 33）时自动回落原版网格，确保与安卓 2.15 手机帧同步零漂移。
+- **镜面液态水银流体与 142.8Hz 丝滑动态渲染**：GPU 双 Pass 流体融合着色器、动态拉丝触须、地面阴影、高对比交战电焊火花、23 种矢量发光道具徽章、引力折射黑洞、悬浮金色皇冠王核与地形动态环境粒子（按用户确认已移除旧 3D 模式）。
+- **纯正 PC RTS 零冲突键鼠体系**：默认左键单击持续行军/拖拽微调、`F` 键一键切换自由悬停跟随、右键 2–5 点均分、`Space` 一键合兵、`S/G` 原地固守、`X` 展开 3/5 点包抄、`F1~F5` 快捷重设锚点、光标中心缩放、WASD/方向键/中键/边缘滚屏、小地图右键直接下令及 `1/2/3/4` 零冲突主动道具热键（设置中可切换 MOBA `QWER`）。
+- **全新 V4 纯公平宗师级 AI（零作弊）**：纯地形无权 BFS 全图导航、实时反杀偷王、薄弱侧切王穿透、冻结/无敌锁杀、反领先合围与精确抢道具算账。
+- **正式双语安装器与浩科跨平台 v2 签名更新**：Inno Setup 6 中英文自动适配安装器（用户数据存于 `%APPDATA%\Haoke\LiquidWarsOS\`，升级与卸载均保留），原生 C++17 RFC 8032 Ed25519 + Win32 Authenticode + WinHTTP 前台单飞核验（绝不静默下载或强制安装），全量使用可商用 `Noto Sans SC`（SIL OFL 1.1）。
+
+正式安装器：`液态战争重制版_2.15_Windows_x64_Setup.exe`（`695,313,040` 字节，约 `663.10 MiB`）；SHA-256 `8a9ac65692e1e9ab067a224d4735ff18243b4b49ab7708b51660fe900dc8dfd2`；共享发布签名 `CN=Haoke Tools`（DER SHA-256 `7b901b9abb66eb94a376de231ba1df28d421cbec23e7f129923de66826591620`，DigiCert RFC3161 时间戳）。安装包已由作者上传至与手机版相同的原网盘入口（详见[浩科 Windows 详情页](https://www.haoke.org/software/f2a585b84fbf5b85?platform=windows)）。
+
+- **Windows 自动化与实机验收**：官方 15 组 v2 签名夹具及生命周期测试 `104/104` 通过、LAN v33 回环测试通过；Windows 实机完成含中文路径隔离静默安装、已签名主程序 5 场景冷启动截图（中/英文界面、真实签名主程序内手动检查更新、2D 2K 经典与 4K 大图，全部 `exit=0`、`0 ERROR`）、覆盖升级保数据与官方卸载保数据验收。
+- **Windows 从源码构建**：解压同版本 Release `v2.15-windows` 附件 `liquidwars-2.15-windows-pc-maps.zip`（`416,757,240` 字节，SHA-256 `97fcc5b4954991c982c2fa9d24ea0ee5089c90cf54b3e9fa579339cca13c362f`）至仓库根目录恢复 `windows/pc_maps/`（或运行 `python windows/generate_pc_2k_maps.py` 重新生成），安装 MSVC x64、Godot 4.7.2 与 Inno Setup 6 后执行 `powershell -NoProfile -ExecutionPolicy Bypass -File windows/build_formal_win64.ps1`。
+
+## Android 2.15 正式版（2026-12-10）
+
+Android **2.15 / versionCode 88**，沿用正式包名和发布证书，Android 8.0+，支持 ARM64、ARM32、x86、x86_64。
 
 本次 2.15 针对玩家真实反馈重点攻克四项体验短板：
 - **多指平均分兵与防误触重做**：2–5 指按下即刻按容量约束 Power-Diagram 空间均等配额拆分全军（五指按下立刻每指各分 20% 且按扇区互不交叉），抬指即时重均分，系统手势中断保留峰值分兵落点；修复首指轻擦边缘 HUD 锁死多指的问题，多指生效时显示 `1..5` 编号准星环。
@@ -25,6 +43,16 @@ Android **2.15 / versionCode 88**，GPL-3.0-or-later。沿用正式包名和发�
 当前源码与 `v2.14` 的 `liquidwars-2.14-resources.zip` 完全兼容（本版未改动 `art/` 原件，全部运行资产均在 Git 仓库中）；在仓库根目录解压 `v2.14` 资源包即可恢复 `art/`。历史已停用的用户音轨不是构建依赖，未随公开资源包分发。
 
 ## English
+
+**Android & Windows x64 2.15 / versionCode 88** (GPL-3.0-or-later). Download page: [haoke.org/software/f2a585b84fbf5b85](https://www.haoke.org/software/f2a585b84fbf5b85).
+
+### Windows PC 2.15 (2026-12-14)
+- **Native 2K/4K 16:9 PC Maps**: All 59 maps rebuilt for widescreen desktops (49 classic maps at `2560×1440` / `960×540` grid; 10 4x large maps at `3840×2160` 4-tile / `1920×1080` grid, borderless on 16:9 screens), with automatic fallback to canonical Android grids during cross-platform Wi-Fi LAN play (TCP 51055 / UDP 51056, protocol 33).
+- **142.8Hz Liquid Chrome Fluid & PC RTS Controls**: Dual-pass GPU fluid fusion, clash sparks, 23 glowing vector items, lensing Black Hole, floating King Crown, conflict-free RTS controls (left-click rally / `F` hover-follow, right-click 2–5 split, `Space` merge, `X` spread, `1–4` active slots or MOBA `QWER`, minimap right-click orders), and upgraded V4 fair zero-cheat Master AI.
+- **Signed Bilingual Setup & Haoke v2 Updates**: Inno Setup 6 x64 installer (`695,313,040` bytes / ~`663.10 MiB`, SHA-256 `8a9ac65692e1e9ab067a224d4735ff18243b4b49ab7708b51660fe900dc8dfd2`, signed by `CN=Haoke Tools` DER SHA-256 `7b901b9abb66eb94a376de231ba1df28d421cbec23e7f129923de66826591620` with DigiCert RFC3161 timestamp), native C++17 Ed25519 + WinHTTP foreground update verification (`104/104` automated fixture & lifecycle tests + LAN v33 loopback + real Windows install/cold-start/upgrade/uninstall verified).
+- **Build from Source**: Extract `liquidwars-2.15-windows-pc-maps.zip` (`416,757,240` bytes, SHA-256 `97fcc5b4954991c982c2fa9d24ea0ee5089c90cf54b3e9fa579339cca13c362f`) from Release `v2.15-windows` at repository root to restore `windows/pc_maps/` (or run `windows/generate_pc_2k_maps.py`), then build with `windows/build_formal_win64.ps1` (MSVC x64 + Godot 4.7.2 + Inno Setup 6).
+
+### Android 2.15 (2026-12-10)
 
 Android **2.15 / versionCode 88** (GPL-3.0-or-later), Android 8.0+ (`arm64-v8a / armeabi-v7a / x86 / x86_64`).
 

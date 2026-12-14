@@ -46,3 +46,19 @@ __pycache__/
 # Local design workbench coordination is machine state, not distributable source.
 *.haoke-ui.json.collab.sqlite3*
 *.haoke-ui.json.lock
+
+# Windows PC Godot / MSVC build outputs & large 2K/4K map assets (distributed via v2.15-windows Release archive)
+windows/native/build/
+windows/project/.godot/
+windows/project/bin/
+windows/project/pc/fonts/NotoSansSC-VF.ttf
+windows/pc_maps/
+*.dll
+*.exe
+*.pck
+*.pdb
+*.lib
+*.exp
+*.pfx
+*.cer
+._*

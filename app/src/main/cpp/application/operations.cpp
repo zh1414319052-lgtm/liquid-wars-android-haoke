@@ -265,7 +265,7 @@ bool Operations::directGuide(State& s,int team,int slot,int dotX,int dotY,int ta
 }
 void Operations::locateSites(State& s){
  sites.clear();if(nodes.empty())return;int count=0;for(const auto& n:nodes)count=std::max(count,n.component+1);std::vector<int> sizes(count);for(auto n:nodes)if(n.component>=0)sizes[n.component]++;if(sizes.empty())return;int component=int(std::max_element(sizes.begin(),sizes.end())-sizes.begin());
- std::vector<Point> anchors=s.map->width>800?std::vector<Point>{{s.map->width/4,s.map->height/4},{s.map->width*3/4,s.map->height/4},{s.map->width/2,s.map->height/2},{s.map->width/4,s.map->height*3/4},{s.map->width*3/4,s.map->height*3/4}}:std::vector<Point>{{s.map->width/4,s.map->height/2},{s.map->width/2,s.map->height/2},{s.map->width*3/4,s.map->height/2}};
+ std::vector<Point> anchors=s.map->width>1200?std::vector<Point>{{s.map->width/4,s.map->height/4},{s.map->width*3/4,s.map->height/4},{s.map->width/2,s.map->height/2},{s.map->width/4,s.map->height*3/4},{s.map->width*3/4,s.map->height*3/4}}:std::vector<Point>{{s.map->width/4,s.map->height/2},{s.map->width/2,s.map->height/2},{s.map->width*3/4,s.map->height/2}};
  if(s.garden3D){anchors.clear();int bytes=0;auto raw=acAssets->getFile("garden3d/sites.bin",&bytes);
   if(raw&&bytes==28&&!std::memcmp(raw,"LWO1",4))for(int i=0;i<5;i++){int16_t x,y;std::memcpy(&x,raw+8+i*4,2);std::memcpy(&y,raw+10+i*4,2);anchors.push_back({x,y});}free(raw);}
  for(auto a:anchors){int best=-1,value=INF;for(int i=0;i<int(nodes.size());i++){auto n=nodes[i];if(n.component!=component)continue;bool valid=true;for(auto p:sites)if(sq(p.x-n.x)+sq(p.y-n.y)<sq(RADIUS*3)){valid=false;break;}if(!valid)continue;
