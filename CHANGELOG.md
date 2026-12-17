@@ -1,3 +1,18 @@
+# 2.16.2 Android 正式版（2026-12-18，Android `versionCode 91`；Windows x64 保持 `2.16 / 89`）
+
+> 本次为 **Android 端战斗内 HUD 轻量通透与防遮挡专项优化版**，沿用用户要求**不做瘦身**（完整保留 `arm64-v8a / armeabi-v7a / x86 / x86_64` 四架构、全部 160 张地图 PNG 与商用 `Noto Sans SC` SIL OFL 1.1 字体）；Windows x64 保持已验证的 `2.16 / versionCode 89` 不变。
+
+### 战斗 HUD 尺寸、透明度与触控穿透优化（全模式同步）
+- **大幅缩小并贴边（面积缩减约 50%–60%）**：顶栏按钮高度 `27→20dp` 且右侧总宽收窄约 30%（`ItemOverlay.java` 统一由 `topRightLayout` 驱动绘制与命中）；底栏 11 键指挥坞高度 `30→22dp`、单键 `40→29dp`（总宽收窄约 28%，`TacticalOverlay.java`）；右下角 4 个主动道具槽 `52×60→34×38dp`（`ActiveSlots.java`，总宽 `238→151dp`）；`控点` 栏在宽屏有空位时自动并入顶栏正中不再多占一行，据点数字牌、状态标签、旗帜与开局倒计时卡（`MatchIntroView.java`）同步变轻变小；`3D 远征` 与 `大地图` HUD（`ExpeditionOverlay.java` / `LargeMapHud.java` / `BattleHudLayout.java`）同步紧凑化并缩小常驻小地图。
+- **常态轻薄半透 + 全员触控自动半隐**：去除厚重不透明深色底框与实心亮绿模式块，改为低不透明玻璃填充 + 细微描边与轻量文字阴影（保证亮色地形/粒子下清晰可读）；扩展 `BattleTouchLayout.setBattleHolding` 联动刷新 `TacticalOverlay`、`ItemOverlay` 与 `ExpeditionOverlay`，按住或拖动战场时全部 HUD 一起淡化（采用零离屏 `saveLayerAlpha` 开销的 `BattleHudLayout.scaleAlpha`）。局内设置标签同步为 `触控半隐：开/关`（`JoystickOverlay.java`）。
+- **消除无效触控拦截**：移除左上角纯展示状态牌（`ItemOverlay` 原 `topControl==5`）与 3D/大图顶部计数牌（原 `return 99`）的触控吞噬；新增 `ActiveSlots.hitUsable`，数量为 `×0` 的空主动槽与按钮间隙全部直接穿透至战场，`无道具纯净` 模式下直接隐藏 4 个空槽；顶栏音效/帧率/图鉴按钮 `ACTION_UP` 补齐范围校验，滑出取消不再误触发。
+
+### 构建与验证（Android `2.16.2 / 91`）
+- 重生成 3 套商用 `Noto Sans SC` 字体子集（各 `1,334` 字形、`0` 缺字）。
+- `:app:testReleaseUnitTest` **`91/91` 全部通过（15 套件，0 失败/错误/跳过，新增 `ActiveSlots.hitUsable` 空槽穿透、左上角状态牌穿透与 `scaleAlpha` 断言）**；`:app:lintVitalRelease` 0 错误；16KiB `zipalign -c -P 16 4` 与 APK v2/v3 验签通过（沿用证书 SHA-256 `4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede`）；`MAP_PNG_COUNT=160`、`LEAK_SCAN_HITS=0`、`inspect_apk.py` 为 `unmodified`。
+- 最终产物：`液态战争重制版_2.16.2_Android.apk`（`622,121,323` 字节，约 `593.30 MiB`，SHA-256 `29afa1c83529ff184327991797f8b5f3efa1b2f06f36a37132d662a7530bcb96`）。
+- 实体真机 **`OnePlus PKG110`（Android 17 / API 37，`2376×1080` 横屏）** 覆盖安装验证通过（不卸载、保留本地数据）：逐张审看 14 张截屏，确认更新说明无缺字、主菜单 `2.16.2` 正常、2D 据点争夺常态/按住全员半隐/暂停/1.5x 倍速/3 旗/点击 `×0` 冻结槽与左上角状态牌穿透落旗（4/5 号旗）/设置 `触控半隐：开`/返回键保持暂停/切回跟随清旗/道具图鉴打开/无道具模式隐藏 4 空槽/Godot 3D 远征实时 HUD 全部正常；`dumpsys gfxinfo` 采样 `9,286` 帧、卡顿 `57` 帧（`0.61%`），CPU `50th=7ms / 90th=13ms / 99th=19ms`，GPU `50th=3ms / 90th=10ms / 99th=16ms`。
+
 # 2.16.1 Android 正式版（2026-12-18，Android `versionCode 90`；Windows x64 保持 `2.16 / 89`）
 
 > 本次为 **Android 端全量界面 UI 焕新与真机验收修复版**，沿用用户要求**不做瘦身**（完整保留 `arm64-v8a / armeabi-v7a / x86 / x86_64` 四架构、全部 160 张地图 PNG 与商用 `Noto Sans SC` SIL OFL 1.1 字体）；Windows x64 保持已验证的 `2.16 / versionCode 89` 不变。

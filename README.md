@@ -1,8 +1,19 @@
 # 液态战争重制版 · Haoke Liquid Wars OS
 
-**Android `2.16.1 / versionCode 90` · Windows x64 `2.16 / versionCode 89`**，GNU GPL-3.0-or-later（非上游官方发布，基于 [xenris/liquid-wars-android](https://github.com/xenris/liquid-wars-android) `v1.43` 二次优化）。
+**Android `2.16.2 / versionCode 91` · Windows x64 `2.16 / versionCode 89`**，GNU GPL-3.0-or-later（非上游官方发布，基于 [xenris/liquid-wars-android](https://github.com/xenris/liquid-wars-android) `v1.43` 二次优化）。
 
 [下载详情（浩科工具站）](https://www.haoke.org/software/f2a585b84fbf5b85) · [Windows 详情](https://www.haoke.org/software/f2a585b84fbf5b85?platform=windows) · [Android 详情](https://www.haoke.org/software/f2a585b84fbf5b85?platform=android) · [构建](BUILDING.md) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
+
+## 2.16.2 Android 正式版（2026-12-18）
+
+本次 `2.16.2 / versionCode 91` 仅更新 **Android 端**（Windows x64 保持已验证的 `2.16 / versionCode 89`），**按要求不做瘦身**，专注解决 `2.16.1` 战斗内按钮偏大、不透明及边缘拦截问题：
+- **大幅缩小并贴边（2D / 大图 / 3D 全模式）**：顶栏 `27→20dp`、底栏指挥坞 `30→22dp` 且总宽收窄约 28%、右下角主动道具槽 `52×60→34×38dp`（面积缩减 50%–60%）；`控点` 栏宽屏自动并入顶栏正中不再多占一行；据点数字牌、状态标签、旗帜、开局倒计时卡与 3D/大图 HUD 同步轻量紧凑化。
+- **常态半透、全员触控半隐与穿透**：去除厚重底框与实心亮绿块，改为轻薄半透玻璃并保留细微文字阴影；按住或拖动战场时顶栏、底栏、道具槽、状态横幅与 3D/大图 HUD 同步淡化（零 `saveLayerAlpha` 开销）；左上角纯状态牌、3D/大图顶部计数牌、数量为 `×0` 的空道具槽及按钮间隙全部直接穿透至战场（`无道具模式` 隐藏 4 个空槽）；顶栏按钮滑出取消不再误触发。
+- **Android 2.16.2 产物信息**：`液态战争重制版_2.16.2_Android.apk`
+  - 大小：`622,121,323` 字节（约 `593.30 MiB`）
+  - SHA-256：`29afa1c83529ff184327991797f8b5f3efa1b2f06f36a37132d662a7530bcb96`
+  - 包名：`com.xenris.liquidwarsos.haoke`，正式证书 SHA-256：`4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede`（**请直接覆盖安装原正式版，勿先卸载或清数据**）
+  - 验证：`Noto Sans SC` 3 套子集重生成（各 `1,334` 字形、`0` 缺字）；`:app:testReleaseUnitTest` **`91/91` 全部通过**、`:app:lintVitalRelease` 0 错误、16KiB `zipalign` 与 APK v2/v3 验签通过、`MAP_PNG_COUNT=160`、`LEAK_SCAN_HITS=0`；**实体真机测试 `DEVICE TESTED — PASS`**（`OnePlus PKG110`，14 张截屏逐张核验，实测空槽与左上角状态牌穿透落旗、触控全员半隐与无道具模式隐藏，`gfxinfo` 卡顿 `0.61%` / `50th=7ms`）。
 
 ## 2.16.1 Android 正式版（2026-12-18）
 
@@ -61,7 +72,14 @@
 
 ## English
 
-**Android `2.16.1 / versionCode 90` · Windows x64 `2.16 / versionCode 89`** (GNU GPL-3.0-or-later; unofficial modified edition based on [xenris/liquid-wars-android](https://github.com/xenris/liquid-wars-android) `v1.43`). Download page: [haoke.org/software/f2a585b84fbf5b85](https://www.haoke.org/software/f2a585b84fbf5b85).
+**Android `2.16.2 / versionCode 91` · Windows x64 `2.16 / versionCode 89`** (GNU GPL-3.0-or-later; unofficial modified edition based on [xenris/liquid-wars-android](https://github.com/xenris/liquid-wars-android) `v1.43`). Download page: [haoke.org/software/f2a585b84fbf5b85](https://www.haoke.org/software/f2a585b84fbf5b85).
+
+### Android 2.16.2 (`versionCode 91` · 2026-12-18)
+Android-only battle HUD compactness, translucency, and touch pass-through polish (Windows x64 stays on verified `2.16 / versionCode 89`; **no asset shrinking**):
+- **Compact & Edge-Tucked Across All Battle Modes**: Top bar `27→20dp` (~30% narrower), bottom command dock `30→22dp` (~28% narrower), active item slots `52×60→34×38dp` (50–60% smaller footprint); Conquest score bar sits inline in the top row when space allows; slimmer site badges, flags, countdown card, and 3D Expedition / Large-Map HUD.
+- **Translucent Glass, Full-HUD Auto-Fade & Touch Pass-Through**: Replaced opaque slabs and the solid mint mode block with whisper-thin translucent glass plus subtle text shadows; holding/dragging on the battlefield now fades the entire HUD together (zero `saveLayerAlpha` overhead); display-only status pills, empty `×0` active slots, and button gaps pass touches straight through (`No-Items` mode hides all 4 empty slots); sliding off top-right buttons cleanly cancels.
+- **Artifact**: `液态战争重制版_2.16.2_Android.apk` (`622,121,323` bytes / ~`593.30 MiB`, SHA-256 `29afa1c83529ff184327991797f8b5f3efa1b2f06f36a37132d662a7530bcb96`), package `com.xenris.liquidwarsos.haoke`, release cert SHA-256 `4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede`. Install over existing official builds without uninstalling or clearing data.
+- **Verification**: 3 `Noto Sans SC` subsets rebuilt (`1,334` glyphs each, `0` missing); `:app:testReleaseUnitTest` **`91/91` passed**; `:app:lintVitalRelease` clean; 16KiB `zipalign` & APK v2/v3 verified; `MAP_PNG_COUNT=160`, `LEAK_SCAN_HITS=0`; **Physical Android device testing: `DEVICE TESTED — PASS`** (`OnePlus PKG110`, 14 screenshots inspected, `gfxinfo` `0.61%` jank / `50th=7ms`).
 
 ### Android 2.16.1 (`versionCode 90` · 2026-12-18)
 Android-only full UI redesign and physical-device polish release (Windows x64 stays on verified `2.16 / versionCode 89`; **no asset shrinking**):

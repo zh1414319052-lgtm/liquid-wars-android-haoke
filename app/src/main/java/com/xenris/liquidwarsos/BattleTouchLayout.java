@@ -47,6 +47,10 @@ public final class BattleTouchLayout extends FrameLayout {
         battleHolding = holding;
         TacticalOverlay tac = tactical();
         if (tac != null) tac.invalidate();
+        ItemOverlay item = items();
+        if (item != null) item.invalidate();
+        ExpeditionOverlay exp = expedition();
+        if (exp != null) exp.invalidate();
     }
 
     private MyGLSurfaceView surface() { return findViewById(R.id.mySurfaceView); }

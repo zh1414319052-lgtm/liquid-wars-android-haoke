@@ -19,18 +19,25 @@ public final class TacticalOverlay extends View {
  private void births(int[] data){int count=Math.min(5,data[5]);for(int i=0;i<count;i++){int born=data[(data[0]==0x4c574f32?7+data[4]:13)+i*8+6];if(data[3]!=epoch){production[i]=0;}else if(born>lastBorn[i])production[i]=born-lastBorn[i];lastBorn[i]=born;}}
  void frame(long nanos){long now=nanos/1000000;if(now-readAt>=70){readAt=now;int[] data=NativeInterface.operationsSnapshot(StaticBits.team,spectator());if(data!=null){births(data);snap=new OperationsSnapshot(data);if(epoch>=0&&epoch!=snap.epoch()){cancelDraft();clearFlags(false);splitRequested=false;selected=3;}epoch=snap.epoch();if(orderGeneration>=0&&orderGeneration!=snap.generation(StaticBits.team)){cancelDraft();splitRequested=false;selected=3;}orderGeneration=snap.generation(StaticBits.team);}}if(snap!=null){if(tracking){int total=0;for(int g=0;g<3;g++)total+=snap.raw[snap.group(StaticBits.team,g)];if(total==0)cancelDraft();else updateTracking(false);}invalidate();}}
  private void note(String s){hint=s;hintUntil=android.os.SystemClock.uptimeMillis()+3500;invalidate();}
- private float baseline(){int[] d=items().facts();boolean card=d!=null&&d.length>208&&d[147+StaticBits.team*10]>0;return getHeight()-(card?114:40)*dp;}
- private float buttonWidth(){return Math.min(40*dp,(getWidth()-244*dp)/11f);}
- RectF settingsBounds(){float w=buttonWidth();return new RectF(10*dp+10*w,baseline(),10*dp+11*w-3*dp,baseline()+30*dp);}
- private int buttonAt(float x,float y){float w=buttonWidth(),left=x-10*dp;int n=(int)(left/w);return y>=baseline()&&y<=baseline()+32*dp&&left>=0&&n<11&&left-n*w<w-3*dp?n:-1;}
+ private static final float BTN_H_DP=22f,BTN_GAP_DP=2f,DOCK_LEFT_DP=6f;
+ private float lastConquestBottomDp;
+ private float baseline(){ItemOverlay io=items();int[] d=io!=null?io.facts():null;boolean card=d!=null&&d.length>208&&d[147+StaticBits.team*10]>0;return getHeight()-(card?92:27)*dp;}
+ private float buttonWidth(){float maxW=(zh?29f:34f)*dp;return Math.max(20*dp,Math.min(maxW,(getWidth()-(ActiveSlots.WIDTH+16)*dp)/11f));}
+ RectF settingsBounds(){float w=buttonWidth(),y=baseline();return new RectF(DOCK_LEFT_DP*dp+10*w,y,DOCK_LEFT_DP*dp+11*w-BTN_GAP_DP*dp,y+BTN_H_DP*dp);}
+ private int buttonAt(float x,float y){float w=buttonWidth(),by=baseline(),left=x-DOCK_LEFT_DP*dp;int n=(int)Math.floor(left/w);return y>=by&&y<=by+BTN_H_DP*dp&&n>=0&&n<11&&left-n*w<w-BTN_GAP_DP*dp?n:-1;}
+ private void invalidateSiblings(){View parent=(View)getParent();if(parent==null)return;ItemOverlay io=items();if(io!=null)io.invalidate();View exp=parent.findViewById(R.id.expedition_overlay);if(exp!=null)exp.invalidate();}
+ boolean isBattleActive(){return drawing||draggingFlag>=0;}
+ float conquestBannerBottomDp(){if(!hasConquestBanner())return 0f;return lastConquestBottomDp>0f?lastConquestBottomDp:(getWidth()>=560*dp?25f:47f);}
+ private float hudFade(boolean isBg){boolean battleTouch=(getParent() instanceof BattleTouchLayout&&((BattleTouchLayout)getParent()).isBattleTouching())||drawing||draggingFlag>=0;if(!(battleTouch&&BattleVisualPrefs.isHudAutoFade(getContext())))return 1f;return isBg?0.22f:0.28f;}
  private void label(Canvas c,String s,float x,float y,float size,int color){p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(color);p.setTextSize(size*dp);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);}
  private float xx(int x){MyGLSurfaceView v=surface();return v.getLeft()+v.camera.screenX(x,v.getWidth());}
  private float yy(int y){MyGLSurfaceView v=surface();return v.getTop()+v.camera.screenY(y,v.getHeight());}
- private void panel(Canvas c,float x,float y,float w,float h,int color){p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawRoundRect(x,y,x+w,y+h,9*dp,9*dp,p);}
+ private void panel(Canvas c,float x,float y,float w,float h,int color){panel(c,x,y,w,h,color,6*dp);}
+ private void panel(Canvas c,float x,float y,float w,float h,int color,float r){p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawRoundRect(x,y,x+w,y+h,r,r,p);}
  @Override protected void onDraw(Canvas c){super.onDraw(c);if(snap==null)return;int t=StaticBits.team;int[] d=snap.raw;WorldCamera cam=surface().camera;
   c.save();c.clipRect(surface().getLeft(),surface().getTop(),surface().getRight(),surface().getBottom());
   boolean compact=cam.overview&&cam.large();
-  float safeTop=(compact?52:48)*dp,safeBottom=baseline()-8*dp,badgeH=(compact?17:23)*dp;
+  float safeTop=(compact?32:30)*dp,safeBottom=baseline()-6*dp,badgeH=(compact?12.5f:15.5f)*dp;
   for(int i=0;i<snap.sites();i++){int a=snap.site(i),owner=d[a+2],claim=d[a+3];float x=xx(d[a]),y=yy(d[a+1]),r=OperationsRadius()*surface().getWidth()/cam.viewWidth;int col=owner<0?0xffd2c49e:TeamPalette.color(owner);
    p.setStyle(Paint.Style.FILL);p.setColor((col&0xffffff)|0x16000000);c.drawCircle(x,y,r,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.5f*dp);p.setColor((col&0xffffff)|(surface().garden3D()?0x40000000:0xc0000000));c.drawCircle(x,y,r,p);
    if(d[a+4]>0){p.setColor(TeamPalette.color(Math.max(0,claim)));p.setStrokeWidth(4*dp);c.drawArc(x-r,y-r,x+r,y+r,-90,360*d[a+4]/4000f,false,p);}
@@ -38,12 +45,12 @@ public final class TacticalOverlay extends View {
    if(badgeTop+badgeH>safeBottom){float above=y-r-badgeH-3*dp;badgeTop=above>=safeTop?above:Math.max(safeTop,safeBottom-badgeH);}
    else if(badgeTop<safeTop)badgeTop=safeTop;
    boolean siteVisible=x+r>=0&&x-r<=getWidth()&&y+r>=0&&y-r<=getHeight();
-   float pulse=(d[2]-d[a+7])/850f;if(pulse>=0&&pulse<1){p.setColor((col&0xffffff)|((int)((1-pulse)*170)<<24));p.setStrokeWidth(2*dp);c.drawCircle(x,y,10*dp+r*pulse,p);for(int k=0;k<6;k++){double angle=k*Math.PI/3;float radius=(1-pulse)*r*.65f;p.setStyle(Paint.Style.FILL);c.drawCircle(x+(float)Math.cos(angle)*radius,y+(float)Math.sin(angle)*radius,2.3f*dp,p);}if(siteVisible&&production[i]>0){float pw=(compact?28:36)*dp,ph=(compact?17:21)*dp;float px=Math.max(pw/2+6*dp,Math.min(getWidth()-pw/2-6*dp,x));float py=badgeTop+badgeH+3*dp+ph<=safeBottom?badgeTop+badgeH+3*dp:Math.max(safeTop,badgeTop-ph-3*dp);panel(c,px-pw/2,py,pw,ph,0xe916252e);label(c,"+"+production[i],px,py+(compact?12.5f:15f)*dp,compact?10:12,col);}}
-   if(!surface().garden3D()){panel(c,x-16*dp,y-13*dp,32*dp,26*dp,0xeb12242c);label(c,""+(i+1),x,y+5*dp,14,col);}
+   float pulse=(d[2]-d[a+7])/850f;if(pulse>=0&&pulse<1){p.setColor((col&0xffffff)|((int)((1-pulse)*170)<<24));p.setStrokeWidth(2*dp);c.drawCircle(x,y,10*dp+r*pulse,p);for(int k=0;k<6;k++){double angle=k*Math.PI/3;float radius=(1-pulse)*r*.65f;p.setStyle(Paint.Style.FILL);c.drawCircle(x+(float)Math.cos(angle)*radius,y+(float)Math.sin(angle)*radius,2.3f*dp,p);}if(siteVisible&&production[i]>0){float pw=(compact?22:28)*dp,ph=(compact?13:16)*dp;float px=Math.max(pw/2+6*dp,Math.min(getWidth()-pw/2-6*dp,x));float py=badgeTop+badgeH+2*dp+ph<=safeBottom?badgeTop+badgeH+2*dp:Math.max(safeTop,badgeTop-ph-2*dp);panel(c,px-pw/2,py,pw,ph,0x6e102028,4.5f*dp);label(c,"+"+production[i],px,py+(compact?9.5f:11.5f)*dp,compact?8f:9.5f,col);}}
+   if(!surface().garden3D()){panel(c,x-10.5f*dp,y-8.5f*dp,21*dp,17*dp,0x58102028,5*dp);p.setShadowLayer(dp,0,0.5f*dp,0x88000000);label(c,""+(i+1),x,y+3.8f*dp,10.5f,col);p.clearShadowLayer();}
    if(!siteVisible||(surface().garden3D()&&d[a+5]==0&&claim<0))continue;
    String text=compact?(d[a+5]!=0?(zh?"争夺中":"CONTEST"):claim>=0?(owner>=0?(zh?"中立化":"NEUTRAL"):(zh?"占领中":"CAPTURE")):owner<0?(zh?"待占领":"OPEN"):(zh?"产液":"PROD"))
      :(d[a+5]!=0?(zh?"争夺 · 暂停收益":"CONTESTED"):claim>=0?(owner>=0?(zh?"正在中立化":"NEUTRALIZING"):(zh?"正在占领":"CAPTURING")):owner<0?(zh?"驻留4秒占领":"HOLD 4s TO CAPTURE"):(zh?"产液 · 控点":"PRODUCTION · CONTROL"));
-   float ts=compact?9.5f:12f;p.setTextSize(ts*dp);float tw=p.measureText(text)+(compact?12:18)*dp;float bx=Math.max(tw/2+8*dp,Math.min(getWidth()-tw/2-8*dp,x));panel(c,bx-tw/2,badgeTop,tw,badgeH,0xe616252e);label(c,text,bx,badgeTop+(compact?12.5f:16f)*dp,ts,0xfff0eee2);
+   float ts=compact?7.5f:8.5f;p.setTextSize(ts*dp);float tw=p.measureText(text)+(compact?8:12)*dp;float bx=Math.max(tw/2+6*dp,Math.min(getWidth()-tw/2-6*dp,x));panel(c,bx-tw/2,badgeTop,tw,badgeH,0x52102028,5*dp);p.setShadowLayer(dp,0,0.5f*dp,0x80000000);label(c,text,bx,badgeTop+(compact?9.2f:11.2f)*dp,ts,0xd8f0eee2);p.clearShadowLayer();
   }
   if(!spectator()){
    float[] gx=new float[3],gy=new float[3],lx=new float[3],ly=new float[3];boolean[] alive=new boolean[3];
@@ -58,8 +65,8 @@ public final class TacticalOverlay extends View {
    }
    for(int g=0;g<3;g++){if(!alive[g])continue;int a=snap.group(t,g);int color=accents[g];
     if(snap.split(t)&&gx[g]>=-40*dp&&gx[g]<=getWidth()+40*dp&&gy[g]>=-40*dp&&gy[g]<=getHeight()+40*dp){
-     float px=Math.max(18*dp,Math.min(getWidth()-18*dp,lx[g]));
-     panel(c,px-13*dp,ly[g],26*dp,22*dp,0xe610232b);label(c,""+(char)('A'+g),px,ly[g]+16*dp,12,color);
+     float px=Math.max(14*dp,Math.min(getWidth()-14*dp,lx[g]));
+     panel(c,px-10*dp,ly[g],20*dp,16*dp,0x6a10232b,4.5f*dp);label(c,""+(char)('A'+g),px,ly[g]+11.5f*dp,9.5f,color);
     }
     if(d[a+3]==0||d[a+4]!=0||(input==3&&(selected==3||selected==g)))continue;p.setStyle(Paint.Style.STROKE);p.setStrokeWidth((selected==g||selected==3?1.6f:.8f)*dp);p.setColor((color&0xffffff)|(d[a+5]==2?0x45000000:0xb0000000));p.setPathEffect(new DashPathEffect(new float[]{7*dp,5*dp},0));Path path=new Path();float endX=gx[g],endY=gy[g];path.moveTo(endX,endY);for(int k=d[a+6];k<d[a+7];k++){endX=xx(d[a+8+k*2]);endY=yy(d[a+9+k*2]);path.lineTo(endX,endY);c.drawCircle(endX,endY,3*dp,p);}c.drawPath(path,p);p.setPathEffect(null);c.drawCircle(endX,endY,8*dp,p);
    }
@@ -67,37 +74,57 @@ public final class TacticalOverlay extends View {
   if(drawing&&!tracking&&!draft.isEmpty()){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.5f*dp);p.setColor(0xfff9e8af);Path path=new Path();for(int i=0;i<draft.size();i++){int[] v=draft.get(i);if(i==0)path.moveTo(xx(v[0]),yy(v[1]));else path.lineTo(xx(v[0]),yy(v[1]));}c.drawPath(path,p);}
   if(!spectator()&&flagCount>0){drawFlags(c,t);}
   c.restore();
-  if(snap.mode()==1&&!(cam.large()&&GardenSession.expeditionSeats==0)){StringBuilder score=new StringBuilder(zh?"控点 ":"CONTROL ");int headLen=score.length();for(int i=0;i<6;i++)if(d[7+i]>0||i==t){if(score.length()>headLen)score.append(" · ");score.append(i==t?(zh?"我方":"YOU"):(surface().garden3D()?(zh?"敌方":"FOE"):(i+1)+(zh?"队":"P"))).append(d[7+i]);}score.append(" / ").append(d[4]);p.setTextSize(11*dp);float w=Math.max(190*dp,Math.min(400*dp,Math.min(getWidth()-30*dp,p.measureText(score.toString())+28*dp)));panel(c,getWidth()/2f-w/2,51*dp,w,25*dp,0xdc0e1f27);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1f,dp));p.setColor(0x99356878);c.drawRoundRect(getWidth()/2f-w/2,51*dp,getWidth()/2f+w/2,76*dp,9*dp,9*dp,p);p.setStyle(Paint.Style.FILL);label(c,score.toString(),getWidth()/2f,67.5f*dp,11,0xfff4f7f5);}
+  float bgMul=hudFade(true),fgMul=hudFade(false);
+  float prevConq=lastConquestBottomDp;
+  if(snap.mode()==1&&!(cam.large()&&GardenSession.expeditionSeats==0)){
+   StringBuilder score=new StringBuilder(zh?"控点 ":"CONTROL ");int headLen=score.length();for(int i=0;i<6;i++)if(d[7+i]>0||i==t){if(score.length()>headLen)score.append(" · ");score.append(i==t?(zh?"我方":"YOU"):(surface().garden3D()?(zh?"敌方":"FOE"):(i+1)+(zh?"队":"P"))).append(d[7+i]);}score.append(" / ").append(d[4]);
+   p.setTextSize(8.5f*dp);float w=Math.max(116*dp,Math.min(340*dp,Math.min(getWidth()-20*dp,p.measureText(score.toString())+18*dp)));
+   ItemOverlay io=items();boolean inline=false;
+   if(!cam.large()&&GardenSession.expeditionSeats==0&&io!=null){float cx=getWidth()/2f;inline=(cx-w/2f)>(io.topRowClearLeftDp()+6f)*dp&&(cx+w/2f)<(io.topRowClearRightDp()-6f)*dp;}
+   float cyDp=inline?5f:29f,chDp=inline?20f:18f;
+   lastConquestBottomDp=cyDp+chDp;
+   panel(c,getWidth()/2f-w/2,cyDp*dp,w,chDp*dp,BattleHudLayout.scaleAlpha(0x3e0b1820,bgMul),6*dp);
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(0.8f,0.8f*dp));p.setColor(BattleHudLayout.scaleAlpha(0x40356878,bgMul));
+   c.drawRoundRect(getWidth()/2f-w/2,cyDp*dp,getWidth()/2f+w/2,(cyDp+chDp)*dp,6*dp,6*dp,p);
+   p.setStyle(Paint.Style.FILL);p.setShadowLayer(0.9f*dp,0,0.5f*dp,BattleHudLayout.scaleAlpha(0x84000000,fgMul));
+   label(c,score.toString(),getWidth()/2f,(cyDp+chDp*0.5f+3.0f)*dp,8.5f,BattleHudLayout.scaleAlpha(0xcff4f7f5,fgMul));
+   p.clearShadowLayer();
+  }else{lastConquestBottomDp=0f;}
+  if(Math.abs(prevConq-lastConquestBottomDp)>0.5f){ItemOverlay io=items();if(io!=null)io.invalidate();}
   if(spectator())return;
   ExpeditionOverlay exp=((View)getParent()).findViewById(R.id.expedition_overlay);
   if(exp!=null&&exp.modalOpen())return;
-  float y=baseline(),w=buttonWidth();String[] names=zh?new String[]{input==0?"点选":input==1?"画线":input==2?"跟随":input==3?"摇杆":"插旗","全队","A","B","C",snap.split(t)?"重分":"分兵","合流","阵型","停止","帮助","设置"}:new String[]{input==0?"TAP":input==1?"DRAW":input==2?"FOLLOW":input==3?"STICK":"FLAG","ALL","A","B","C","SPLIT","MERGE","FORM","STOP","HELP","SET"};
-  boolean battleTouch=(getParent() instanceof BattleTouchLayout&&((BattleTouchLayout)getParent()).isBattleTouching())||drawing||draggingFlag>=0;
-  boolean fadeBar=battleTouch&&BattleVisualPrefs.isHudAutoFade(getContext());
-  float dockL=6*dp,dockT=y-3*dp,dockR=10*dp+names.length*w+1*dp,dockB=y+33*dp;
-  int dockBg=fadeBar?0x380d1c24:0xcc0d1c24,dockBd=fadeBar?0x342e5a68:0xa62e5a68;
-  p.setStyle(Paint.Style.FILL);p.setColor(dockBg);c.drawRoundRect(dockL,dockT,dockR,dockB,12*dp,12*dp,p);
-  p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1f,dp));p.setColor(dockBd);c.drawRoundRect(dockL,dockT,dockR,dockB,12*dp,12*dp,p);
+  float y=baseline(),w=buttonWidth(),bh=BTN_H_DP*dp,gap=BTN_GAP_DP*dp,leftX=DOCK_LEFT_DP*dp;
+  String[] names=zh?new String[]{input==0?"点选":input==1?"画线":input==2?"跟随":input==3?"摇杆":"插旗","全队","A","B","C",snap.split(t)?"重分":"分兵","合流","阵型","停止","帮助","设置"}:new String[]{input==0?"TAP":input==1?"DRAW":input==2?"FLW":input==3?"STICK":"FLAG","ALL","A","B","C","SPLIT","MERGE","FORM","STOP","HELP","SET"};
+  float dockL=leftX-2f*dp,dockT=y-1.5f*dp,dockR=leftX+names.length*w-gap+2f*dp,dockB=y+bh+1.5f*dp;
+  panel(c,dockL,dockT,dockR-dockL,dockB-dockT,BattleHudLayout.scaleAlpha(0x320b1820,bgMul),8*dp);
+  p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(0.8f,0.8f*dp));p.setColor(BattleHudLayout.scaleAlpha(0x342e5a68,bgMul));
+  c.drawRoundRect(dockL,dockT,dockR,dockB,8*dp,8*dp,p);
   p.setStyle(Paint.Style.FILL);
+  float baseTs=zh?8.1f:7.0f;
   for(int i=0;i<names.length;i++){
    boolean isMode=i==0;boolean isFormOn=(i==7&&flagCount>=2);boolean isStop=i==8;
    boolean chosen=(selected<3&&i==selected+2)||(i==1&&selected==3);
-   int bgColor=isMode?0xff4ce0a8:isFormOn?0x66225c4c:isStop?0x584a2020:chosen?0x981f3f4a:0x36142832;
-   int bdColor=isMode?0x88b8ffe3:isFormOn?0xff4ce0a8:isStop?0xffe86f68:chosen?0x994ce0a8:0x442a4f5c;
-   int fgColor=isMode?0xff071c15:isFormOn?0xff4ce0a8:isStop?0xffffb0a6:chosen?0xfff4f7f5:0xffc9dcd6;
-   if(fadeBar){bgColor=(bgColor&0xffffff)|(((bgColor>>>24)*28/100)<<24);bdColor=(bdColor&0xffffff)|(((bdColor>>>24)*28/100)<<24);fgColor=(fgColor&0xffffff)|(((fgColor>>>24)*34/100)<<24);}
-   float bx=10*dp+i*w,bw=w-3*dp;
-   panel(c,bx,y,bw,30*dp,bgColor);
-   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1f,dp));p.setColor(bdColor);c.drawRoundRect(bx,y,bx+bw,y+30*dp,9*dp,9*dp,p);
+   int bgColor=isMode?0x58165440:isFormOn?0x3a1e5446:isStop?0x344a2020:chosen?0x481d3d48:0x1a142832;
+   int bdColor=isMode?0xa84ce0a8:isFormOn?0x844ce0a8:isStop?0x7ee86f68:chosen?0x784ce0a8:0x242a4f5c;
+   int fgColor=isMode?0xe2b8ffe3:isFormOn?0xd078ebb8:isStop?0xd0ffb0a6:chosen?0xd8f4f7f5:0xaec9dcd6;
+   float bx=leftX+i*w,bw=w-gap;
+   panel(c,bx,y,bw,bh,BattleHudLayout.scaleAlpha(bgColor,bgMul),5.5f*dp);
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(0.8f,0.8f*dp));p.setColor(BattleHudLayout.scaleAlpha(bdColor,bgMul));
+   c.drawRoundRect(bx,y,bx+bw,y+bh,5.5f*dp,5.5f*dp,p);
    p.setStyle(Paint.Style.FILL);
-   label(c,names[i],bx+bw*0.5f,y+19.5f*dp,9.5f,fgColor);
+   float ts=baseTs;p.setTextSize(ts*dp);float tw=p.measureText(names[i]);
+   if(tw>bw-3*dp&&tw>0f)ts=Math.max(5.8f,ts*(bw-3*dp)/tw);
+   p.setShadowLayer(0.9f*dp,0,0.5f*dp,BattleHudLayout.scaleAlpha(0x88000000,fgMul));
+   label(c,names[i],bx+bw*0.5f,y+bh*0.5f+ts*0.35f*dp,ts,BattleHudLayout.scaleAlpha(fgColor,fgMul));
+   p.clearShadowLayer();
   }
   String status=input==4?(zh?"插旗模式：轻点落旗/再点移除，拖动微调（最多5面）":"Flag mode: tap to place/remove, drag to move (up to 5)"):input==2?(zh?"按住跟随 · 支持五指，松手追点":"Hold to guide · five fingers supported"):(input==1?(zh?"划线后松手执行 · 再次下令替换路线":"Draw and release · new order replaces route"):(zh?"点选目的地 · 长按拖动跟随 · 松手继续":"Tap destination · hold/drag to follow · release to keep"));
   if(selected<3){int a=snap.group(t,selected);String[] states=zh?new String[]{"待命","执行中","已到达","道路受阻","目标无效"}:new String[]{"IDLE","MOVING","ARRIVED","BLOCKED","INVALID"};status=(char)('A'+selected)+" · "+d[a]+(zh?"颗 · ":" units · ")+states[Math.max(0,Math.min(4,d[a+5]))]+(d[a+7]>1?" · "+(d[a+6]+1)+"/"+d[a+7]:"")+(d[a+4]!=0?(zh?" · 已停止":" · STOPPED"):"");}
   if(selected==3){boolean blocked=false,holding=false;for(int g=0;g<3;g++){int a=snap.group(t,g);if(d[a]>0&&d[a+3]!=0){blocked|=d[a+5]==3;holding|=d[a+4]!=0;}}if(blocked)status=zh?"道路受阻 · 点选新目标，或切换跟随":"BLOCKED · Set a new target or switch to FOLLOW";else if(holding)status=zh?"全队 · 已停止":"ALL · STOPPED";}
   if(snap.feedback(t)>=3)status=zh?"路线不可达或目标在墙内 · 已保留上一条命令":"Unreachable route · previous order retained";
   if(android.os.SystemClock.uptimeMillis()<hintUntil)status=hint;if(tracking)status=zh?"正在跟随手指 · 松手保留目标":"Following finger · release keeps target";
-  if(tracking||snap.feedback(t)>=3||android.os.SystemClock.uptimeMillis()<hintUntil)drawStatus(c,status,10*dp+5f*w,y,10*w-3*dp);
+  if(tracking||snap.feedback(t)>=3||android.os.SystemClock.uptimeMillis()<hintUntil)drawStatus(c,status,leftX+names.length*w*0.5f,y,names.length*w,bgMul,fgMul);
  }
  private void drawFlags(Canvas c,int team){
   int col=TeamPalette.color(team);
@@ -109,12 +136,12 @@ public final class TacticalOverlay extends View {
   }
   for(int i=0;i<flagCount;i++){
    float fx=xx(flagX[i]),fy=yy(flagY[i]);
-   p.setStyle(Paint.Style.FILL);p.setColor(0xdc102028);c.drawCircle(fx,fy,11*dp,p);
-   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.8f*dp);p.setColor(0xffffe27a);c.drawCircle(fx,fy,11*dp,p);
-   p.setColor(0xfff5f8f5);p.setStrokeWidth(1.8f*dp);c.drawLine(fx,fy-11*dp,fx,fy-22*dp,p);
-   Path pen=new Path();pen.moveTo(fx,fy-22*dp);pen.lineTo(fx+11*dp,fy-17.5f*dp);pen.lineTo(fx,fy-13*dp);pen.close();
-   p.setStyle(Paint.Style.FILL);p.setColor(col);c.drawPath(pen,p);
-   label(c,String.valueOf(i+1),fx,fy+4*dp,10,0xfffff6d6);
+   p.setStyle(Paint.Style.FILL);p.setColor(0xa0102028);c.drawCircle(fx,fy,8.5f*dp,p);
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.5f*dp);p.setColor(0xdcffe27a);c.drawCircle(fx,fy,8.5f*dp,p);
+   p.setColor(0xe6f5f8f5);p.setStrokeWidth(1.5f*dp);c.drawLine(fx,fy-8.5f*dp,fx,fy-18*dp,p);
+   Path pen=new Path();pen.moveTo(fx,fy-18*dp);pen.lineTo(fx+9.5f*dp,fy-14.2f*dp);pen.lineTo(fx,fy-10.5f*dp);pen.close();
+   p.setStyle(Paint.Style.FILL);p.setColor((col&0xffffff)|0xdc000000);c.drawPath(pen,p);
+   label(c,String.valueOf(i+1),fx,fy+3.1f*dp,8.5f,0xfffff6d6);
   }
  }
  private int hitFlag(float sx,float sy){
@@ -191,9 +218,9 @@ public final class TacticalOverlay extends View {
   flagY[flagCount]=Math.max(12,Math.min(H-13,Math.round(y)));
   flagCount++;
  }
- private void drawStatus(Canvas c,String status,float center,float bottom,float maxWidth){
-  float padding=9*dp;
-  p.setTextSize(12*dp);
+ private void drawStatus(Canvas c,String status,float center,float bottom,float maxWidth,float bgMul,float fgMul){
+  float padding=7*dp;
+  p.setTextSize(8.5f*dp);
   if(maxWidth<=2*padding)return;
   if(p.measureText(status)>maxWidth-2*padding){
    // Fit the longest feedback to narrow screens without extending over the map.
@@ -201,9 +228,9 @@ public final class TacticalOverlay extends View {
    status=status.substring(0,end)+"…";
   }
   float width=Math.min(maxWidth,p.measureText(status)+2*padding);
-  panel(c,center-width/2,bottom-28*dp,width,23*dp,0xb014242e);
-  p.setShadowLayer(dp,0,dp,0xc0000000);
-  label(c,status,center,bottom-12*dp,12,0xffeef2ed);
+  panel(c,center-width/2,bottom-18.5f*dp,width,15.5f*dp,BattleHudLayout.scaleAlpha(0x420e1c24,bgMul),5*dp);
+  p.setShadowLayer(0.9f*dp,0,0.5f*dp,BattleHudLayout.scaleAlpha(0x88000000,fgMul));
+  label(c,status,center,bottom-7.8f*dp,8.5f,BattleHudLayout.scaleAlpha(0xcceef2ed,fgMul));
   p.clearShadowLayer();
  }
  private float OperationsRadius(){return 38;}
@@ -248,8 +275,8 @@ public final class TacticalOverlay extends View {
  void orderAt(int x,int y){if(joystickEnabled()){note(zh?"摇杆模式请用摇杆移动触点":"Use a stick to move the follow point");return;}if(snap==null)return;for(short[][] packet:codec.route(selected,snap.generation(StaticBits.team),Collections.singletonList(new int[]{x,y})))send(packet);}
  private void help(){if(GardenSession.expeditionSeats>0){((ExpeditionOverlay)((View)getParent()).findViewById(R.id.expedition_overlay)).guide();return;}TextView text=new TextView(getContext());text.setPadding((int)(22*dp),(int)(18*dp),(int)(22*dp),(int)(18*dp));text.setTypeface(p.getTypeface());text.setTextSize(15);text.setText(zh?"【核心吞噬规则 · 非 1:1 互换】\n每接触敌方 4 次造成 3 点伤害，血量归零即转化为己方（带一半初始血量）；同时后排贴近友军的液滴会持续为前排伤兵缓慢回血（每步约 4% 概率）。因此「宽弧面 / 多面包抄」远胜直冲硬碰，少打多也能靠凹阵翻盘！\n\n【单手插旗与预设阵型（v2.16）】\n• 插旗：左下切至「插旗」，轻点地图落旗（最多 5 面持久驻守、按功率图实时均分兵力），拖动可微调，轻点已有旗帜可移除。\n• 阵型：点底栏「阵型」一键部署合兵（1旗）、两翼钳形（2旗）、半月凹阵（3旗）或清旗。\n• 倍速与战术暂停（单机 2D）：顶栏支持 0.5x / 1x / 1.5x / 2x 调速与暂停键；暂停期间仍可落旗布阵，联机房锁定 1x。\n\n【多指平均分兵与残局优化】\n• 任意模式下按下 2–5 指即按 1/N 均等分流，松手保留落点。\n• 残局防偷大招：单机对局中兵力低于全场 5% 的极小残兵无法抢夺冻结/蒸发/黑洞/回溯/无敌；低于 1.5% 且 ≤40 颗持续 10 秒无增长将自动士气溃散归降。\n\n【据点、迷雾与风暴】\n• 据点：驻留约 4 秒占领，每 2 秒产兵（上限初始 2 倍），180 控点分或歼灭获胜。\n• 2D 开局可选「战争迷雾」「风暴收缩圈」及三档道具模式（标准 / 平衡竞技 / 无道具纯净）。":"[CAPTURE RULE · NOT 1:1 TRADE]\nEvery 4 hostile contacts deal 3 HP; at 0 HP a droplet converts with half HP. Trailing allies adjacent to damaged teammates continuously heal them (~4% per step). A wider concave arc or multi-side flank beats raw straight-line numbers!\n\n[ONE-HAND FLAGS & FORMATIONS (v2.16)]\n• FLAG mode: tap to drop up to 5 persistent balanced-split flags, drag to move, tap an existing flag to remove.\n• FORM: one-tap Merge (1), Pincer (2), Concave Arc (3), or Clear.\n• SPEED & TACTICAL PAUSE (solo 2D): 0.5x / 1x / 1.5x / 2x plus pause; you can place flags while paused. LAN stays locked at 1x.\n\n[MULTI-FINGER & ENDGAME]\n• Pressing 2–5 fingers divides evenly (1/N) in any mode.\n• Tiny stragglers (<5% in solo) cannot steal high-swing ultimates; <1.5% & <=40 dots sustained 10s without growth automatically rout.\n\n[CONQUEST, FOG & STORM]\n• Hold a site ~4s to capture (+troops every 2s, 180 points wins).\n• 2D setup supports optional Fog of War, Storm Ring, and 3 item modes (Standard / Balanced / No Items).");ScrollView scroll=new ScrollView(getContext());scroll.setScrollbarFadingEnabled(false);text.setTextColor(0xffe4efe9);scroll.addView(text);AlertDialog dialog=new AlertDialog.Builder(getContext()).setView(scroll).setPositiveButton(zh?"返回战场":"Return",null).create();dialog.show();if(dialog.getButton(-1)!=null){dialog.getButton(-1).setTypeface(p.getTypeface());dialog.getButton(-1).setTextColor(0xff4ce0a8);}}
  private int[] point(float x,float y){MyGLSurfaceView v=surface();float adjY=TouchTargets.applyVerticalOffset(y-v.getTop(),v.getHeight());int wx=Math.round(mapLeft+(x-v.getLeft())/v.getWidth()*mapW),wy=Math.round(mapBottom+(1-adjY/v.getHeight())*mapH);return new int[]{Math.max(0,Math.min(v.camera.width-1,wx)),Math.max(0,Math.min(v.camera.height-1,wy))};}
- private void cancelDraft(){removeCallbacks(hold);if(drawing&&!tracking){surface().camera.following=wasFollowing;surface().camera.resetSmoothing();}drawing=tracking=false;pointer=-1;draft.clear();}
- @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(!focus){cancelDraft();button=-1;}}
+ private void cancelDraft(){boolean was=drawing;removeCallbacks(hold);if(drawing&&!tracking){surface().camera.following=wasFollowing;surface().camera.resetSmoothing();}drawing=tracking=false;pointer=-1;draft.clear();if(was)invalidateSiblings();}
+ @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(!focus){boolean wasFlag=draggingFlag>=0;cancelDraft();button=-1;draggingFlag=-1;if(wasFlag)invalidateSiblings();}}
  @Override protected void onDetachedFromWindow(){cancelDraft();super.onDetachedFromWindow();}
  @Override public boolean onTouchEvent(MotionEvent e){if(spectator()||snap==null)return false;int action=e.getActionMasked();float x=e.getX(),y=e.getY();
   if(action==MotionEvent.ACTION_DOWN){button=buttonAt(x,y);if(button>=0)return true;
@@ -266,20 +293,20 @@ public final class TacticalOverlay extends View {
      else{int near=0;float bd=Float.MAX_VALUE;for(int i=0;i<flagCount;i++){float dd=(float)Math.hypot(x-xx(flagX[i]),y-yy(flagY[i]));if(dd<bd){bd=dd;near=i;}}flagX[near]=pt[0];flagY[near]=pt[1];draggingFlag=near;}
      flagMoved=true;commitFlags();
     }
-    invalidate();return true;
+    invalidate();invalidateSiblings();return true;
    }
-   v.camera.endTouch();wasFollowing=v.camera.following;v.camera.following=false;mapLeft=v.camera.left;mapBottom=v.camera.bottom;mapW=v.camera.viewWidth;mapH=v.camera.viewHeight;drawing=true;pointer=e.getPointerId(0);draft.clear();draft.add(point(x,y));downX=fingerX=x;downY=fingerY=y;if(input==0)postDelayed(hold,180);return true;
+   v.camera.endTouch();wasFollowing=v.camera.following;v.camera.following=false;mapLeft=v.camera.left;mapBottom=v.camera.bottom;mapW=v.camera.viewWidth;mapH=v.camera.viewHeight;drawing=true;pointer=e.getPointerId(0);draft.clear();draft.add(point(x,y));downX=fingerX=x;downY=fingerY=y;if(input==0)postDelayed(hold,180);invalidate();invalidateSiblings();return true;
   }
   if(button>=0){if(action==MotionEvent.ACTION_UP){int b=button;button=-1;if(buttonAt(x,y)==b){performClick();chooseButton(b);}}else if(action==MotionEvent.ACTION_CANCEL)button=-1;return true;}
   if(draggingFlag>=0){
-   if(action==MotionEvent.ACTION_CANCEL||action==MotionEvent.ACTION_POINTER_DOWN){draggingFlag=-1;pointer=-1;return true;}
-   int idx=e.findPointerIndex(pointer);if(idx<0){draggingFlag=-1;pointer=-1;return true;}
+   if(action==MotionEvent.ACTION_CANCEL||action==MotionEvent.ACTION_POINTER_DOWN){draggingFlag=-1;pointer=-1;invalidate();invalidateSiblings();return true;}
+   int idx=e.findPointerIndex(pointer);if(idx<0){draggingFlag=-1;pointer=-1;invalidate();invalidateSiblings();return true;}
    float fx=e.getX(idx),fy=e.getY(idx);
    if(action==MotionEvent.ACTION_MOVE&&(flagMoved||Math.hypot(fx-downX,fy-downY)>8*dp)){
     flagMoved=true;int[] pt=point(fx,fy);flagX[draggingFlag]=pt[0];flagY[draggingFlag]=pt[1];commitFlags();
    }else if(action==MotionEvent.ACTION_UP){
     if(!flagMoved&&draggingFlag<flagCount){for(int i=draggingFlag;i<flagCount-1;i++){flagX[i]=flagX[i+1];flagY[i]=flagY[i+1];}flagCount--;flagX[flagCount]=-1;flagY[flagCount]=-1;commitFlags();}
-    draggingFlag=-1;pointer=-1;
+    draggingFlag=-1;pointer=-1;invalidateSiblings();
    }
    invalidate();return true;
   }

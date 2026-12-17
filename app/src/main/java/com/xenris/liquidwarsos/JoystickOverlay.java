@@ -47,7 +47,7 @@ public final class JoystickOverlay extends View {
         float r=radius(),x=placement.x(side,getWidth(),r),top=75*dp+r,bottom=orders().controlsTop()-r-12*dp;
         if(side==1){
             float u=BattleHudLayout.unit(getWidth(),getHeight());
-            bottom=Math.min(bottom,getHeight()-120*u-r);
+            bottom=Math.min(bottom,getHeight()-88*u-r);
         }
         float y=placement.y(side,getHeight(),r,Math.min(top,bottom),bottom);
         if(side==1&&surface().camera.large()){
@@ -128,7 +128,7 @@ public final class JoystickOverlay extends View {
         orders().joystickAt(x,y);lastX=x;lastY=y;sentAt=now;
     }
     private void axis(int side,float x,float y){float travel=radius()*.66f;sticks.axis(side,(x-padX(side))/travel,(y-padY(side))/travel);}
-    private int itemAt(float x,float y){float u=(GardenSession.expeditionSeats>0||surface().camera.large())?BattleHudLayout.unit(getWidth(),getHeight()):dp;return ActiveSlots.hit(x/u,y/u,getWidth()/u,getHeight()/u);}
+    private int itemAt(float x,float y){ItemOverlay io=items();return io==null?-1:io.hitActiveSlot(x,y);}
     void useItem(int slot){if(GardenSession.expeditionSeats>0)((ExpeditionOverlay)root().findViewById(R.id.expedition_overlay)).joystickItem(slot);else orders().activeItem(slot);}
     private void text(Canvas c,String value,float x,float y,float size,int color){paint.setStyle(Paint.Style.FILL);paint.setColor(color);paint.setTextSize(size);paint.setTextAlign(Paint.Align.CENTER);c.drawText(value,x,y,paint);}
     private void button(Canvas c,RectF box,String label){button(c,box,label,false);}
@@ -145,9 +145,10 @@ public final class JoystickOverlay extends View {
         if(editing){paint.setStyle(Paint.Style.FILL);paint.setColor(0x55102024);c.drawRect(0,0,getWidth(),getHeight(),paint);}
         if(enabled()||editing())for(int i=0;i<2;i++){
             float x=padX(i),y=padY(i),r=radius();
-            paint.setStyle(Paint.Style.FILL);paint.setColor(editing?0x80213e42:0x38172730);c.drawCircle(x,y,r,paint);
-            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp);paint.setColor(0x9896b9b0);c.drawCircle(x,y,r,paint);
-            paint.setStyle(Paint.Style.FILL);paint.setColor(sticks.owner()==i?0xc7b6d9ce:0x8092b1a5);
+            boolean held=sticks.owner()==i;
+            paint.setStyle(Paint.Style.FILL);paint.setColor(editing?0x80213e42:held?0x38172730:0x22172730);c.drawCircle(x,y,r,paint);
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp);paint.setColor(editing||held?0x8896b9b0:0x5296b9b0);c.drawCircle(x,y,r,paint);
+            paint.setStyle(Paint.Style.FILL);paint.setColor(held?0xaab6d9ce:0x5892b1a5);
             c.drawCircle(x+sticks.x(i)*r*.66f,y+sticks.y(i)*r*.66f,r*.39f,paint);
         }
         if(editing){
@@ -167,7 +168,7 @@ public final class JoystickOverlay extends View {
             button(c,visualOptionRect(0),classic2d?(BattleText.t("2D画幅：","2D Zoom: ")+visual.zoomLabel()):BattleText.t("画幅：用左上角","Zoom: top-left"));
             button(c,visualOptionRect(1),BattleText.t("粒子大小：","Dots: ")+visual.particleLabel());
             button(c,visualOptionRect(2),BattleText.t("指尖偏移：","Offset: ")+visual.touchOffsetLabel());
-            button(c,visualOptionRect(3),BattleText.t("指挥半隐栏：","Fade bar: ")+(visual.hudAutoFade?BattleText.t("开","On"):BattleText.t("关","Off")));
+            button(c,visualOptionRect(3),BattleText.t("触控半隐：","HUD fade: ")+(visual.hudAutoFade?BattleText.t("开","On"):BattleText.t("关","Off")));
         }
     }
     @Override public boolean onTouchEvent(MotionEvent e){

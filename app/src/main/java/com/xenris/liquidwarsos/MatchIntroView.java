@@ -22,16 +22,16 @@ public final class MatchIntroView extends View {
   for(int p=0;p<starts.length/2;p++)if((spectator||p==team)&&starts[p*2]>=0){float x=left+surface.camera.screenX(starts[p*2],sw),y=top+surface.camera.screenY(starts[p*2+1],sh);
    paint.setColor(0xfff1f1de);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(5*dp);c.drawCircle(x,y,20*dp,paint);paint.setColor(TeamPalette.color(p));paint.setStrokeWidth(3*dp);c.drawCircle(x,y,24*dp,paint);paint.setStyle(Paint.Style.FILL);
    String label=spectator?Integer.toString(p+1):(zh?"你在这里":"YOU ARE HERE");paint.setTextSize(15*dp);paint.setTextAlign(Paint.Align.CENTER);float w=paint.measureText(label)+18*dp,lx=Math.max(w/2+4*dp,Math.min(getWidth()-w/2-4*dp,x)),ly=Math.max(29*dp,y-35*dp);
-   paint.setColor(0xed172027);c.drawRoundRect(lx-w/2,ly-20*dp,lx+w/2,ly+6*dp,8*dp,8*dp,paint);paint.setColor(TeamPalette.color(p));c.drawText(label,lx,ly,paint);
+   paint.setColor(0x94172027);c.drawRoundRect(lx-w/2,ly-19*dp,lx+w/2,ly+5*dp,7*dp,7*dp,paint);paint.setColor(TeamPalette.color(p));c.drawText(label,lx,ly,paint);
   }
   String title=spectator?(zh?"观战 · 六队已就位":"SPECTATING · ALL TEAMS READY"):(zh?"你是 ":"YOU ARE ")+Util.teamToNameString(getContext(),team);
   float x=getWidth()/2f,y=45*dp;
   if(!spectator){
    float ownX=left+surface.camera.screenX(starts[team*2],sw),ownY=top+surface.camera.screenY(starts[team*2+1],sh);
    // Free births or centered 3D follow cameras may sit under the upper-center card; shift sideways to keep "你在这里" visible.
-   if(ownY<202*dp&&Math.abs(ownX-x)<225*dp)x=ownX<getWidth()/2f?getWidth()-190*dp:190*dp;
+   if(ownY<180*dp&&Math.abs(ownX-x)<195*dp)x=ownX<getWidth()/2f?getWidth()-160*dp:160*dp;
   }
-  paint.setStyle(Paint.Style.FILL);paint.setColor(0xee0f2028);c.drawRoundRect(x-180*dp,y-28*dp,x+180*dp,y+94*dp,16*dp,16*dp,paint);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.2f*dp);paint.setColor(0xff3a6d7d);c.drawRoundRect(x-180*dp,y-28*dp,x+180*dp,y+94*dp,16*dp,16*dp,paint);paint.setStyle(Paint.Style.FILL);paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(17*dp);paint.setColor(spectator?0xffd0ded9:TeamPalette.color(team));c.drawText(title,x,y,paint);
-  paint.setTextSize(42*dp);paint.setColor(0xfff4f7f5);c.drawText(Integer.toString(MatchIntro.seconds(remaining)),x,y+54*dp,paint);paint.setTextSize(11*dp);paint.setColor(0xff4ce0a8);c.drawText(zh?"找到自己 · 可以先选择移动方向":"FIND YOUR TEAM · YOU CAN AIM NOW",x,y+78*dp,paint);
+  paint.setStyle(Paint.Style.FILL);paint.setColor(0x9e0f2028);c.drawRoundRect(x-150*dp,y-24*dp,x+150*dp,y+74*dp,13*dp,13*dp,paint);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1f,dp));paint.setColor(0xb03a6d7d);c.drawRoundRect(x-150*dp,y-24*dp,x+150*dp,y+74*dp,13*dp,13*dp,paint);paint.setStyle(Paint.Style.FILL);paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(15*dp);paint.setColor(spectator?0xffd0ded9:TeamPalette.color(team));c.drawText(title,x,y-2*dp,paint);
+  paint.setTextSize(34*dp);paint.setColor(0xfff4f7f5);c.drawText(Integer.toString(MatchIntro.seconds(remaining)),x,y+40*dp,paint);paint.setTextSize(10*dp);paint.setColor(0xe04ce0a8);c.drawText(zh?"找到自己 · 可以先选择移动方向":"FIND YOUR TEAM · YOU CAN AIM NOW",x,y+60*dp,paint);
  }
 }

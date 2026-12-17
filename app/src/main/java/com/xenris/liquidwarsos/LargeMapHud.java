@@ -30,19 +30,23 @@ final class LargeMapHud {
  private RectF image(RectF r,boolean large){float z=large?zoom:1,cx=r.centerX()+(large?dx:0),cy=r.centerY()+(large?dy:0);return new RectF(cx-r.width()*z/2,cy-r.height()*z/2,cx+r.width()*z/2,cy+r.height()*z/2);}
  private float x(int value,RectF r){return r.left+(value+.5f)*r.width()/cam().width;}
  private float y(int value,RectF r){return r.top+(cam().height-.5f-value)*r.height()/cam().height;}
- private void box(Canvas c,float x,float y,float width,float height,int color){paint.setStyle(Paint.Style.FILL);paint.setColor(color);c.drawRoundRect(x,y,x+width,y+height,8,8,paint);}
+ private void box(Canvas c,float x,float y,float width,float height,int color){paint.setStyle(Paint.Style.FILL);paint.setColor(color);c.drawRoundRect(x,y,x+width,y+height,6,6,paint);}
+ private void hudBox(Canvas c,float x,float y,float width,float height,int fill,float ha){box(c,x,y,width,height,BattleHudLayout.scaleAlpha(fill,ha));paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(0.8f);paint.setColor(BattleHudLayout.scaleAlpha(0x3a2e5a68,ha));c.drawRoundRect(x,y,x+width,y+height,6,6,paint);paint.setStyle(Paint.Style.FILL);}
  private void label(Canvas c,String s,float x,float y,float size,int color){paint.setStyle(Paint.Style.FILL);paint.setColor(color);paint.setTextSize(size);paint.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,paint);}
+ private void hudLabel(Canvas c,String s,float x,float y,float size,int color,float ha){paint.setShadowLayer(0.9f,0,0.5f,BattleHudLayout.scaleAlpha(0x88000000,ha));label(c,s,x,y,size,BattleHudLayout.scaleAlpha(color,ha));paint.clearShadowLayer();}
+ int hitUsableActiveSlot(float x,float y){if(!active()||expanded)return -1;layout();return slots.hitUsable(x/u,y/u,w,h);}
  private void dot(Canvas c,float x,float y,float radius,int color){paint.setStyle(Paint.Style.FILL);paint.setColor(0xee193238);c.drawCircle(x,y,radius+1,paint);paint.setColor(color);c.drawCircle(x,y,radius,paint);}
  void draw(Canvas c){if(!active())return;int[] data=items().facts();if(data==null||data.length<209)return;View intro=root().findViewById(R.id.match_intro);if(intro!=null&&intro.getVisibility()==View.VISIBLE)return;layout();slots.classic(data,StaticBits.team);c.save();c.scale(u,u);
   if(!expanded){
-   box(c,10,8,130,27,0x70193238);label(c,com.xenris.liquidwarsos.BattleText.t("大地图 · ","Large map · ")+data[13+StaticBits.team]+com.xenris.liquidwarsos.BattleText.t("颗"," units"),75,26,11,0xffe6f0e5);
-   box(c,146,8,48,27,0x70193238);label(c,cam().overview||!cam().following?com.xenris.liquidwarsos.BattleText.t("跟随","Follow"):com.xenris.liquidwarsos.BattleText.t("全图","Map"),170,26,11,0xffb6e7d5);
-   box(c,200,8,48,27,0x70193238);label(c,cam().detail?com.xenris.liquidwarsos.BattleText.t("远景","Far"):com.xenris.liquidwarsos.BattleText.t("近景","Near"),224,26,11,0xffb6e7d5);
-   String[] labels={surface().audio().enabled()?com.xenris.liquidwarsos.BattleText.t("声音开","Sound"):com.xenris.liquidwarsos.BattleText.t("静音","Mute"),com.xenris.liquidwarsos.BattleText.t("帧率","FPS"),com.xenris.liquidwarsos.BattleText.t("玩法","Guide")};for(int i=0;i<3;i++){float xx=BattleHudLayout.utilityX(w,i),width=i==0?50:48;box(c,xx,8,width,27,0x70193238);label(c,labels[i],xx+width/2,26,i==0?10:11,i==2?0xffe8dfbd:0xffb6e7d5);}
-   OperationsSnapshot ops=orders().facts();box(c,w/2-90,8,180,34,0x66223b3d);
-   String state=SnapshotItems.count(data)>0?com.xenris.liquidwarsos.BattleText.t("本轮道具剩余 ","Items remaining: ")+SnapshotItems.count(data)+com.xenris.liquidwarsos.BattleText.t(" 件",""):data[2]==0?com.xenris.liquidwarsos.BattleText.t("首波道具 ","First items in ")+Math.max(0,(data[1]-data[0]+999)/1000)+com.xenris.liquidwarsos.BattleText.t("秒","s"):com.xenris.liquidwarsos.BattleText.t("下一轮即将出现","Next wave incoming");
-   label(c,state,w/2,22,10,0xffe9edcf);label(c,ops!=null&&ops.mode()==1?com.xenris.liquidwarsos.BattleText.t("控点 ","Control ")+ops.raw[7+StaticBits.team]+" / "+ops.raw[4]:com.xenris.liquidwarsos.BattleText.t("全部吞噬后刷新下一轮","Finish all items for the next wave"),w/2,36,9,0xffd8e6d8);
-   drawMap(c,mini(),false);label(c,com.xenris.liquidwarsos.BattleText.t("点击展开 · 战术地图","Tap to expand · Tactical map"),mini().centerX(),mini().bottom+16,10,0xffe5efdf);slots.draw(c,w,h);
+   float ha=view.hudAlpha();float ty=BattleHudLayout.TOP_Y,th=BattleHudLayout.TOP_H,tm=ty+th*0.5f+2.8f;
+   hudBox(c,6,ty,104,th,0x3a0e2028,ha);hudLabel(c,com.xenris.liquidwarsos.BattleText.t("大图 · ","Map · ")+data[13+StaticBits.team]+com.xenris.liquidwarsos.BattleText.t("颗",""),58,tm,8.5f,0xcce6f0e5,ha);
+   hudBox(c,114,ty,40,th,0x3a0e2028,ha);hudLabel(c,cam().overview||!cam().following?com.xenris.liquidwarsos.BattleText.t("跟随","Follow"):com.xenris.liquidwarsos.BattleText.t("全图","Map"),134,tm,8.5f,0xc8b6e7d5,ha);
+   hudBox(c,158,ty,40,th,0x3a0e2028,ha);hudLabel(c,cam().detail?com.xenris.liquidwarsos.BattleText.t("远景","Far"):com.xenris.liquidwarsos.BattleText.t("近景","Near"),178,tm,8.5f,0xc8b6e7d5,ha);
+   String[] labels={surface().audio().enabled()?com.xenris.liquidwarsos.BattleText.t("声音开","Sound"):com.xenris.liquidwarsos.BattleText.t("静音","Mute"),com.xenris.liquidwarsos.BattleText.t("帧率","FPS"),com.xenris.liquidwarsos.BattleText.t("玩法","Guide")};for(int i=0;i<3;i++){float xx=BattleHudLayout.utilityX(w,i),width=i==0?43:41;hudBox(c,xx,ty,width,th,0x3a0e2028,ha);hudLabel(c,labels[i],xx+width/2,tm,i==0?8.0f:8.5f,i==2?0xcce8dfbd:0xc8b6e7d5,ha);}
+   OperationsSnapshot ops=orders().facts();hudBox(c,w/2-76,ty,152,25,0x38162a30,ha);
+   String state=SnapshotItems.count(data)>0?com.xenris.liquidwarsos.BattleText.t("余道具 ","Items: ")+SnapshotItems.count(data)+com.xenris.liquidwarsos.BattleText.t("件",""):data[2]==0?com.xenris.liquidwarsos.BattleText.t("首波 ","Wave ")+Math.max(0,(data[1]-data[0]+999)/1000)+"s":com.xenris.liquidwarsos.BattleText.t("下波就绪","Wave ready");
+   hudLabel(c,state,w/2,ty+10.5f,8.0f,0xcce9edcf,ha);hudLabel(c,ops!=null&&ops.mode()==1?com.xenris.liquidwarsos.BattleText.t("控点 ","Control ")+ops.raw[7+StaticBits.team]+" / "+ops.raw[4]:com.xenris.liquidwarsos.BattleText.t("吞完刷新下一轮","Clear for next wave"),w/2,ty+20.5f,7.5f,0xc0d8e6d8,ha);
+   drawMap(c,mini(),false);hudLabel(c,com.xenris.liquidwarsos.BattleText.t("点击展开 · 战术地图","Tap to expand map"),mini().centerX(),mini().bottom+11,7.8f,0xbce5efdf,ha);slots.draw(c,w,h,ha);
   }else{
    box(c,0,0,w,h,0xea193036);drawMap(c,frame(),true);
    box(c,w-108,12,65,28,0xff416456);label(c,com.xenris.liquidwarsos.BattleText.t("关闭","Close"),w-75,32,12,0xffe4f0df);
@@ -52,9 +56,9 @@ final class LargeMapHud {
    label(c,tab==3?com.xenris.liquidwarsos.BattleText.t("点合法地面传送 · 无效落点保留道具","Tap valid ground · Invalid destinations retain the item"):com.xenris.liquidwarsos.BattleText.t("冰晶=冻结  菱形=净化  紫涡=黑洞  红菱=蒸发  方点=自动道具  圆点=据点 · 双指缩放 / 拖动查看","Ice=freeze  Diamond=cleanse  Violet=black hole  Crimson=evaporate  Square=auto item  Circle=outpost · Pinch / drag to view"),w/2,h-22,10,0xffd6e4d3);
   }c.restore();
  }
- private void drawMap(Canvas c,RectF frame,boolean large){WorldCamera cam=cam();RectF r=image(frame,large);box(c,frame.left-3,frame.top-3,frame.width()+6,frame.height()+6,0xf0193035);c.save();c.clipRect(frame);
+ private void drawMap(Canvas c,RectF frame,boolean large){float mapHa=large?1f:(view.hudAlpha()<0.9f?0.45f:0.80f);WorldCamera cam=cam();RectF r=image(frame,large);box(c,frame.left-2.5f,frame.top-2.5f,frame.width()+5,frame.height()+5,BattleHudLayout.scaleAlpha(large?0xf0193035:0x82162c34,mapHa));c.save();c.clipRect(frame);
   if(terrainId!=cam.id){dispose();try(java.io.InputStream in=view.getContext().getAssets().open(cam.id==1001?"garden3d/arena-image.png":"maps/"+cam.id+"-image.png")){BitmapFactory.Options o=new BitmapFactory.Options();o.inSampleSize=2;terrain=BitmapFactory.decodeStream(in,null,o);}catch(java.io.IOException ignored){}terrainId=cam.id;}
-  if(terrain!=null){c.save();c.scale((cam.flip&1)!=0?-1:1,(cam.flip&2)!=0?-1:1,r.centerX(),r.centerY());paint.setColor(Color.WHITE);c.drawBitmap(terrain,null,r,paint);c.restore();}
+  if(terrain!=null){c.save();c.scale((cam.flip&1)!=0?-1:1,(cam.flip&2)!=0?-1:1,r.centerX(),r.centerY());paint.setColor(Color.WHITE);paint.setAlpha(Math.round(255*mapHa));c.drawBitmap(terrain,null,r,paint);paint.setAlpha(255);c.restore();}
   int[] sight=items().minimapFacts();if(sight!=null&&sight.length>=5)for(int k=0;k<sight[4];k++){int b=5+k*4;if(b+3>=sight.length)break;dot(c,x(sight[b+1],r),y(sight[b+2],r),large?2.5f:1.2f,TeamPalette.color(sight[b]));}
   int[] data=items().facts();for(int k=0;k<SnapshotItems.slots(data);k++){int b=SnapshotItems.offset(data,k),kind=data[b];if(kind<0)continue;float xx=x(data[b+1],r),yy=y(data[b+2],r),radius=large?5:3;dot(c,xx,yy,radius+1,0xff193238);paint.setColor(kind==20?0xff77ddff:kind==21?0xffffe5b0:(kind==7||kind==23)?0xffff7a88:0xfff4f5e4);paint.setStrokeWidth(1.4f);
    if(kind==20){for(int a=0;a<3;a++){double t=a*Math.PI/3;c.drawLine(xx-(float)Math.cos(t)*radius,yy-(float)Math.sin(t)*radius,xx+(float)Math.cos(t)*radius,yy+(float)Math.sin(t)*radius,paint);}}
@@ -67,8 +71,9 @@ final class LargeMapHud {
   paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1);paint.setColor(0xffd2e9df);c.drawRect(x((int)cam.left,r),y((int)(cam.bottom+cam.viewHeight),r),x((int)(cam.left+cam.viewWidth),r),y((int)cam.bottom,r),paint);paint.setStyle(Paint.Style.FILL);c.restore();
  }
  private int target(float x,float y){if(expanded){if(x>w-108&&x<w-43&&y>=12&&y<=40)return 41;int count=items().teleportReady()?4:3;for(int i=0;i<count;i++)if(y>=h-69&&y<=h-40&&x>=w/2-count*54+i*108&&x<=w/2-count*54+i*108+102)return 42+i;return 50;}
-  if(y>=8&&y<=35){if(x>=10&&x<=140)return 99;if(x>=146&&x<=194)return 30;if(x>=200&&x<=248)return 31;for(int i=0;i<3;i++)if(x>=BattleHudLayout.utilityX(w,i)&&x<=BattleHudLayout.utilityX(w,i)+(i==0?50:48))return 32+i;}
-  if(y>=8&&y<=42&&Math.abs(x-w/2)<=90)return 99;if(mini().contains(x,y))return 40;return slots.hit(x,y,w,h);
+  float ty=BattleHudLayout.TOP_Y;
+  if(y>=ty&&y<=ty+BattleHudLayout.TOP_H){if(x>=114&&x<=154)return 30;if(x>=158&&x<=198)return 31;for(int i=0;i<3;i++)if(x>=BattleHudLayout.utilityX(w,i)&&x<=BattleHudLayout.utilityX(w,i)+(i==0?43:41))return 32+i;}
+  if(mini().contains(x,y))return 40;return slots.hitUsable(x,y,w,h);
  }
  boolean blocks(float x,float y){if(!active())return false;layout();return target(x/u,y/u)>=0;}
  boolean isHudControl(float x,float y){if(!active())return false;layout();int t=target(x/u,y/u);return t>=ActiveSlots.COUNT;}

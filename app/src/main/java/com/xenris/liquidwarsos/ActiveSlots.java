@@ -6,8 +6,10 @@ import android.graphics.*;
 
 /** Shared active-item presentation. Only authority snapshots change inventory. */
 final class ActiveSlots {
-    static final int COUNT = 4, BLACK_HOLE = 2, EVAPORATE = 3, WIDTH = 238;
-    private static final int STRIDE = 10, MARKER = 0x4c574131, EVAP_MARKER = 0x4c574556, SLOT_W = 52, SLOT_STEP = 57;
+    static final int COUNT = 4, BLACK_HOLE = 2, EVAPORATE = 3;
+    static final int SLOT_W = 34, SLOT_H = 38, SLOT_STEP = 37, MARGIN_BOTTOM = 5, MARGIN_RIGHT = 6;
+    static final int WIDTH = COUNT * SLOT_STEP - (SLOT_STEP - SLOT_W) + MARGIN_RIGHT;
+    private static final int STRIDE = 10, MARKER = 0x4c574131, EVAP_MARKER = 0x4c574556;
     private final Paint paint = new Paint(3);
     private final RectF bounds = new RectF();
     private final Bitmap[] icons;
@@ -81,47 +83,73 @@ final class ActiveSlots {
     }
 
     static int hit(float x, float y, float width, float height) {
-        if (y < height - 68 || y > height - 8) return -1;
+        float top = height - MARGIN_BOTTOM - SLOT_H;
+        if (y < top || y > height - MARGIN_BOTTOM) return -1;
         float start = width - WIDTH;
         for (int k = 0; k < COUNT; k++) if (x >= start + k * SLOT_STEP && x < start + k * SLOT_STEP + SLOT_W) return k;
         return -1;
     }
 
-    private void label(Canvas c, String s, float x, float y, float size, int color) {
+    /** Empty (x0) slots pass touches straight through to the battlefield. */
+    int hitUsable(float x, float y, float width, float height) {
+        int k = hit(x, y, width, height);
+        return (k >= 0 && count[k] > 0) ? k : -1;
+    }
+
+    boolean hasAnyStockOrStatus() {
+        if (frozen > 0 || immune > 0) return true;
+        for (int k = 0; k < COUNT; k++) if (count[k] > 0 || cooldown[k] > 0) return true;
+        return false;
+    }
+
+    private void label(Canvas c, String s, float x, float y, float size, int color, Paint.Align align) {
         paint.setColor(color);
         paint.setTextSize(size);
-        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTextAlign(align);
         c.drawText(s, x, y, paint);
     }
 
     void draw(Canvas canvas, float width, float height) {
-        float x = width - WIDTH, y = height - 68;
+        draw(canvas, width, height, 1f);
+    }
+
+    void draw(Canvas canvas, float width, float height, float hudAlpha) {
+        float x = width - WIDTH, y = height - MARGIN_BOTTOM - SLOT_H;
         for (int k = 0; k < COUNT; k++) {
             boolean hole = k == BLACK_HOLE;
             boolean evap = k == EVAPORATE;
-            boolean ready = count[k] > 0 && cooldown[k] == 0 && (k == 1 || frozen == 0);
+            boolean has = count[k] > 0;
+            boolean ready = has && cooldown[k] == 0 && (k == 1 || frozen == 0);
+            float a = ready ? hudAlpha : hudAlpha * (has ? 0.90f : 0.78f);
             float xx = x + k * SLOT_STEP;
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(ready ? (hole ? 0xcc3e275c : evap ? 0xcc59222c : 0xc41a4a3f) : 0xb80e1f27);
-            canvas.drawRoundRect(xx, y, xx + SLOT_W, y + 60, 10, 10, paint);
+            int fill = ready ? (hole ? 0x6c3e275c : evap ? 0x6c59222c : 0x681a4a3f) : has ? 0x460e1f27 : 0x1e0b171e;
+            paint.setColor(BattleHudLayout.scaleAlpha(fill, a));
+            canvas.drawRoundRect(xx, y, xx + SLOT_W, y + SLOT_H, 7f, 7f, paint);
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(1.1f);
-            paint.setColor(ready ? (hole ? 0xffc68cff : evap ? 0xffe86f68 : 0xff4ce0a8) : 0x8c2e5a68);
-            canvas.drawRoundRect(xx, y, xx + SLOT_W, y + 60, 10, 10, paint);
+            paint.setStrokeWidth(0.8f);
+            int stroke = ready ? (hole ? 0xb4c68cff : evap ? 0xb4e86f68 : 0xb44ce0a8) : has ? 0x522e5a68 : 0x262e5a68;
+            paint.setColor(BattleHudLayout.scaleAlpha(stroke, a));
+            canvas.drawRoundRect(xx, y, xx + SLOT_W, y + SLOT_H, 7f, 7f, paint);
             paint.setStyle(Paint.Style.FILL);
-            paint.setAlpha(ready ? 255 : 140);
+            paint.setColor(Color.WHITE);
+            paint.setAlpha(Math.max(0, Math.min(255, Math.round((ready ? 225 : has ? 138 : 68) * a))));
             paint.setFilterBitmap(!hole);
-            bounds.set(xx + 4, y + 5, xx + 38, y + 39);
+            bounds.set(xx + 4f, y + 4f, xx + 22f, y + 22f);
             if (icons[k] != null) canvas.drawBitmap(icons[k], null, bounds, paint);
             paint.setAlpha(255);
-            label(canvas, "×" + count[k], xx + 40, y + 16, 11, 0xfff1ecd5);
+            paint.setShadowLayer(0.9f, 0f, 0.5f, BattleHudLayout.scaleAlpha(ready ? 0x90000000 : 0x60000000, a));
+            int countCol = ready ? 0xeef5f0da : has ? 0xbce6e1cc : 0x5ec4cfc8;
+            label(canvas, "×" + count[k], xx + SLOT_W - 2.5f, y + 12f, 7.5f, BattleHudLayout.scaleAlpha(countCol, a), Paint.Align.RIGHT);
             String name = hole ? BattleText.t("黑洞", "Hole") : evap ? BattleText.t("蒸发", "Evap")
                     : k == 0 ? BattleText.t("冻结", "Freeze") : BattleText.t("净化", "Cleanse");
-            label(canvas, name, xx + SLOT_W * 0.5f, y + 53, 11, 0xffedf3e6);
+            int nameCol = ready ? 0xeeedf3e6 : has ? 0xb4dde5dc : 0x5ac4cfc8;
+            label(canvas, name, xx + SLOT_W * 0.5f, y + 33f, 7.4f, BattleHudLayout.scaleAlpha(nameCol, a), Paint.Align.CENTER);
+            paint.clearShadowLayer();
             if (cooldown[k] > 0) {
-                paint.setColor(0x960e1c22);
-                canvas.drawRoundRect(xx + 6, y + 18, xx + SLOT_W - 6, y + 38, 6, 6, paint);
-                label(canvas, (cooldown[k] + 999) / 1000 + "s", xx + SLOT_W * 0.5f, y + 33, 12, 0xffffdd9e);
+                paint.setColor(BattleHudLayout.scaleAlpha(0x820c1820, hudAlpha));
+                canvas.drawRoundRect(xx + 3f, y + 11f, xx + SLOT_W - 3f, y + 25f, 4.5f, 4.5f, paint);
+                label(canvas, (cooldown[k] + 999) / 1000 + "s", xx + SLOT_W * 0.5f, y + 21f, 8.2f, BattleHudLayout.scaleAlpha(0xffffdd9e, hudAlpha), Paint.Align.CENTER);
             }
         }
         String status = null;
@@ -139,13 +167,20 @@ final class ActiveSlots {
             statusColor = 0xffb8f2dc;
         }
         if (status != null) {
-            paint.setTextSize(10.5f);
-            float sw = Math.max(94f, paint.measureText(status) + 18f);
-            float sy = GardenSession.expeditionSeats > 0 ? height - 134 : height - 92;
-            float sx = width - 16 - sw;
-            paint.setColor(0xdc14262c);
-            canvas.drawRoundRect(sx, sy, sx + sw, sy + 21, 7, 7, paint);
-            label(canvas, status, sx + sw * 0.5f, sy + 14.5f, 10.5f, statusColor);
+            paint.setTextSize(8.2f);
+            float sw = Math.max(76f, paint.measureText(status) + 14f);
+            float sy = GardenSession.expeditionSeats > 0 ? height - 90f : height - 62f;
+            float sx = width - MARGIN_RIGHT - sw;
+            paint.setColor(BattleHudLayout.scaleAlpha(0x520f2028, hudAlpha));
+            canvas.drawRoundRect(sx, sy, sx + sw, sy + 16.5f, 5.5f, 5.5f, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(0.75f);
+            paint.setColor(BattleHudLayout.scaleAlpha(0x4c2e5a68, hudAlpha));
+            canvas.drawRoundRect(sx, sy, sx + sw, sy + 16.5f, 5.5f, 5.5f, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShadowLayer(0.9f, 0f, 0.5f, BattleHudLayout.scaleAlpha(0x80000000, hudAlpha));
+            label(canvas, status, sx + sw * 0.5f, sy + 11.4f, 8.2f, BattleHudLayout.scaleAlpha(statusColor, hudAlpha * 0.9f), Paint.Align.CENTER);
+            paint.clearShadowLayer();
         }
     }
 }
