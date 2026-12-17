@@ -310,6 +310,23 @@ func _run_qa_shot_route() -> void:
 	elif _qa_shot_mode == "lan":
 		open_lan_lobby()
 		_qa_shot_frames = 30
+	elif _qa_shot_mode == "2d_v216":
+		start_2d_match({
+			"mode": "classic",
+			"team": 0,
+			"map_id": 2,
+			"seed": 20261217,
+			"dots_per_team": 1000,
+			"time_limit": 240,
+			"ai_difficulty": 2,
+			"operations_mode": 1,
+			"alliances": PackedInt32Array([0, 1, 2, 3, 4, 5]),
+			"tactical_flags": GameData.FLAG_KING | GameData.FLAG_FOG | GameData.FLAG_TERRAIN_STORM | GameData.FLAG_ENDGAME_FAIR,
+			"sandbox_item": -1,
+			"spectator": false,
+			"qa_demo_split": true
+		})
+		_qa_shot_frames = 60
 
 func _process(_delta: float) -> void:
 	if _qa_shot_mode.is_empty() or _qa_shot_taken:

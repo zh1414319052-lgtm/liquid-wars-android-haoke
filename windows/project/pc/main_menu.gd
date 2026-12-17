@@ -224,6 +224,16 @@ func _rebuild_ui() -> void:
 	)
 
 	_add_mode_card(top_cards,
+		GameData.t("据点争夺", "Conquest Mode"),
+		GameData.t("占点产兵 · 180 分制胜", "Capture & Produce"),
+		GameData.t("直达据点争夺玩法！占领地图战略据点可持续产兵（上限初始 2 倍）并累计控点分，率先达 180 分或全歼敌军获胜；支持搭配 2D 迷雾与风暴圈。",
+			"Jump straight into Conquest! Hold strategic sites to grow troops (up to 2x start) and earn control points. First to 180 or elimination wins."),
+		Color(0.32, 0.82, 0.94),
+		GameData.t("进入据点争夺", "Play Conquest"),
+		func() -> void: _show_classic_setup("conquest")
+	)
+
+	_add_mode_card(top_cards,
 		GameData.t("4 倍超大地图", "4x Large Maps"),
 		GameData.t("10 张 4K 16:9 宏大战场", "10 × 4K 16:9 Maps"),
 		GameData.t("3840×2160 四瓦片超清 16:9 宏大战场（1920×1080 逻辑网格），支持光标中心无级缩放、WASD / 中键 / 边缘滚屏与小地图右键直接下令！",
@@ -241,9 +251,9 @@ func _rebuild_ui() -> void:
 
 	_add_mode_card(bot_cards,
 		GameData.t("Wi-Fi 局域网联机", "Wi-Fi LAN Multiplayer"),
-		GameData.t("兼容安卓 2.15 跨平台同局", "Android 2.15 Cross-Play"),
-		GameData.t("同 Wi-Fi 下电脑建房手机加入，或电脑自动发现 / IP 直连手机房间（TCP 51055 + UDP 51056），零账号纯本地低延迟联机。",
-			"Host or join rooms across Windows PC & Android 2.15 on the same LAN (TCP 51055 + UDP 51056) with zero account required."),
+		GameData.t("兼容安卓 2.15/2.16 同局", "Android 2.15/2.16 LAN"),
+		GameData.t("同 Wi-Fi 下电脑建房手机加入，或电脑自动发现 / IP 直连手机房间（TCP 51055 + UDP 51056，协议 33），零账号纯本地低延迟联机。",
+			"Host or join rooms across Windows PC & Android 2.15/2.16 on the same LAN (TCP 51055 + UDP 51056, proto 33) with zero account required."),
 		Color(0.98, 0.54, 0.44),
 		GameData.t("进入局域网大厅", "Open LAN Lobby"),
 		func() -> void: App.open_lan_lobby()
@@ -262,7 +272,7 @@ func _rebuild_ui() -> void:
 	_add_mode_card(bot_cards,
 		GameData.t("观战 AI 混战", "Watch AI Battle"),
 		GameData.t("宗师 AI 全图对抗", "Master AI Spectate"),
-		GameData.t("纯观战上帝视角，可查看全图隐身与各方阵型，支持自由切换 1x/2x 推演倍速，检验宗师级 AI 博弈与道具对抗。",
+		GameData.t("纯观战上帝视角，可查看全图隐身与各方阵型，支持自由切换 0.5x~2x 推演倍速，检验宗师级 AI 博弈与道具对抗。",
 			"Pure spectator camera with full vision and speed controls to watch Master AI armies clash and counter each other."),
 		Color(0.76, 0.54, 0.98),
 		GameData.t("开启观战", "Watch Match"),
@@ -295,7 +305,7 @@ func _rebuild_ui() -> void:
 	footer.add_child(btn_update)
 
 	var btn_whats_new := Button.new()
-	btn_whats_new.text = GameData.t("关于与 2.15", "About & 2.15")
+	btn_whats_new.text = GameData.t("关于与 2.16", "About & 2.16")
 	btn_whats_new.pressed.connect(_show_changelog_modal)
 	footer.add_child(btn_whats_new)
 
@@ -438,12 +448,14 @@ func _unhandled_input(event: InputEvent) -> void:
 # ============================================================================
 func _show_classic_setup(mode_kind: String) -> void:
 	var heading := GameData.t("经典对战配置 (2K 16:9)", "Classic Match Setup (2K 16:9)")
-	if mode_kind == "large":
+	if mode_kind == "conquest":
+		heading = GameData.t("据点争夺配置 (2K 16:9)", "Conquest Match Setup (2K 16:9)")
+	elif mode_kind == "large":
 		heading = GameData.t("4 倍超大地图配置 (4K 16:9)", "4x Large Map Setup (4K 16:9)")
 	elif mode_kind == "watch":
 		heading = GameData.t("观战 AI 混战配置", "AI Spectator Match Setup")
 
-	var body := _open_modal(heading, Vector2(860, 560))
+	var body := _open_modal(heading, Vector2(890, 635))
 
 	var split := HBoxContainer.new()
 	split.add_theme_constant_override("separation", 24)
@@ -511,8 +523,8 @@ func _show_classic_setup(mode_kind: String) -> void:
 	tip.add_theme_font_size_override("font_size", 13)
 	tip.add_theme_color_override("font_color", Color(0.66, 0.82, 0.78))
 	tip.text = GameData.t(
-		"键鼠操作提示：\n• 左键拖动：主力实时跟随\n• 右键 / Shift+左键：放下 2~5 枚平均分兵锚点\n• Space / G：一键合兵  • 滚轮：缩放视角\n• 1/2/3/4 或 Q/W/E/R：释放冻结/净化/黑洞/蒸发",
-		"PC Controls:\n• Left Drag: Steer main army\n• Right Click / Shift+Left: Place 2-5 balanced split anchors\n• Space / G: Merge  • Wheel: Zoom\n• 1-4 / QWER: Active items (Freeze/Cleanse/Hole/Evap)"
+		"键鼠操作提示：\n• 左键拖动：主力实时跟随  • 右键：2~5 枚均分锚点\n• Space：合兵  • X：切换钳形/凹阵/围剿  • P：战术暂停布阵\n• [ / ]：0.5x~2x 倍速  • 1/2/3/4 或 Q/W/E/R：主动道具",
+		"PC Controls:\n• Left Drag: Steer  • Right Click: 2-5 balanced split anchors\n• Space: Merge  • X: Pincer/Concave/Surround  • P: Tactical pause\n• [ / ]: 0.5x-2x speed  • 1-4 / QWER: Active items"
 	)
 	left.add_child(tip)
 
@@ -547,7 +559,7 @@ func _show_classic_setup(mode_kind: String) -> void:
 	var mode_opt := _add_option_row(form, GameData.t("胜利规则：", "Ruleset:"))
 	mode_opt.add_item(GameData.t("经典歼灭（全部转化获胜）", "Classic Elimination"))
 	mode_opt.add_item(GameData.t("据点争夺（占领据点产兵计分）", "Conquest (Capture Sites)"))
-	mode_opt.selected = clampi(int(App.prefs.get("operations_mode", 0)), 0, 1)
+	mode_opt.selected = 1 if mode_kind == "conquest" else clampi(int(App.prefs.get("operations_mode", 0)), 0, 1)
 
 	var chk_ally := CheckBox.new()
 	chk_ally.text = GameData.t("2v2v2 阵营结盟（绿蓝 / 红白 / 黄紫 两两组队）", "2v2v2 Alliances (G+B / R+W / Y+P)")
@@ -555,6 +567,17 @@ func _show_classic_setup(mode_kind: String) -> void:
 	form.add_child(chk_ally)
 
 	var classic_flags: int = int(App.prefs.get("classic_flags", GameData.DEFAULT_CLASSIC_FLAGS))
+	var item_opt := _add_option_row(form, GameData.t("道具模式：", "Item Mode:"))
+	item_opt.add_item(GameData.t("标准全道具（默认）", "Standard (All items)"))
+	item_opt.add_item(GameData.t("平衡竞技（禁蒸发与回溯）", "Balanced (No Evap/Rewind)"))
+	item_opt.add_item(GameData.t("无道具纯净对抗", "No Items (Pure)"))
+	if (classic_flags & GameData.FLAG_NO_ITEMS) != 0:
+		item_opt.selected = 2
+	elif (classic_flags & GameData.FLAG_BALANCED_ITEMS) != 0:
+		item_opt.selected = 1
+	else:
+		item_opt.selected = 0
+
 	var chk_king := CheckBox.new()
 	chk_king.text = GameData.t("启用「王核」机制（斩首敌方王核瞬间转化大片敌军）", "Enable King Core (Eliminate enemy King for massive flip)")
 	chk_king.button_pressed = (classic_flags & GameData.FLAG_KING) != 0
@@ -566,6 +589,19 @@ func _show_classic_setup(mode_kind: String) -> void:
 	if mode_kind == "watch":
 		chk_gene.button_pressed = false
 	form.add_child(chk_gene)
+
+	var chk_fog := CheckBox.new()
+	chk_fog.text = GameData.t("启用「2D 战争迷雾」（视野外笼罩暗雾，强化侦察伏击）", "Enable 2D Fog of War (Shrouds unseen enemies & items)")
+	chk_fog.button_pressed = (classic_flags & GameData.FLAG_FOG) != 0 and mode_kind != "watch"
+	if mode_kind == "watch":
+		chk_fog.button_pressed = false
+		chk_fog.disabled = true
+	form.add_child(chk_fog)
+
+	var chk_storm := CheckBox.new()
+	chk_storm.text = GameData.t("启用「风暴收缩圈」（30 秒后向随机安全区持续收缩）", "Enable Shrinking Storm Ring (Closes after 30s)")
+	chk_storm.button_pressed = (classic_flags & GameData.FLAG_TERRAIN_STORM) != 0
+	form.add_child(chk_storm)
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -586,6 +622,10 @@ func _show_classic_setup(mode_kind: String) -> void:
 		var flags := 0
 		if chk_king.button_pressed: flags |= GameData.FLAG_KING
 		if chk_gene.button_pressed: flags |= GameData.FLAG_GENE
+		if chk_fog.button_pressed: flags |= GameData.FLAG_FOG
+		if chk_storm.button_pressed: flags |= GameData.FLAG_TERRAIN_STORM
+		if item_opt.selected == 1: flags |= GameData.FLAG_BALANCED_ITEMS
+		elif item_opt.selected == 2: flags |= GameData.FLAG_NO_ITEMS
 		App.prefs["team"] = team_opt.selected
 		if mode_kind == "large":
 			App.prefs["large_map_sel"] = map_opt.selected
@@ -602,7 +642,7 @@ func _show_classic_setup(mode_kind: String) -> void:
 		var alliances := PackedInt32Array([0, 0, 1, 1, 2, 2]) if chk_ally.button_pressed else PackedInt32Array([0, 1, 2, 3, 4, 5])
 		var seed_val := int(Time.get_ticks_usec() % 2000000000) + 1
 		App.start_2d_match({
-			"mode": mode_kind,
+			"mode": "classic" if mode_kind == "conquest" else mode_kind,
 			"team": team_opt.selected,
 			"map_id": chosen_map,
 			"seed": seed_val,
@@ -750,34 +790,43 @@ func _show_controls_modal() -> void:
 	guide_panel.add_child(keymap_lbl)
 
 func _show_changelog_modal() -> void:
-	var body := _open_modal(GameData.t("关于液态战争重制版 2.15（浩科工具站 Windows 版）", "About Liquid Wars OS 2.15 (Haoke Windows Edition)"), Vector2(760, 520))
+	var body := _open_modal(GameData.t("关于液态战争重制版 2.16（玩法与开源说明）", "About Liquid Wars OS 2.16 (Rules & License)"), Vector2(820, 560))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(scroll)
 	var txt := Label.new()
 	txt.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY if GameData.is_zh else TextServer.AUTOWRAP_WORD_SMART
+	txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	txt.add_theme_font_size_override("font_size", 14)
-	txt.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	txt.text = GameData.t(
-		"当前版本：v%s (build %d · Windows x64 浩科优化版)\n" % [GameData.APP_VERSION, GameData.APP_VERSION_CODE] +
-		"上游开源项目：xenris/liquid-wars-android（GPL-3.0-or-later），保留全部原始版权声明与源码公开。\n" +
-		"界面字体：Noto Sans SC Variable Font（SIL OFL 1.1 免费可商用）。\n\n" +
-		"本电脑版直接编译复用安卓 2.15 原生 C++ 核心规则引擎，并针对桌面大屏全面升级画面与键鼠操控：\n" +
-		"1. 100% 同步 2.15 经典玩法：59 张 2K 16:9 电脑端立体沙盘地图 + 10 张 4K 4 倍超大地图 + AI 观战 + 23 种道具沙盒。\n" +
-		"2. 镜面液态水银流体与 142.8Hz 丝滑流淌：金属反光、动态拉丝触须、地面阴影与电焊交战火花。\n" +
-		"3. 纯正 PC RTS 键鼠操控：左键点控进军 / F 自由悬停、右键 2~5 点均分、X 一键包抄、Space 合兵、1~4 零冲突热键。\n" +
-		"4. 宗师级公平 AI：零作弊、全视野公平规则下高频重规划，懂得包抄、反控、守护王核并主动释放道具。\n" +
-		"5. 跨平台 Wi-Fi 局域网联机：原汁原味兼容安卓 2.15 TCP 51055 / UDP 51056 协议。\n" +
-		"6. 浩科签名更新通知：仅在前台主菜单核验官方 Ed25519 签名版本清单，绝不静默下载或强制安装。",
-		"Version: v%s (build %d · Windows x64 Haoke Edition)\n" % [GameData.APP_VERSION, GameData.APP_VERSION_CODE] +
-		"Upstream Open-Source Project: xenris/liquid-wars-android (GPL-3.0-or-later).\n" +
-		"UI Font: Noto Sans SC Variable Font (SIL OFL 1.1).\n\n" +
-		"This Windows PC edition compiles the canonical Android 2.15 C++ engine with upgraded desktop visuals & RTS controls:\n" +
-		"1. Full 2.15 parity: 59 × 2K 16:9 diorama maps + 10 × 4K 4x Large maps + AI Spectate + 23-Item Sandbox.\n" +
-		"2. Anodized Liquid Chrome fluid shaders & 142.8Hz smooth motion with ground shadows & crisp clash sparks.\n" +
-		"3. True PC RTS mouse & keyboard: Point-click / F hover-follow, Right-click 2-5 split, X spread, Space merge & 1-4 hotkeys.\n" +
-		"4. Fair zero-cheat Master AI with per-tick replanning & active item usage.\n" +
-		"5. Wire-compatible Wi-Fi LAN multiplayer (TCP 51055 / UDP 51056) with Android 2.15 devices.\n" +
-		"6. Haoke Signed Update Notices: foreground Ed25519-verified checks only; never auto-downloads or forces installs."
+		"当前版本：v%s (build %d · Windows x64 浩科优化版，非上游官方发布)\n" % [GameData.APP_VERSION, GameData.APP_VERSION_CODE] +
+		"上游开源项目：xenris/liquid-wars-android（Copyright (C) 2013 Henry Shepperd · GNU GPL-3.0-or-later），原名称与商标归原权利人所有。\n" +
+		"对应修改版源码仓库：https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke（自最后一次分发起至少 3 年内可免费获取完整对应源码）。\n" +
+		"界面字体：Noto Sans SC Variable Font（SIL OFL 1.1 免费可商用）。安装目录附 LICENSE 与 THIRD_PARTY.md 原文。同签名覆盖安装保留用户配置。\n\n" +
+		"【真实吞噬规则（并非 1:1 互换）】\n" +
+		"• 每接触敌方 4 次造成 3 点伤害，血量归零后转为己方并恢复一半初始血量。\n" +
+		"• 后排贴近前排伤兵的友军会持续为其回血（每步约 4% 概率）。因此拉开接触面、用两翼钳形或半月凹阵包抄，远比直冲硬碰更能以少胜多！\n\n" +
+		"【v2.16 双端同步更新亮点】\n" +
+		"1. 主菜单新增「据点争夺」直达卡片；2D 对局开局可选「战争迷雾」「风暴收缩圈」与三档道具模式（标准 / 平衡竞技禁蒸发与回溯 / 无道具纯净）。\n" +
+		"2. 地面道具新增分类光环与两字简称，一眼辨识道具类型；残局低于 5% 残兵禁止偷大招（单机），低于 3% 雷达高亮，低于 1.5% 且 ≤40 颗持续 10 秒自动溃散归降。\n" +
+		"3. 阵型与战术节奏升级：X 键循环切换「两翼钳形(2) / 半月凹阵(3) / 环形围剿(5)」，底栏新增鼠标快捷阵型按钮；单机支持 0.5x~2x 倍速（[ / ]）与 P 键非遮挡战术暂停布阵。\n" +
+		"4. 交战反馈增强：多面夹击转化触发金色加强火花与「夹击! / 围杀!」浮字，顶栏显示近 3 秒净胜负变化；同步修复小地图单位点渲染偏移。\n" +
+		"5. 完整兼容安卓 2.15/2.16 Wi-Fi 局域网联机（TCP 51055 / UDP 51056，协议 33，联机自动锁定 1x 与经典规则）。",
+		"Version: v%s (build %d · Windows x64 Haoke Edition, unofficial modification)\n" % [GameData.APP_VERSION, GameData.APP_VERSION_CODE] +
+		"Upstream: xenris/liquid-wars-android (Copyright (C) 2013 Henry Shepperd · GNU GPL-3.0-or-later).\n" +
+		"Modified Source Repo: https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke (written offer valid for at least 3 years).\n" +
+		"UI Font: Noto Sans SC Variable Font (SIL OFL 1.1). LICENSE & THIRD_PARTY.md are included in the install folder. Overwrite installs preserve settings.\n\n" +
+		"[REAL CAPTURE RULE (NOT 1:1)]\n" +
+		"• Every 4 hostile contacts deal 3 HP; at 0 HP a droplet converts with half HP.\n" +
+		"• Trailing allies adjacent to injured front-line teammates continuously heal them (~4% per step). Wide concave arcs and flanking outperform raw straight-line numbers!\n\n" +
+		"[v2.16 HIGHLIGHTS]\n" +
+		"1. Prominent Conquest card on the main menu; optional 2D Fog of War, Shrinking Storm Ring, and 3 item modes (Standard / Balanced / No Items).\n" +
+		"2. Category-colored pickup halos & short labels; solo endgame anti-steal (<5%), straggler radar (<3%), and auto-rout (<1.5% & <=40 for 10s).\n" +
+		"3. Formations & pacing: X cycles Pincer (2) / Concave Arc (3) / Surround (5) plus HUD quick buttons; solo 0.5x–2x speed ([ / ]) & non-blocking P tactical pause.\n" +
+		"4. Flank/crush burst callouts, boosted sparks, rolling 3s net delta chip, and minimap dot parsing fix.\n" +
+		"5. Wire-compatible Wi-Fi LAN (TCP 51055 / UDP 51056, proto 33) with Android 2.15/2.16 (locked to 1x)."
 	)
-	body.add_child(txt)
+	scroll.add_child(txt)
 
 	var btn_row := HBoxContainer.new()
 	btn_row.add_theme_constant_override("separation", 12)

@@ -15,6 +15,7 @@ inline int sqi(int v) { return v * v; }
 
 ModesExt::ModesExt(int seed) : rng(uint32_t(seed) ^ 0x51a7c39bu) {
     if (!rng) rng = 1;
+    stragglerSinceMs.fill(-1);
 }
 
 unsigned ModesExt::nextRng() {
@@ -42,6 +43,21 @@ void ModesExt::configure(State& s, int newFlags, int sandboxKind) {
     fogSmooth.clear();
     fogClock = -1000;
     fogVersion = 0;
+    stragglerSinceMs.fill(-1);
+    stragglerLastScore.fill(0);
+    routCheckMs = 0;
+    routEventSerial = 0;
+    routEventLoser = routEventWinner = -1;
+    routEventFlipped = 0;
+    for (auto& row : deltaRing) row.fill(0);
+    deltaBucket = -1;
+    flankBucketAtMs = -10000;
+    flankAccumTeam = -1;
+    flankAccumCount = flankAccumTier = 0;
+    flankLastEmitMs = -10000;
+    flankEventSerial = 0;
+    flankEventTeam = -1;
+    flankEventX = flankEventY = flankEventCount = flankEventTier = 0;
 
     for (auto* d : s.dots) {
         d->isKing = false;
@@ -49,6 +65,10 @@ void ModesExt::configure(State& s, int newFlags, int sandboxKind) {
         d->kingMaxHp = 0;
     }
 
+    if ((flags & FLAG_NO_ITEMS) && s.items) {
+        s.items->nextWave = INT_MAX;
+        for (auto& p : s.items->pickups) p = Items::Pickup{};
+    }
     if (flags & FLAG_SANDBOX) {
         initSandbox(s, sandboxKind);
     }
@@ -61,7 +81,7 @@ void ModesExt::configure(State& s, int newFlags, int sandboxKind) {
     if (flags & FLAG_GENE) {
         initGenes(s);
     }
-    if ((flags & FLAG_FOG) && s.garden3D) {
+    if (flags & FLAG_FOG) {
         fogRaw.assign(FOG_W * FOG_H, 36);
         fogSmooth.assign(FOG_W * FOG_H, 36);
         refreshFog(s, s.me);
@@ -113,7 +133,40 @@ void ModesExt::initKings(State& s) {
 }
 
 void ModesExt::initTerrainAndStorm(State& s) {
-    if (!s.garden3D) return;
+    if (!s.garden3D) {
+        const int W = std::max(64, s.map->width);
+        const int H = std::max(64, s.map->height);
+        const int margin = std::max(24, std::min(W, H) / 10);
+        int spanX = std::max(1, W * 4 / 10);
+        int spanY = std::max(1, H * 4 / 10);
+        int cx = W * 3 / 10 + int(nextRng() % unsigned(spanX));
+        int cy = H * 3 / 10 + int(nextRng() % unsigned(spanY));
+        if (s.map->isWall(cx, cy)) {
+            int maxR = std::max(48, std::min(W, H) / 3);
+            for (int r = 6; r <= maxR; r += 6) {
+                bool found = false;
+                for (int k = 0; k < 16; k++) {
+                    double a = k * 3.1415926535 / 8.0;
+                    int tx = cx + int(std::cos(a) * r);
+                    int ty = cy + int(std::sin(a) * r);
+                    if (tx > margin && tx < W - margin && ty > margin && ty < H - margin && !s.map->isWall(tx, ty)) {
+                        cx = tx; cy = ty; found = true; break;
+                    }
+                }
+                if (found) break;
+            }
+        }
+        stormX = std::clamp(cx, 8, W - 9);
+        stormY = std::clamp(cy, 8, H - 9);
+        stormStartRadius = int(std::hypot(double(W), double(H)) * 0.56);
+        stormRadius = stormStartRadius;
+        stormTarget = std::max(38, std::min(W, H) / 10);
+        stormStage = 1;
+        stormStartMs = 30000;
+        stormDurationMs = (W > 1200) ? 170000 : 130000;
+        stormNextTickMs = 0;
+        return;
+    }
     if (attr.empty() && acAssets) {
         int n = 0;
         auto* raw = acAssets->getFile("garden3d/terrain_attr.bin", &n);
@@ -150,6 +203,7 @@ void ModesExt::initTerrainAndStorm(State& s) {
     }
     stormX = cx;
     stormY = cy;
+    stormStartRadius = 1320;
     stormRadius = 1320;
     stormTarget = 220;
     stormStage = 1;
@@ -339,6 +393,8 @@ void ModesExt::captureKing(State& s, Dot& king, int attackerTeam) {
     s.items->until[loser].fill(0);
     s.items->pending[loser] = 0;
     s.items->deathOwner[loser] = -1;
+    stragglerSinceMs[loser] = -1;
+    stragglerLastScore[loser] = 0;
     s.items->audioCaptures[attackerTeam] += std::min(20, flipped);
 
     kingEventSerial++;
@@ -385,7 +441,7 @@ void ModesExt::applyPostConvertGenes(State& s, Dot& converted, int attackerTeam,
 }
 
 bool ModesExt::handleContact(State& s, Dot& defender, Dot& attacker, int attackPercent, int baseDefensePercent) {
-    if (flags == 0) return false;
+    if ((flags & (FLAG_KING | FLAG_TERRAIN_STORM | FLAG_GENE)) == 0) return false;
     const bool kingActive = (flags & FLAG_KING) && defender.isKing;
     const int defMult = defenseMultiplierPercent(s, defender);
     const int totalDefense = std::max(50, baseDefensePercent * defMult / 100);
@@ -493,12 +549,158 @@ void ModesExt::onKingLostToHazard(State& s, int team) {
     }
 }
 
-void ModesExt::step(State& s) {
-    if (flags == 0) return;
-    const int clk = currentClock(s);
+void ModesExt::advanceDeltaRing(int clk) {
+    int b = std::max(0, clk) / 250;
+    if (deltaBucket < 0) {
+        deltaBucket = b;
+        return;
+    }
+    if (b < deltaBucket) {
+        for (auto& row : deltaRing) row.fill(0);
+        deltaBucket = b;
+        return;
+    }
+    int diff = b - deltaBucket;
+    if (diff >= DELTA_BUCKETS) {
+        for (auto& row : deltaRing) row.fill(0);
+    } else {
+        for (int i = 1; i <= diff; i++) {
+            deltaRing[(deltaBucket + i) % DELTA_BUCKETS].fill(0);
+        }
+    }
+    deltaBucket = b;
+}
 
-    // 1) Shrinking tidal storm boundary (3D island)
-    if ((flags & FLAG_TERRAIN_STORM) && s.garden3D && stormStage > 0) {
+int ModesExt::rollingNetDelta(int team) const {
+    if (team < 0 || team >= MAX_TEAMS || deltaBucket < 0) return 0;
+    int sum = 0;
+    for (int i = 0; i < DELTA_BUCKETS; i++) sum += deltaRing[i][team];
+    return sum;
+}
+
+void ModesExt::recordConversion(const State& s, int attackerTeam, int prevTeam, int x, int y) {
+    const int clk = currentClock(s);
+    advanceDeltaRing(clk);
+    int slot = deltaBucket % DELTA_BUCKETS;
+    if (attackerTeam >= 0 && attackerTeam < MAX_TEAMS) deltaRing[slot][attackerTeam]++;
+    if (prevTeam >= 0 && prevTeam < MAX_TEAMS) deltaRing[slot][prevTeam]--;
+    if (attackerTeam < 0 || attackerTeam >= s.teamCount) return;
+
+    int surround = 0;
+    const int W = s.map->width, H = s.map->height;
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            if (dx == 0 && dy == 0) continue;
+            int nx = x + dx, ny = y + dy;
+            if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+            const Dot* adj = s.field[nx][ny];
+            if (adj && s.allied(adj->team, attackerTeam)) surround++;
+        }
+    }
+    if (surround < 3) return;
+    int tier = (surround >= 5) ? 2 : 1;
+    if (clk - flankBucketAtMs < 600 && flankAccumTeam == attackerTeam &&
+        std::abs(x - flankAccumX) + std::abs(y - flankAccumY) < 96) {
+        flankAccumCount++;
+        if (tier > flankAccumTier) flankAccumTier = tier;
+        flankAccumX = (flankAccumX * 3 + x) / 4;
+        flankAccumY = (flankAccumY * 3 + y) / 4;
+    } else {
+        flankBucketAtMs = clk;
+        flankAccumTeam = attackerTeam;
+        flankAccumX = x;
+        flankAccumY = y;
+        flankAccumCount = 1;
+        flankAccumTier = tier;
+    }
+    if (flankAccumCount >= 4 && (clk - flankLastEmitMs >= 900 || clk < flankLastEmitMs)) {
+        flankEventSerial++;
+        flankEventTeam = attackerTeam;
+        flankEventX = flankAccumX;
+        flankEventY = flankAccumY;
+        flankEventCount = flankAccumCount;
+        flankEventTier = flankAccumTier;
+        flankLastEmitMs = clk;
+        flankAccumCount = 0;
+    }
+}
+
+void ModesExt::stepEndgameRout(State& s, int clk) {
+    if (s.items && (s.items->warmup > 0 || s.items->blackHoleActive())) return;
+    if (clk < 15000) return;
+    const int total = int(s.dots.size());
+    if (total < 120) return;
+    int aliveTeams = 0;
+    for (int t = 0; t < s.teamCount; t++) {
+        if (s.players[t].score > 0) aliveTeams++;
+    }
+    if (aliveTeams <= 1) return;
+
+    for (int t = 0; t < s.teamCount; t++) {
+        const int sc = s.players[t].score;
+        if (sc > 0 && sc <= 40 && sc * 200 < total * 3) {
+            if (stragglerSinceMs[t] < 0 || sc > stragglerLastScore[t] || clk < stragglerSinceMs[t]) {
+                stragglerSinceMs[t] = clk;
+                stragglerLastScore[t] = sc;
+                continue;
+            }
+            stragglerLastScore[t] = sc;
+            if (clk - stragglerSinceMs[t] < 10000) continue;
+
+            int winner = -1, bestScore = 0;
+            for (int e = 0; e < s.teamCount; e++) {
+                if (e != t && !s.allied(t, e) && s.players[e].score > bestScore) {
+                    bestScore = s.players[e].score;
+                    winner = e;
+                }
+            }
+            if (winner < 0) continue;
+            int flipped = 0;
+            for (auto* d : s.dots) {
+                if (d->team != t) continue;
+                d->team = static_cast<unsigned char>(winner);
+                d->health = MAX_HEALTH / 2;
+                d->damageQuarter = 0;
+                d->expeditionDamage = 0;
+                d->expeditionSpeed = 0;
+                d->armorCarry = 0;
+                d->squad = 0;
+                d->fingerSlot = -1;
+                d->wallSlideSteps = 0;
+                d->freezeUntil = 0;
+                d->freezeImmuneUntil = 0;
+                d->isKing = false;
+                d->kingHp = 0;
+                d->kingMaxHp = 0;
+                flipped++;
+            }
+            s.players[t].score = 0;
+            s.players[winner].score += flipped;
+            if (s.items) {
+                s.items->until[t].fill(0);
+                s.items->pending[t] = 0;
+                s.items->deathOwner[t] = -1;
+            }
+            stragglerSinceMs[t] = -1;
+            stragglerLastScore[t] = 0;
+            routEventSerial++;
+            routEventLoser = t;
+            routEventWinner = winner;
+            routEventFlipped = flipped;
+        } else {
+            stragglerSinceMs[t] = -1;
+            stragglerLastScore[t] = 0;
+        }
+    }
+}
+
+void ModesExt::step(State& s) {
+    const int clk = currentClock(s);
+    if (clk / 250 != deltaBucket) advanceDeltaRing(clk);
+    if (flags == 0) return;
+
+    // 1) Shrinking tidal storm boundary (3D island & 2D classic/large)
+    if ((flags & FLAG_TERRAIN_STORM) && stormStage > 0) {
         int aliveTeams = 0;
         for (int t = 0; t < s.teamCount; t++) if (s.players[t].score > 0) aliveTeams++;
         // Accelerate endgame when only <=2 armies remain.
@@ -510,7 +712,7 @@ void ModesExt::step(State& s) {
             int dt = std::max(0, clk - stormStartMs);
             int dur = aliveTeams <= 2 ? (stormDurationMs * 3 / 4) : stormDurationMs;
             float frac = std::min(1.0f, float(dt) / float(std::max(1, dur)));
-            stormRadius = 1320 - int((1320 - stormTarget) * frac);
+            stormRadius = stormStartRadius - int((stormStartRadius - stormTarget) * frac);
 
             if (clk >= stormNextTickMs) {
                 stormNextTickMs = clk + 450;
@@ -547,6 +749,8 @@ void ModesExt::step(State& s) {
                 }
                 if (keep != s.dots.size()) {
                     s.dots.resize(keep);
+                    s.points.resize(keep * 3, 0);
+                    s.colours.resize(keep * 4, 1);
                     for (int t = 0; t < s.teamCount; t++) {
                         if (lostKing[t]) onKingLostToHazard(s, t);
                     }
@@ -556,13 +760,20 @@ void ModesExt::step(State& s) {
     }
 
     // 2) Refresh Fog-of-War grid at ~12 Hz (every 84ms of simulation time)
-    if ((flags & FLAG_FOG) && s.garden3D && (clk - fogClock >= 84 || clk < fogClock)) {
+    if ((flags & FLAG_FOG) && (clk - fogClock >= 84 || clk < fogClock)) {
         refreshFog(s, s.me);
+    }
+
+    // 3) Endgame tiny straggler morale surrender (solo/local only; exempt in sandbox/expedition)
+    if ((flags & FLAG_ENDGAME_FAIR) && !(flags & FLAG_SANDBOX) && !s.expeditionMode &&
+        (clk - routCheckMs >= 250 || clk < routCheckMs)) {
+        routCheckMs = clk;
+        stepEndgameRout(s, clk);
     }
 }
 
 void ModesExt::refreshFog(const State& s, int viewer) {
-    if (!s.garden3D || !(flags & FLAG_FOG)) return;
+    if (!(flags & FLAG_FOG)) return;
     if (fogRaw.size() != size_t(FOG_W * FOG_H)) fogRaw.assign(FOG_W * FOG_H, 36);
     if (fogSmooth.size() != size_t(FOG_W * FOG_H)) fogSmooth.assign(FOG_W * FOG_H, 36);
 
@@ -582,9 +793,9 @@ void ModesExt::refreshFog(const State& s, int viewer) {
         occupied[gy * FOG_W + gx] = 1;
     }
 
-    // Sight radius ~144 world units -> ~5.8 grid cells on 128x80 grid (3264/128 = 25.5, 2048/80 = 25.6).
-    constexpr int R = 6;
-    constexpr int R2 = 34; // ~5.83^2
+    // Scale sight radius cleanly for 2D classic/large vs 3D island.
+    const int R = s.garden3D ? 6 : (W > 1200 ? 8 : 11);
+    const int R2 = s.garden3D ? 34 : (W > 1200 ? 64 : 121);
     for (int sy = 0; sy < FOG_H; sy++) {
         for (int sx = 0; sx < FOG_W; sx++) {
             if (!occupied[sy * FOG_W + sx]) continue;
@@ -603,14 +814,16 @@ void ModesExt::refreshFog(const State& s, int viewer) {
         }
     }
 
-    // Also illuminate owned outposts and player's home spawn lightly so spawn never opens pitch black.
-    if (s.players[viewer].score > 0) {
+    // Also illuminate player's home spawn lightly so spawn never opens pitch black.
+    if (viewer >= 0 && viewer < s.teamCount && s.players[viewer].score > 0) {
         int hx = std::clamp(s.birthX[viewer] * FOG_W / W, 0, FOG_W - 1);
         int hy = std::clamp(s.birthY[viewer] * FOG_H / H, 0, FOG_H - 1);
-        for (int dy = -3; dy <= 3; dy++) {
-            for (int dx = -3; dx <= 3; dx++) {
+        const int hR = s.garden3D ? 3 : 5;
+        const int hR2 = hR * hR + 1;
+        for (int dy = -hR; dy <= hR; dy++) {
+            for (int dx = -hR; dx <= hR; dx++) {
                 int tx = hx + dx, ty = hy + dy;
-                if (tx >= 0 && tx < FOG_W && ty >= 0 && ty < FOG_H && dx * dx + dy * dy <= 10) {
+                if (tx >= 0 && tx < FOG_W && ty >= 0 && ty < FOG_H && dx * dx + dy * dy <= hR2) {
                     fogRaw[ty * FOG_W + tx] = std::max<uint8_t>(fogRaw[ty * FOG_W + tx], 195);
                 }
             }
@@ -632,6 +845,14 @@ void ModesExt::refreshFog(const State& s, int viewer) {
     fogVersion++;
 }
 
+bool ModesExt::isVisibleTo(const State& s, int viewer, int x, int y) const {
+    if (!(flags & FLAG_FOG) || fogRaw.size() != size_t(FOG_W * FOG_H)) return true;
+    if (viewer < 0 || viewer >= s.teamCount || viewer != s.me || s.players[viewer].score <= 0) return true;
+    int gx = std::clamp(x * FOG_W / std::max(1, s.map->width), 0, FOG_W - 1);
+    int gy = std::clamp(y * FOG_H / std::max(1, s.map->height), 0, FOG_H - 1);
+    return fogRaw[gy * FOG_W + gx] >= 180;
+}
+
 const Dot* ModesExt::findKing(const State& s, int team) const {
     for (const auto* d : s.dots) {
         if (d->team == team && d->isKing) return d;
@@ -643,12 +864,13 @@ bool ModesExt::enemyKingVisible(const State& s, int viewer, const Dot& king) con
     if (s.allied(viewer, king.team)) return true;
     if (s.items->concealedFrom(s, viewer, king.team)) return false;
     if (s.expedition) return s.expedition->enemyVisible(s, viewer, king.x, king.y);
+    if ((flags & FLAG_FOG) && !isVisibleTo(s, viewer, king.x, king.y)) return false;
     return true;
 }
 
 std::vector<int> ModesExt::snapshot(const State& s, int viewer) const {
     std::vector<int> out;
-    out.reserve(20 + s.teamCount * 6);
+    out.reserve(20 + s.teamCount * 6 + 12);
     out.push_back(MAGIC);
     out.push_back(flags);
     out.push_back(s.teamCount);
@@ -688,6 +910,20 @@ std::vector<int> ModesExt::snapshot(const State& s, int viewer) const {
             out.push_back(0);
         }
     }
+    // Optional v2.16 read-only telemetry tail (12 ints; older readers stop at 20 + teamCount * 6).
+    bool flankVisible = flankEventSerial > 0 && (!(flags & FLAG_FOG) || isVisibleTo(s, viewer, flankEventX, flankEventY));
+    out.push_back(TELEMETRY_MAGIC);
+    out.push_back(flankVisible ? flankEventSerial : 0);
+    out.push_back(flankVisible ? flankEventTeam : -1);
+    out.push_back(flankVisible ? flankEventX : 0);
+    out.push_back(flankVisible ? flankEventY : 0);
+    out.push_back(flankVisible ? flankEventCount : 0);
+    out.push_back(flankVisible ? flankEventTier : 0);
+    out.push_back(rollingNetDelta(viewer));
+    out.push_back(routEventSerial);
+    out.push_back(routEventLoser);
+    out.push_back(routEventWinner);
+    out.push_back(routEventFlipped);
     return out;
 }
 

@@ -145,8 +145,9 @@ var particle_scales: PackedFloat32Array = PackedFloat32Array([0.85, 1.10, 1.38, 
 var particle_scale_idx: int = 1
 
 # Simulation pacing
+const SPEED_STEPS: Array[float] = [0.5, 1.0, 1.5, 2.0]
 var paused: bool = false
-var sim_speed_mult: int = 1
+var sim_speed_mult: float = 1.0
 var sim_accum: float = 0.0
 var local_substep_mod: int = 0
 var _mini_accum: float = 0.0
@@ -181,6 +182,12 @@ var snap_modes: PackedInt32Array = PackedInt32Array()
 var snap_mini: PackedInt32Array = PackedInt32Array()
 var snap_scores: PackedInt32Array = PackedInt32Array()
 var last_king_event: int = 0
+var last_flank_event: int = 0
+var last_rout_event: int = 0
+var last_fog_ver: int = -1
+var _fog_accum: float = 0.0
+var fog_tex: ImageTexture = null
+var fog_raw: PackedByteArray = PackedByteArray()
 var banner_text: String = ""
 var banner_until_ms: int = 0
 var _visual_time: float = 0.0
@@ -234,6 +241,8 @@ var btn_pause: Button = null
 var btn_speed: Button = null
 var btn_psize: Button = null
 var btn_amb: Button = null
+var lbl_net_delta: Label = null
+var pause_banner: PanelContainer = null
 
 func _ready() -> void:
 	cfg = App.match_cfg.duplicate(true)
@@ -316,6 +325,11 @@ func _init_native_match() -> void:
 	var sb_item := int(cfg.get("sandbox_item", -1))
 	if mode == "lan_host" or mode == "lan_client":
 		flags = 0
+	else:
+		if mode != "sandbox":
+			flags |= GameData.FLAG_ENDGAME_FAIR
+		if spectator:
+			flags &= ~GameData.FLAG_FOG
 	core.configure_modes(flags, sb_item)
 
 	var info: PackedInt32Array = core.get_map_info()
@@ -642,14 +656,18 @@ func _build_hud() -> void:
 	)
 	top_row.add_child(btn_amb)
 
-	if spectator:
+	if mode != "lan_host" and mode != "lan_client":
 		btn_speed = Button.new()
 		btn_speed.text = "1x"
-		btn_speed.pressed.connect(func() -> void:
-			sim_speed_mult = 2 if sim_speed_mult == 1 else 1
-			btn_speed.text = "%dx" % sim_speed_mult
-		)
+		btn_speed.tooltip_text = GameData.t("调节倍速 ([ / ])", "Game speed ([ / ])")
+		btn_speed.pressed.connect(func() -> void: _step_speed(1))
 		top_row.add_child(btn_speed)
+
+	lbl_net_delta = Label.new()
+	lbl_net_delta.visible = false
+	lbl_net_delta.add_theme_font_override("font", GameData.get_bold_font())
+	lbl_net_delta.add_theme_font_size_override("font_size", 13)
+	top_row.add_child(lbl_net_delta)
 
 	if mode != "lan_host" and mode != "lan_client":
 		btn_pause = Button.new()
@@ -681,6 +699,26 @@ func _build_hud() -> void:
 	lbl_banner.add_theme_font_size_override("font_size", 15)
 	lbl_banner.add_theme_color_override("font_color", Color(1.0, 0.94, 0.64))
 	banner_panel.add_child(lbl_banner)
+
+	# --- Non-blocking Tactical Pause Banner ---
+	pause_banner = PanelContainer.new()
+	pause_banner.anchor_left = 0.28
+	pause_banner.anchor_right = 0.72
+	pause_banner.anchor_top = 0.0
+	pause_banner.offset_top = 60
+	pause_banner.offset_bottom = 92
+	pause_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pause_banner.add_theme_stylebox_override("panel", GameData.make_stylebox(Color(0.20, 0.14, 0.06, 0.90), Color(1.0, 0.84, 0.36, 0.95), 14, 2, 16, 4))
+	pause_banner.visible = false
+	hud_root.add_child(pause_banner)
+	var lbl_pb := Label.new()
+	lbl_pb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_pb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl_pb.add_theme_font_override("font", GameData.get_bold_font())
+	lbl_pb.add_theme_font_size_override("font_size", 14)
+	lbl_pb.add_theme_color_override("font_color", Color(1.0, 0.94, 0.70))
+	lbl_pb.text = GameData.t("战术暂停 · 可落旗布阵与切换阵型（按 P 继续）", "TACTICAL PAUSE · Place flags & formations (press P to resume)")
+	pause_banner.add_child(lbl_pb)
 
 	# --- Bottom-Left RTS Minimap (16:9 proportions; Left=Jump, Right=Direct Order!) ---
 	minimap_panel = PanelContainer.new()
@@ -724,8 +762,8 @@ func _build_hud() -> void:
 	card_panel.anchor_bottom = 1.0
 	card_panel.offset_left = -230
 	card_panel.offset_right = 230
-	card_panel.offset_top = -134
-	card_panel.offset_bottom = -52
+	card_panel.offset_top = -164
+	card_panel.offset_bottom = -82
 	card_panel.add_theme_stylebox_override("panel", GameData.make_stylebox(Color(0.08, 0.18, 0.24, 0.94), Color(0.85, 0.72, 1.0, 0.9), 12, 2, 14, 8))
 	card_panel.visible = false
 	hud_root.add_child(card_panel)
@@ -761,6 +799,34 @@ func _build_hud() -> void:
 	lbl_bottom_hint.add_theme_color_override("font_color", Color(0.92, 0.97, 0.95))
 	hint_pill.add_child(lbl_bottom_hint)
 	_refresh_bottom_hint()
+
+	# --- Quick Formation Bar (for mouse-only players & pause ordering) ---
+	if not spectator:
+		var form_bar := HBoxContainer.new()
+		form_bar.anchor_left = 0.5
+		form_bar.anchor_right = 0.5
+		form_bar.anchor_top = 1.0
+		form_bar.anchor_bottom = 1.0
+		form_bar.offset_left = -210
+		form_bar.offset_right = 120
+		form_bar.offset_top = -74
+		form_bar.offset_bottom = -46
+		form_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+		form_bar.add_theme_constant_override("separation", 6)
+		hud_root.add_child(form_bar)
+		var f_specs := [
+			[GameData.t("合兵", "Merge"), 0],
+			[GameData.t("钳形 2", "Pincer 2"), 1],
+			[GameData.t("凹阵 3", "Arc 3"), 2],
+			[GameData.t("围剿 5", "Ring 5"), 3]
+		]
+		for fs in f_specs:
+			var fb := Button.new()
+			fb.text = fs[0]
+			fb.add_theme_font_size_override("font_size", 12)
+			var fk: int = fs[1]
+			fb.pressed.connect(func() -> void: _apply_preset_formation(fk, false))
+			form_bar.add_child(fb)
 
 	# --- Sandbox Spawner Dock (with crisp vector SVG icons!) ---
 	if mode == "sandbox":
@@ -948,9 +1014,9 @@ func _process(delta: float) -> void:
 					_step_lan_host()
 		else:
 			# Fine 142.8 Hz 1-substep simulation eliminates 14 FPS PPT jumping completely while keeping identical game speed!
-			sim_accum += minf(delta, 0.08) * float(sim_speed_mult)
+			sim_accum += minf(delta, 0.08) * sim_speed_mult
 			var substeps_run := 0
-			var max_substeps := 14 * sim_speed_mult
+			var max_substeps := int(ceil(14.0 * maxf(1.0, sim_speed_mult)))
 			while sim_accum >= SUBSTEP_INTERVAL and substeps_run < max_substeps and not game_finished:
 				sim_accum -= SUBSTEP_INTERVAL
 				_step_local_substep()
@@ -1093,6 +1159,7 @@ func _check_rewind_and_victory(time_sec: int) -> void:
 	var item_s: PackedInt32Array = core.get_item_snapshot()
 	if item_s.size() >= 209 and item_s[146] != last_item_epoch:
 		last_item_epoch = item_s[146]
+		last_fog_ver = -1
 		lost_match = false
 		ai_start_delay = 6
 		ai_runner.reset()
@@ -1211,6 +1278,35 @@ func _update_visuals_and_hud(delta: float) -> void:
 	if snap_mini.is_empty() or _mini_accum >= 0.050:
 		_mini_accum = 0.0
 		snap_mini = core.get_minimap_snapshot(spectator or lost_match)
+	var fog_enabled: bool = (not spectator) and (not lost_match) and snap_modes.size() >= 2 and snap_modes[0] == 0x4c574d31 and (snap_modes[1] & GameData.FLAG_FOG) != 0
+	if fog_enabled:
+		_fog_accum += delta
+		if last_fog_ver < 0 or _fog_accum >= 0.075:
+			_fog_accum = 0.0
+			var fb: PackedByteArray = core.godot_fog(last_fog_ver)
+			if fb.size() >= 4 + 128 * 80:
+				last_fog_ver = int(fb[0]) | (int(fb[1]) << 8) | (int(fb[2]) << 16) | (int(fb[3]) << 24)
+				fog_raw = fb.slice(4, 4 + 128 * 80)
+				var rgba := PackedByteArray()
+				rgba.resize(128 * 80 * 4)
+				for r in range(80):
+					var sy := 79 - r
+					for c0 in range(128):
+						var v := int(fog_raw[sy * 128 + c0])
+						var a := 0 if v >= 245 else mini(234, int(round(float(255 - v) * 0.94)))
+						var dst := (r * 128 + c0) * 4
+						rgba[dst + 0] = 10
+						rgba[dst + 1] = 21
+						rgba[dst + 2] = 29
+						rgba[dst + 3] = a
+				var fimg := Image.create_from_data(128, 80, false, Image.FORMAT_RGBA8, rgba)
+				if fog_tex == null:
+					fog_tex = ImageTexture.create_from_image(fimg)
+				else:
+					fog_tex.update(fimg)
+	vfx_2d.fog_active = fog_enabled
+	vfx_2d.fog_tex = fog_tex if fog_enabled else null
+	vfx_2d.fog_raw = fog_raw if fog_enabled else PackedByteArray()
 	sim_elapsed_ms = core.get_play_time_ms()
 	App.audio.consume_audio_snapshot(core.get_audio_snapshot(my_team, spectator))
 
@@ -1246,6 +1342,8 @@ func _update_visuals_and_hud(delta: float) -> void:
 		banner_panel.visible = true
 	else:
 		banner_panel.visible = false
+	if pause_banner != null:
+		pause_banner.visible = paused and (not banner_panel.visible) and (modal_overlay == null or not modal_overlay.visible) and not waiting_gene_choice and not game_finished
 
 	minimap_panel.visible = (map_w > 800) or (zoom_factor > 1.05) or (pending_card_kind == 3)
 	if minimap_panel.visible:
@@ -1320,6 +1418,26 @@ func _parse_hud_snapshots() -> void:
 				"King Slain! %s captured %s's King (+%d troops)!" % [GameData.team_name(winner), GameData.team_name(loser), flipped]
 			), 4200)
 			App.audio.play("capture", 200, -3.0)
+		var tc := snap_modes[2]
+		var tail := 20 + tc * 6
+		if snap_modes.size() >= tail + 12 and snap_modes[tail] == GameData.TELEMETRY_MAGIC:
+			var f_ser := snap_modes[tail + 1]
+			if f_ser > 0 and f_ser != last_flank_event:
+				last_flank_event = f_ser
+				vfx_2d.trigger_flank_burst(Vector2(float(snap_modes[tail + 3]), float(snap_modes[tail + 4])), snap_modes[tail + 6])
+			var nd := snap_modes[tail + 7]
+			if lbl_net_delta != null:
+				if (not spectator) and abs(nd) >= 3:
+					lbl_net_delta.visible = true
+					lbl_net_delta.text = GameData.t("3秒 %+d" % nd, "3s %+d" % nd)
+					lbl_net_delta.add_theme_color_override("font_color", Color(0.47, 0.94, 0.66) if nd > 0 else Color(1.0, 0.54, 0.48))
+				else:
+					lbl_net_delta.visible = false
+			var r_ser := snap_modes[tail + 8]
+			if r_ser > 0 and r_ser != last_rout_event:
+				last_rout_event = r_ser
+				var r_loser := snap_modes[tail + 9]
+				_show_banner(GameData.t("%s 残兵士气溃散归降！" % GameData.team_name(r_loser), "%s stragglers routed!" % GameData.team_name(r_loser)), 2600)
 
 func _rebuild_pending_card_ui() -> void:
 	for c in card_btn_row.get_children():
@@ -1392,16 +1510,16 @@ func draw_minimap(ctrl: Control) -> void:
 	ctrl.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.04, 0.10, 0.14, 0.96))
 	if map_sprite != null and map_sprite.texture != null:
 		ctrl.draw_texture_rect(map_sprite.texture, Rect2(Vector2.ZERO, sz), false, Color(0.78, 0.85, 0.84, 0.86))
-	if snap_mini.size() >= 6:
-		var count := snap_mini[0]
-		var idx := 1
+	if snap_mini.size() >= 5 and snap_mini[0] == 0x4c575349:
+		var count := snap_mini[4]
+		var idx := 5
 		for _i in range(count):
-			if idx + 2 >= snap_mini.size():
+			if idx + 3 >= snap_mini.size():
 				break
 			var t := snap_mini[idx]
 			var mx := float(snap_mini[idx + 1]) / float(map_w) * sz.x
 			var my := float(map_h - snap_mini[idx + 2]) / float(map_h) * sz.y
-			idx += 3
+			idx += 4
 			if t >= 0 and t < 6:
 				ctrl.draw_circle(Vector2(mx, my), 2.8, GameData.TEAM_COLORS[t])
 	var vp := get_viewport_rect().size
@@ -1473,7 +1591,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_P:
 				if mode != "lan_host" and mode != "lan_client":
 					_toggle_pause()
+			KEY_BRACKETLEFT:
+				_step_speed(-1)
 			KEY_BRACKETRIGHT:
+				_step_speed(1)
+			KEY_BACKSLASH:
 				_cycle_particle_scale()
 			KEY_SPACE:
 				_merge_split_points_to_cursor()
@@ -1628,7 +1750,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif dragging_left and split_points.size() <= 1:
 			split_points = [wpt]
 			_apply_local_split_points()
-		elif int(App.prefs.get("control_mode", 0)) == 1 and not aiming_teleport:
+		elif int(App.prefs.get("control_mode", 0)) == 1 and not aiming_teleport and not paused:
 			# Classic PC Hover-Follow Mode (smoothly guides army without holding mouse buttons!)
 			var now_h := Time.get_ticks_msec()
 			if now_h - _hover_last_ms >= 24:
@@ -1706,23 +1828,76 @@ func _hold_army_centroid() -> void:
 func _spread_formation_at_cursor() -> void:
 	if spectator or lost_match or game_finished:
 		return
-	var center := _screen_to_sim_world(get_viewport().get_mouse_position())
-	var count := 3 if (spread_cycle % 2 == 0) else 5
+	var kind := 1 + (spread_cycle % 3)
 	spread_cycle += 1
-	var rad := (92.0 if map_w > 1200 else 64.0) / sqrt(maxf(0.8, zoom_factor))
+	_apply_preset_formation(kind, true)
+
+func _apply_preset_formation(kind: int, at_cursor: bool) -> void:
+	if spectator or lost_match or game_finished:
+		return
+	var own := _get_my_army_centroid()
+	var center := _screen_to_sim_world(get_viewport().get_mouse_position()) if at_cursor else _find_nearest_enemy_centroid(own)
+	if not at_cursor and split_points.size() == 1 and split_points[0].distance_to(own) > 28.0:
+		center = split_points[0]
+	var dir := center - own
+	var fwd := dir.normalized() if dir.length() > 1.0 else Vector2.RIGHT
+	var perp := Vector2(-fwd.y, fwd.x)
+	var rad := (96.0 if map_w > 1200 else 68.0) / sqrt(maxf(0.8, zoom_factor))
 	var pts: Array[Vector2] = []
-	for i in range(count):
-		var ang := -PI * 0.5 + float(i) * TAU / float(count)
-		var p := Vector2(
-			clampf(center.x + cos(ang) * rad, 12.0, float(map_w) - 12.0),
-			clampf(center.y + sin(ang) * rad, 12.0, float(map_h) - 12.0)
-		)
-		pts.append(p)
-		vfx_2d.trigger_order_feedback(p, my_team, "spread")
+	var label := ""
+	if kind == 0:
+		pts.append(center)
+		label = GameData.t("已部署合兵突击（1点）", "Deployed Merge (1)")
+	elif kind == 1:
+		pts.append(center + perp * rad)
+		pts.append(center - perp * rad)
+		label = GameData.t("已展开两翼钳形阵型（2点）", "Deployed Pincer (2)")
+	elif kind == 2:
+		pts.append(center - fwd * (rad * 0.50) + perp * (rad * 1.05))
+		pts.append(center - fwd * (rad * 0.85))
+		pts.append(center - fwd * (rad * 0.50) - perp * (rad * 1.05))
+		label = GameData.t("已展开半月凹阵（3点）", "Deployed Concave Arc (3)")
+	else:
+		for i in range(5):
+			var ang := -PI * 0.5 + float(i) * TAU / 5.0
+			pts.append(center + Vector2(cos(ang), sin(ang)) * rad)
+		label = GameData.t("已展开环形围剿（5点）", "Deployed Surround (5)")
+	for i in range(pts.size()):
+		pts[i] = Vector2(clampf(pts[i].x, 12.0, float(map_w) - 12.0), clampf(pts[i].y, 12.0, float(map_h) - 12.0))
+		vfx_2d.trigger_order_feedback(pts[i], my_team, "merge" if kind == 0 else "spread")
 	split_points = pts
 	_apply_local_split_points()
 	App.audio.play("route", 65, -9.0)
-	_show_banner(GameData.t("已展开 %d 点扇形包抄阵型（再按 X 切换）" % count, "Deployed %d-point flanking formation (press X to toggle)" % count), 1600)
+	_show_banner(label + GameData.t("（X 键循环切换）", " (X cycles)"), 1600)
+
+func _find_nearest_enemy_centroid(own: Vector2) -> Vector2:
+	var best := Vector2(float(map_w) * 0.5, float(map_h) * 0.5)
+	var best_d := 1e18
+	if snap_items.size() >= 207 and my_team >= 0 and my_team < 6:
+		var my_grp := snap_items[147 + my_team * 10 + 8]
+		for t in range(6):
+			var at := 147 + t * 10
+			if t == my_team or snap_items[at + 9] <= 0 or snap_items[at + 8] == my_grp:
+				continue
+			var p := Vector2(float(snap_items[at + 2]), float(snap_items[at + 3]))
+			var d := own.distance_squared_to(p)
+			if d < best_d:
+				best_d = d
+				best = p
+	return best
+
+func _step_speed(delta_idx: int) -> void:
+	if mode == "lan_host" or mode == "lan_client":
+		return
+	var cur := 1
+	for i in range(SPEED_STEPS.size()):
+		if absf(sim_speed_mult - SPEED_STEPS[i]) < 0.05:
+			cur = i
+			break
+	var nxt := (cur + delta_idx + SPEED_STEPS.size()) % SPEED_STEPS.size()
+	sim_speed_mult = SPEED_STEPS[nxt]
+	if btn_speed != null:
+		btn_speed.text = ("%dx" % int(round(sim_speed_mult))) if absf(sim_speed_mult - round(sim_speed_mult)) < 0.05 else ("%.1fx" % sim_speed_mult)
 
 func _assign_anchor_hotkey(slot_i: int) -> void:
 	if spectator or lost_match or game_finished:
@@ -1857,14 +2032,14 @@ func _refresh_bottom_hint() -> void:
 		lbl_bottom_hint.text = GameData.t("观战 · 滚轮光标缩放 · 左键/中键/WASD 平移 · Tab 战况板", "Spectator · Cursor Zoom · Drag/WASD Pan · Tab Scoreboard")
 	elif split_points.size() >= 2:
 		lbl_bottom_hint.text = GameData.t(
-			"%d 点均分 · 右键增删锚点 · Space 合兵至光标 · X 切换 3/5 包抄 · %s 主动道具 · Tab 战况板" % [split_points.size(), keys_str],
-			"%d-Split · Right-Click Anchor · Space Merge · X 3/5 Spread · %s Items · Tab Stats" % [split_points.size(), keys_str]
+			"%d 点均分 · 右键增删锚点 · Space 合兵 · X 切阵型 · P 暂停 · [ / ] 倍速 · %s 道具 · Tab 战况" % [split_points.size(), keys_str],
+			"%d-Split · R-Click Anchor · Space Merge · X Form · P Pause · [ / ] Speed · %s Items · Tab" % [split_points.size(), keys_str]
 		)
 	else:
-		var mode_tag := GameData.t("悬停跟随(F关)" if hover_on else "左键点控/拖动(F切悬停)", "Hover(F)" if hover_on else "Click/Drag(F Hover)")
+		var mode_tag := GameData.t("悬停跟随(F关)" if hover_on else "左键点控(F悬停)", "Hover(F)" if hover_on else "Click(F Hover)")
 		lbl_bottom_hint.text = GameData.t(
-			"%s · 右键 2~5 分兵 · Space 合兵 · X 包抄 · %s 道具 · Tab 战况板" % [mode_tag, keys_str],
-			"%s · Right-Click 2-5 Split · Space Merge · X Spread · %s Items · Tab Stats" % [mode_tag, keys_str]
+			"%s · 右键分兵 · X 切阵型 · P 暂停 · [ / ] 倍速 · %s 道具 · Tab 战况" % [mode_tag, keys_str],
+			"%s · R-Click Split · X Form · P Pause · [ / ] Speed · %s Items · Tab" % [mode_tag, keys_str]
 		)
 
 func _recompute_base_zoom() -> void:

@@ -40,6 +40,7 @@ var _sparks: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
 var _wakes: Array[Dictionary] = []
 var _orders: Array[Dictionary] = []
+var _float_tags: Array[Dictionary] = []
 var _ambient: Array[Dictionary] = []
 var _seen_event_serial: int = 0
 var _last_openings_count: int = 0
@@ -62,6 +63,9 @@ var zoom_factor: float = 1.0
 var black_hole_active: bool = false
 var hole_age_ms: int = 0
 var gravity_lines: PackedFloat32Array = PackedFloat32Array()
+var fog_active: bool = false
+var fog_tex: Texture2D = null
+var fog_raw: PackedByteArray = PackedByteArray()
 
 # Dedicated shader node for Black Hole gravitational distortion disk
 var black_hole_rect: ColorRect = null
@@ -163,6 +167,22 @@ func trigger_king_slain(pos: Vector2, winner: int) -> void:
 	emit_ring(pos, 95.0, col.lightened(0.25), 0.95, T_RUNE, 4.0)
 	emit_burst(pos, Color(1.0, 0.92, 0.44), 32, 120.0, 0.95, 4.8)
 	emit_burst(pos, col, 24, 95.0, 0.80, 4.0)
+
+func trigger_flank_burst(sim_pos: Vector2, tier: int) -> void:
+	var gp := Vector2(sim_pos.x, float(map_h) - sim_pos.y)
+	var col := Color(1.0, 0.88, 0.40) if tier >= 2 else Color(0.68, 0.95, 0.85)
+	emit_burst(gp, col, 14 if tier >= 2 else 8, 128.0, 0.42, 1.85, "weld")
+	emit_ring(gp, 28.0 if tier >= 2 else 20.0, Color(col.r, col.g, col.b, 0.72), 0.36, T_RING, 2.0)
+	if _float_tags.size() >= 3:
+		_float_tags.pop_front()
+	_float_tags.append({
+		"p": gp + Vector2(0.0, -10.0),
+		"txt": GameData.t("围杀!" if tier >= 2 else "夹击!", "CRUSH!" if tier >= 2 else "FLANK!"),
+		"col": col,
+		"age": 0.0,
+		"dur": 0.85,
+		"big": tier >= 2
+	})
 
 func trigger_anchor_pulse(world_pt: Vector2, team: int) -> void:
 	var gp := Vector2(world_pt.x, float(map_h) - world_pt.y)
@@ -266,6 +286,11 @@ func step_vfx(delta: float, core: Object) -> void:
 		_orders[i].age += delta
 		if _orders[i].age >= _orders[i].dur:
 			_orders.remove_at(i)
+
+	for i in range(_float_tags.size() - 1, -1, -1):
+		_float_tags[i].age += delta
+		if _float_tags[i].age >= _float_tags[i].dur:
+			_float_tags.remove_at(i)
 
 	# Update dynamic sparks / droplets
 	for i in range(_sparks.size() - 1, -1, -1):
@@ -461,6 +486,13 @@ func _draw() -> void:
 	# 5. Refined King Cores (Floating Golden Crown + Compact Halo + Slim HP Bar)
 	_draw_king_cores()
 
+	# 5.2 Optional 2D Fog of War shroud (drawn over unseen pickups & terrain, beneath tactical markers)
+	if fog_active and fog_tex != null:
+		draw_texture_rect(fog_tex, Rect2(0.0, 0.0, float(map_w), float(map_h)), false)
+
+	# 5.3 Shrinking Storm Ring & Endgame Straggler Radar
+	_draw_storm_and_stragglers(font)
+
 	# 5.5 Subtle living water-surface wake crescents behind fast-moving mercury streams
 	for wk in _wakes:
 		var w_t: float = clampf(float(wk.age) / maxf(0.01, float(wk.dur)), 0.0, 1.0)
@@ -530,8 +562,9 @@ func _draw() -> void:
 	if ambient_enabled:
 		_draw_ambient()
 
-	# 8. PC RTS Ground Click / Command Confirmation Chevrons
+	# 8. PC RTS Ground Click / Command Confirmation Chevrons & Flank Callouts
 	_draw_order_markers()
+	_draw_float_tags(font)
 
 	# 9. PC Tactical 1..5 Split Anchors (Dual rotating reticle rings + clean numbered badge)
 	_draw_split_anchors(font)
@@ -584,7 +617,10 @@ func _draw_pickups() -> void:
 		if p_kind < 0:
 			continue
 		var px := float(snap_items[tail_idx + 2 + k * 3 + 1])
-		var py := float(map_h - snap_items[tail_idx + 2 + k * 3 + 2])
+		var sim_py := float(snap_items[tail_idx + 2 + k * 3 + 2])
+		if fog_active and not _fog_vis(px, sim_py):
+			continue
+		var py := float(map_h) - sim_py
 		var hp_frac := 1.0
 		var leader := -1
 		var eater := -1
@@ -615,15 +651,79 @@ func _draw_pickups() -> void:
 		# Layer 2: Sculpted translucent crystal medallion base
 		draw_circle(pos, r, Color(0.05, 0.11, 0.15, 0.90))
 		draw_circle(pos, r * 0.86, Color(col.r * 0.26, col.g * 0.26, col.b * 0.26, 0.90))
-		# Outer rim track + live devour progress arc colored by leading team
-		draw_arc(pos, r, 0.0, TAU, 32, Color(col.r, col.g, col.b, 0.35), 1.6, true)
+		var cat_col: Color = GameData.item_category_color(p_kind)
+		# Outer rim track + live devour progress arc colored by category / leading team
+		draw_arc(pos, r + 1.4, 0.0, TAU, 32, Color(cat_col.r, cat_col.g, cat_col.b, 0.86), 2.0, true)
 		draw_arc(pos, r, -PI * 0.5, -PI * 0.5 + TAU * hp_frac, 32, lead_col.lightened(0.2), 2.8 if being_eaten else 2.2, true)
 
-		# Layer 3: Crisp Vector SVG / High-Res Item Icon (NO ugly Chinese single-char fallback!)
+		# Layer 3: Crisp Vector SVG / High-Res Item Icon + concise 2-char category label pill
 		var icon_tex: Texture2D = tex_items[p_kind] if p_kind < tex_items.size() else null
 		if icon_tex != null:
 			var isz := r * 1.32
 			draw_texture_rect(icon_tex, Rect2(pos - Vector2(isz * 0.5, isz * 0.5), Vector2(isz, isz)), false, Color(1.0, 1.0, 1.0, 0.98))
+		var lbl := GameData.item_short_label(p_kind)
+		if not lbl.is_empty():
+			var fnt := GameData.get_bold_font()
+			var fsz := 12 if map_w > 1200 else 9
+			var tsz := fnt.get_string_size(lbl, HORIZONTAL_ALIGNMENT_CENTER, -1, fsz)
+			var bw := tsz.x + 6.0
+			var bh := float(fsz) + 4.0
+			var by := pos.y + r + 2.5
+			draw_rect(Rect2(pos.x - bw * 0.5, by, bw, bh), Color(0.03, 0.08, 0.11, 0.86))
+			draw_string(fnt, Vector2(pos.x - bw * 0.5, by + float(fsz)), lbl, HORIZONTAL_ALIGNMENT_CENTER, bw, fsz, cat_col)
+
+func _fog_vis(sim_x: float, sim_y: float) -> bool:
+	if not fog_active or fog_raw.size() < 128 * 80 or map_w <= 0 or map_h <= 0:
+		return true
+	var gx := clampi(int(sim_x * 128.0 / float(map_w)), 0, 127)
+	var gy := clampi(int(sim_y * 80.0 / float(map_h)), 0, 79)
+	return int(fog_raw[gy * 128 + gx]) >= 180
+
+func _draw_storm_and_stragglers(font: Font) -> void:
+	if snap_modes.size() >= 12 and snap_modes[0] == 0x4c574d31 and (snap_modes[1] & GameData.FLAG_TERRAIN_STORM) != 0 and snap_modes[6] > 0:
+		var sx := float(snap_modes[7])
+		var sy := float(map_h - snap_modes[8])
+		var sr := float(snap_modes[9])
+		var sc := Color(1.0, 0.36, 0.30, 0.88) if snap_modes[6] == 2 else Color(1.0, 0.74, 0.32, 0.78)
+		draw_arc(Vector2(sx, sy), sr, 0.0, TAU, 96, sc, 3.0 if map_w > 1200 else 2.2, true)
+		if snap_modes[6] == 2:
+			draw_arc(Vector2(sx, sy), float(snap_modes[10]), 0.0, TAU, 64, Color(1.0, 0.90, 0.62, 0.52), 1.4, true)
+	if snap_items.size() < 207:
+		return
+	var total := snap_items[3]
+	if total < 120:
+		return
+	var my_grp := snap_items[147 + clampi(my_team, 0, 5) * 10 + 8]
+	var pulse := 1.0 + 0.25 * sin(_time_s * 7.5)
+	for t in range(6):
+		var sc := snap_items[13 + t]
+		if sc <= 0:
+			continue
+		if (not spectator) and snap_items[147 + t * 10 + 8] == my_grp:
+			continue
+		if not (sc <= 30 or sc * 100 < total * 3):
+			continue
+		if (not spectator) and snap_items.size() >= 25 + 6 * 20 and snap_items[25 + t * 20 + 18] > 0 and snap_items[25 + clampi(my_team, 0, 5) * 20 + 19] <= 0:
+			continue
+		var cx := float(snap_items[147 + t * 10 + 2])
+		var cy := float(snap_items[147 + t * 10 + 3])
+		if fog_active and not _fog_vis(cx, cy):
+			continue
+		var gp := Vector2(cx, float(map_h) - cy)
+		var rad := (22.0 if map_w > 1200 else 16.0) * pulse
+		draw_arc(gp, rad, 0.0, TAU, 28, Color(1.0, 0.48, 0.40, 0.92), 2.0, true)
+		var tag := GameData.t("残兵 %d" % sc, "%d" % sc)
+		draw_string(font, gp + Vector2(-24.0, -rad - 4.0), tag, HORIZONTAL_ALIGNMENT_CENTER, 48.0, 12 if map_w > 1200 else 10, Color(1.0, 0.72, 0.64))
+
+func _draw_float_tags(font: Font) -> void:
+	for ft in _float_tags:
+		var frac := clampf(float(ft.age) / maxf(0.01, float(ft.dur)), 0.0, 1.0)
+		var a := 1.0 - frac
+		var pos: Vector2 = ft.p + Vector2(0.0, -24.0 * frac)
+		var fsz := (18 if ft.big else 14) if map_w > 1200 else (14 if ft.big else 11)
+		var col: Color = ft.col
+		draw_string(font, pos + Vector2(-41.0, 1.0), ft.txt, HORIZONTAL_ALIGNMENT_CENTER, 82.0, fsz, Color(0.02, 0.04, 0.06, a * 0.9))
+		draw_string(font, pos + Vector2(-42.0, 0.0), ft.txt, HORIZONTAL_ALIGNMENT_CENTER, 82.0, fsz, Color(col.r, col.g, col.b, a))
 
 func _draw_king_cores() -> void:
 	if snap_modes.size() < 20 or snap_modes[0] != 0x4c574d31:

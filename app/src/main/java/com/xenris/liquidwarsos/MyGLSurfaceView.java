@@ -83,6 +83,8 @@ public class MyGLSurfaceView extends android.widget.FrameLayout {
     }
     public void refreshHeldTargets(ItemOverlay overlay){if(resumed&&hasWindowFocus()&&camera.fillTouchTargets(heldX,heldY)){controls(heldX,heldY);overlay.noteTargets(heldX,heldY);}}
     private final AtomicBoolean framePending=new AtomicBoolean();
+    private volatile long frameRequestedAtNs;
+    private volatile boolean glFrameVerified;
     private final VsyncPacer pacer=new VsyncPacer(this::displayFrame);
     private boolean resumed,surfaceReady,attached,gardenFailureShown;
     private volatile float targetHz=60;
@@ -109,8 +111,8 @@ public class MyGLSurfaceView extends android.widget.FrameLayout {
         audio=new GameAudio(getContext());
         if(garden3D()){surfaceReady=true;return;}
         classic=new GLSurfaceView(getContext());
-        classic.setEGLConfigChooser(new SmoothConfigChooser(false));
-        classic.setRenderer(new MyRenderer(()->{framesDrawn++;framePending.set(false);}));
+        classic.setEGLConfigChooser(new SmoothConfigChooser(false, getContext()));
+        classic.setRenderer(new MyRenderer(()->{framesDrawn++;framePending.set(false);if(!glFrameVerified){glFrameVerified=true;SmoothConfigChooser.markFrameDrawn(getContext());}}));
         classic.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
         classic.getHolder().addCallback(new SurfaceHolder.Callback(){
             public void surfaceCreated(SurfaceHolder h){surfaceReady=true;framePending.set(false);if(resumed)refreshRate();updatePacer();}
@@ -125,7 +127,10 @@ public class MyGLSurfaceView extends android.widget.FrameLayout {
         if(!worldBound)syncWorld();
         if(getWidth()>0&&getHeight()>0)camera.viewport(getWidth()/(float)getHeight());
         if(getParent() instanceof android.view.View){ItemOverlay overlay=((android.view.View)getParent()).findViewById(R.id.item_overlay);if(overlay!=null)overlay.onDisplayFrame(time);TacticalOverlay tactical=((android.view.View)getParent()).findViewById(R.id.tactical_overlay);if(tactical!=null)tactical.frame(time);JoystickOverlay joystick=((android.view.View)getParent()).findViewById(R.id.joystick_overlay);if(joystick!=null)joystick.frame(time);ExpeditionOverlay expedition=((android.view.View)getParent()).findViewById(R.id.expedition_overlay);if(expedition!=null)expedition.frame(time);android.app.Activity a=DisplayFrameRate.activity(getContext());audio.frame(overlay==null?null:overlay.facts(),tactical==null?null:tactical.facts(),StaticBits.team,a!=null&&a.getIntent().getBooleanExtra("spectator",false));}
-        if(classic!=null&&framePending.compareAndSet(false,true))classic.requestRender();
+        if(classic!=null){
+            if(framePending.get()&&(time-frameRequestedAtNs>500_000_000L||time<frameRequestedAtNs))framePending.set(false);
+            if(framePending.compareAndSet(false,true)){frameRequestedAtNs=time;classic.requestRender();}
+        }
     }
     public float targetHz(){return targetHz;}
     public boolean pacingActive(){return pacer.active();}

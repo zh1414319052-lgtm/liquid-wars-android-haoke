@@ -763,6 +763,7 @@ void fn_get_2d_clash_points(const GDExtensionConstVariantPtr* args, GDExtensionI
         int t = d->team;
         if (t < 0 || t >= state->teamCount) continue;
         if (!showAll && state->items->concealedFrom(*state, viewer, t)) continue;
+        if (!showAll && state->modes && (state->modes->flags & ModesExt::FLAG_FOG) && !state->allied(viewer, t) && !state->modes->isVisibleTo(*state, viewer, d->x, d->y)) continue;
         int bx = std::clamp(int(d->x) / cellSz, 0, cols - 1);
         int by = std::clamp(int(d->y) / cellSz, 0, rows - 1);
         size_t bIdx = size_t(by) * cols + bx;
@@ -869,11 +870,13 @@ void emit_2d_particles_buffer(int viewer, bool showAll, float scale, int capacit
     static thread_local std::vector<uint8_t> wakeSeen;
     wakeSeen.assign(size_t(wakeCols) * size_t(wakeRows), 0);
 
+    const bool checkFog = !showAll && state->modes && (state->modes->flags & ModesExt::FLAG_FOG) != 0;
     size_t written = 0;
     float* dst = buf.data();
     for (const Dot* d : state->dots) {
         int t = d->team;
         if (t < 0 || t >= MAX_TEAMS || concealedTeam[t]) continue;
+        if (checkFog && !state->allied(viewer, t) && !state->modes->isVisibleTo(*state, viewer, d->x, d->y)) continue;
         int hp = std::clamp(int(d->health), 0, MAX_HEALTH);
         const float* rgba = lut[t][hp];
 
@@ -1170,7 +1173,18 @@ void fn_godot_fog(const GDExtensionConstVariantPtr* args, GDExtensionInt argc, G
     int lastVer = static_cast<int>(argInt(args, argc, 0, -1));
     int ver = 0;
     std::vector<uint8_t> bytes;
-    if (!garden3d::fogData(ver, bytes) || ver == lastVer || bytes.empty()) {
+    if (!garden3d::fogData(ver, bytes)) {
+        std::lock_guard<std::mutex> g(g_stateMutex);
+        if (state && !state->garden3D && state->modes && (state->modes->flags & ModesExt::FLAG_FOG) && !state->modes->fogSmooth.empty()) {
+            ver = state->modes->fogVersion;
+            if (ver == lastVer) { retPackedBytes(r_ret, nullptr, 0); return; }
+            bytes = state->modes->fogSmooth;
+        } else {
+            retPackedBytes(r_ret, nullptr, 0);
+            return;
+        }
+    }
+    if (ver == lastVer || bytes.empty()) {
         retPackedBytes(r_ret, nullptr, 0);
         return;
     }
@@ -1185,7 +1199,14 @@ void fn_godot_fog(const GDExtensionConstVariantPtr* args, GDExtensionInt argc, G
 
 void fn_godot_storm(const GDExtensionConstVariantPtr*, GDExtensionInt, GDExtensionVariantPtr r_ret) {
     std::vector<float> s;
-    garden3d::stormState(s);
+    {
+        std::lock_guard<std::mutex> g(g_stateMutex);
+        if (state && !state->garden3D && state->modes && (state->modes->flags & ModesExt::FLAG_TERRAIN_STORM)) {
+            s = { float(state->modes->stormStage), float(state->modes->stormX), float(state->modes->stormY),
+                  float(state->modes->stormRadius), float(state->modes->stormTarget) };
+        }
+    }
+    if (s.empty()) garden3d::stormState(s);
     retPackedFloat32(r_ret, s.data(), s.size());
 }
 

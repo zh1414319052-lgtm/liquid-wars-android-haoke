@@ -1,6 +1,10 @@
 <resources>
     <string name="menu_choose_mode">选择模式</string>
     <string name="menu_classic_desc">经典粒子战场</string>
+    <string name="menu_conquest_title">据点争夺</string>
+    <string name="menu_conquest_desc">占点产兵与控点</string>
+    <string name="menu_sandbox_title">道具沙盒</string>
+    <string name="menu_sandbox_desc">自由试用全部道具</string>
     <string name="menu_garden_title">3D模式</string>
     <string name="menu_garden_desc">仍在优化中</string>
     <string name="menu_large_desc">更大的战场</string>
@@ -11,7 +15,7 @@
     <string name="notes_close">关闭</string>
     <string name="notes_first_only">本版本首次启动时显示，可从主菜单“更新说明”再次查看。</string>
     <string name="notes_changes">本次调整</string>
-    <string name="notes_changes_body">• 重做多指平均分兵与防误触：2–5 指按下即按空间最优原则 1/N 均等分流（五指即刻各分 20% 互不交叉），首指擦碰边缘 HUD 不再锁死多指，遇系统手势中断保留分兵落点。\n• 根治地图边缘吞兵与岩缝卡死：修复路径模式贴墙卡死漏洞，为直接指挥与多指分兵新增按需绕障流场及 90°/135° 贴墙脱困滑行。\n• 手机小屏可视化与手感升级：开放 2D 经典图画幅缩放（1.0x/1.35x/1.75x + 跟随镜头与小地图）、粒子大小调节、指尖防遮挡偏移准星及指挥时自动半隐底栏。\n• 2D/3D 人机史诗增强并新增纯公平「宗师」极限档：修复 2D 主动技能拦截漏洞，全面提速决策并解锁公平全图视野、走位预判截击、3–4 路立体包饺子、渔翁收割、3D 中央产兵点死守与黑洞+净化连招（3D 同步可选难度），外接大模型新增超时本地 AI 临时托管。</string>
+    <string name="notes_changes_body" formatted="false">• 修复「玩法说明」必现闪退（新增矢量原理示意图），并重写说明讲清真实吞噬机制（非 1:1 互换：4 次接触扣 3 血 + 后排持续回血，凹阵包抄可以少胜多）。\n• 启动与渲染兼容性加固（vivo / 鸿蒙 4.2）：补全 configChanges、保留基础 Configuration、修正 GameActivity 生命周期与 insets 保护、EGL 异常自动回退 MSAA=0、防渲染卡死看门狗，以及仅存本机的崩溃日志复制弹窗（绝不上传）。\n• 2D 战争迷雾、风暴收缩圈与道具模式：开局可勾选 2D 迷雾与风暴收缩圈，支持「标准全道具 / 平衡竞技（禁蒸发与回溯）/ 无道具纯净」三档切换，地面道具新增分类光环与两字简称。\n• 主菜单直达「据点争夺」与「道具沙盒」；局内新增单手「插旗」模式（最多 5 面持久驻守旗）与「阵型」一键预设（合兵 / 两翼钳形 / 半月凹阵）；单机 2D 支持 0.5x–2x 倍速与战术暂停布阵（联机锁定 1x）。\n• 残局体验与交战反馈：单机低于 5% 残兵禁止偷大招、低于 3% 雷达高亮、低于 1.5% 且 ≤40 颗持续 10 秒自动溃散；新增「夹击! / 围杀!」浮字与近 3 秒净胜负提示。同签名覆盖安装保留本地设置。</string>
     <string name="notes_tips">道具使用技巧 · 经典与3D通用</string>
     <string name="notes_freeze">时间冻结：点击后冻结所有敌方行动10秒，无需指定目标。</string>
     <string name="notes_cleanse">净化：被冻住也能使用，立即解除自己的冻结，并解除黑洞引力。建议留一个应急。</string>

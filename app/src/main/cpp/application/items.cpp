@@ -54,6 +54,8 @@ void Items::rewind(State& s){
 
 }
 void Items::spawnPair(State& s){
+ if(s.modes&&(s.modes->flags&ModesExt::FLAG_NO_ITEMS)){for(auto& p:pickups)p=Pickup{};return;}
+ const bool balanced=s.modes&&(s.modes->flags&ModesExt::FLAG_BALANCED_ITEMS)!=0;
  const int W=s.map->width,H=s.map->height,STRIDE=W+1,R=PICKUP_RADIUS;std::vector<int> floor;floor.reserve(W*H);
  // Summed occupancy rejects complete footprints in O(1), never scanning an army per candidate.
  std::vector<int> occupied((W+1)*(H+1));
@@ -65,13 +67,16 @@ void Items::spawnPair(State& s){
  int count=int(positions.size());std::vector<int> kinds,pairs;
  const int counter[10]={ANTIGROW,ROCKSEAL,THAW,ANCHOR,CAUSAL,PHASENAIL,SHATTER,WARD,LIBERTY,REVEAL};
  const int power[10]={DOUBLE,QUARRY,FREEZE,TELEPORT,RESET,PHASE,INVINCIBLE,DEATH,FRIEND,INVISIBLE};
- for(int k=0;k<10;k++)if(!previousKinds[power[k]]&&!previousKinds[counter[k]]&&(power[k]!=RESET||(!resetSpawned&&!suppressResetWave)))pairs.push_back(k);
+ for(int k=0;k<10;k++)if(!previousKinds[power[k]]&&!previousKinds[counter[k]]&&(power[k]!=RESET||(!resetSpawned&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH)))pairs.push_back(k);
+ if(pairs.empty())for(int k=0;k<10;k++)if((power[k]!=RESET||(!resetSpawned&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH)))pairs.push_back(k);
  std::array<bool,COUNT> current{};
- for(int k=0;k<count/2;k++){unsigned at=bounded(unsigned(pairs.size()));int pair=pairs[at];pairs[at]=pairs.back();pairs.pop_back();kinds.push_back(power[pair]);kinds.push_back(counter[pair]);current[power[pair]]=current[counter[pair]]=true;}
- if(count%2){std::vector<int> defensive;for(int k:counter)if(!previousKinds[k]&&!current[k]&&(k!=CAUSAL||!resetSpawned))defensive.push_back(k);int kind=defensive[bounded(unsigned(defensive.size()))];kinds.push_back(kind);current[kind]=true;}
+ for(int k=0;k<count/2&&!pairs.empty();k++){unsigned at=bounded(unsigned(pairs.size()));int pair=pairs[at];pairs[at]=pairs.back();pairs.pop_back();kinds.push_back(power[pair]);kinds.push_back(counter[pair]);current[power[pair]]=current[counter[pair]]=true;}
+ if(int(kinds.size())<count){std::vector<int> defensive;for(int k:counter)if(!previousKinds[k]&&!current[k]&&(k!=CAUSAL||!resetSpawned)&&(!balanced||(k!=CAUSAL&&k!=WARD)))defensive.push_back(k);if(defensive.empty())for(int k:counter)if(!balanced||(k!=CAUSAL&&k!=WARD))defensive.push_back(k);if(!defensive.empty()){int kind=defensive[bounded(unsigned(defensive.size()))];kinds.push_back(kind);current[kind]=true;}}
+ count=int(kinds.size());
  for(int k=0;k<count;k++){int p=positions[k],kind=kinds[k];if(kind==RESET)resetSpawned=true;pickups[k]={kind,p%W,p/W};}
  // Keep automatic waves; one third of new pickups are stored actives.
- for(int k=0;k<count;k++)if(bounded(3)==0)pickups[k].kind=COUNT+int(bounded(ACTIVE_COUNT));
+ const int activePool=balanced?std::max(1,ACTIVE_COUNT-1):ACTIVE_COUNT;
+ for(int k=0;k<count;k++)if(bounded(3)==0)pickups[k].kind=COUNT+int(bounded(unsigned(activePool)));
  previousKinds=current;suppressResetWave=false;wave++;
 }
 bool Items::concealedFrom(const State& s,int viewer,int team)const{return enabled&&active(team,INVISIBLE)&&!s.allied(viewer,team)&&!protectedBy(s,viewer,REVEAL);}
@@ -96,7 +101,7 @@ void Items::begin(State& s){
  }
  int before=epoch;
  for(int t=0;t<s.teamCount;t++){Player& p=s.players[t];if(p.x[4]==-3)command(s,t,p.y[4],p.x[3],p.y[3]);if(epoch!=before)return;}
- if(!s.expedition&&!hasPickups()&&nextWave>=0&&elapsed>=nextWave){
+ if(!s.expedition&&!hasPickups()&&nextWave>=0&&elapsed>=nextWave&&!(s.modes&&(s.modes->flags&ModesExt::FLAG_NO_ITEMS))){
   spawnPair(s);
   // Never replace a live wave. A full board retries without scanning every step.
   nextWave=hasPickups()?-1:elapsed+1000;
@@ -105,7 +110,7 @@ void Items::begin(State& s){
 int Items::moves(const State& s,Dot& d)const{
  if(enabled&&(warmup>0||active(d.team,FREEZE)))return 0;
  if(s.expedition)return s.expedition->moves(s,d);
- if(s.modes&&s.modes->flags!=0){
+ if(s.modes&&(s.modes->flags&(ModesExt::FLAG_KING|ModesExt::FLAG_TERRAIN_STORM|ModesExt::FLAG_GENE))!=0){
   int pct=s.modes->speedPercent(s,d,0);
   if(pct!=100){
    d.expeditionSpeed+=uint16_t(pct);
@@ -175,7 +180,7 @@ void Items::contact(State& s,Dot& defender,Dot& attacker){
  int before=defender.team;
  if(s.expedition)s.expedition->contact(s,defender,attacker);
  else if(!s.modes||!s.modes->handleContact(s,defender,attacker,100,100))combat::contact(defender,attacker.team,s.players);
- if(defender.team!=before){defender.squad=attacker.squad;defender.fingerSlot=attacker.fingerSlot;defender.wallSlideSteps=0;++audioCaptures[attacker.team];++audioCaptures[before];}
+ if(defender.team!=before){defender.squad=attacker.squad;defender.fingerSlot=attacker.fingerSlot;defender.wallSlideSteps=0;++audioCaptures[attacker.team];++audioCaptures[before];if(s.modes)s.modes->recordConversion(s,attacker.team,before,defender.x,defender.y);}
 }
 
 std::vector<int> Items::audioSnapshot(const State& s,int viewer,bool all)const{
@@ -259,9 +264,20 @@ bool Items::command(State& s,int team,int token,int x,int y){const int W=s.map->
  }
  pending[team]=0;emit(kind,team,fx,fy,n,target,kind==DEATH?4:2);return true;
 }
+static bool isHighSwingItem(int kind){
+ return kind==Items::FREEZE||kind==Items::DEATH||kind==Items::INVINCIBLE||kind==Items::RESET||
+        kind==Items::ACTIVE_FREEZE||kind==Items::ACTIVE_BLACK_HOLE||kind==Items::ACTIVE_EVAPORATE;
+}
 int Items::devour(State& s,Pickup& pickup){
+ const bool antiSteal=s.modes&&(s.modes->flags&ModesExt::FLAG_ENDGAME_FAIR)!=0&&(s.modes->flags&ModesExt::FLAG_SANDBOX)==0&&isHighSwingItem(pickup.kind)&&int(s.dots.size())>=120;
+ const int totalDots=int(s.dots.size());
+ auto eligible=[&](int team){
+  if(!pickupAllowed(team,pickup.kind))return false;
+  if(antiSteal){int sc=s.players[team].score;if(sc<15||sc*20<totalDots)return false;}
+  return true;
+ };
  std::array<int,MAX_TEAMS> contact{},spent{};pickup.eater=-1;
- for(auto d:s.dots){if(!pickupAllowed(d->team,pickup.kind)||(active(d->team,FREEZE)&&pickup.kind!=THAW&&pickup.kind!=ACTIVE_CLEANSE))continue;int dist=square(int(d->x)-pickup.x)+square(int(d->y)-pickup.y);if(dist<=square(radiusForHp(pickup.hp)+2)&&clear(s,d->x,d->y,pickup.x,pickup.y))contact[d->team]++;}
+ for(auto d:s.dots){if(!eligible(d->team)||(active(d->team,FREEZE)&&pickup.kind!=THAW&&pickup.kind!=ACTIVE_CLEANSE))continue;int dist=square(int(d->x)-pickup.x)+square(int(d->y)-pickup.y);if(dist<=square(radiusForHp(pickup.hp)+2)&&clear(s,d->x,d->y,pickup.x,pickup.y))contact[d->team]++;}
  const int rotation=(wave+elapsed/STEP_MS)%s.teamCount;
  // Shared capped damage: even a dense army must devour for >=2.1 simulation seconds.
  int cursor=rotation;
@@ -271,7 +287,7 @@ int Items::devour(State& s,Pickup& pickup){
  }
  if(pickup.hp>0)return -1;
  int winner=-1,best=0;
- for(int n=0;n<s.teamCount;n++){int t=(rotation+n)%s.teamCount;if(s.players[t].score>0&&pickupAllowed(t,pickup.kind)&&pickup.damage[t]>best){winner=t;best=pickup.damage[t];}}
+ for(int n=0;n<s.teamCount;n++){int t=(rotation+n)%s.teamCount;if(s.players[t].score>0&&eligible(t)&&pickup.damage[t]>best){winner=t;best=pickup.damage[t];}}
  // If every previous contributor became ineligible, a future eligible contact
  // must be able to finish the object instead of leaving an uncollectable zero HP body.
  if(winner<0)pickup.hp=1;
@@ -298,7 +314,7 @@ void Items::deathStrike(State& s,int target){
  s.dots.swap(alive);s.players[target].score-=removed;s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);emit(DEATH,owner,x,y,removed,target,2);
 }
 void Items::end(State& s){if(!enabled||warmup>0)return;if(s.expedition)s.expedition->end(s);if(elapsed/STEP_MS%14==0)for(int t=0;t<s.teamCount;t++)if(active(t,QUARRY))quarry(s,t);if(!s.expedition)collect(s);
- bool sandbox=s.modes&&(s.modes->flags&ModesExt::FLAG_SANDBOX)!=0;
+ bool sandbox=s.modes&&(s.modes->flags&(ModesExt::FLAG_SANDBOX|ModesExt::FLAG_NO_ITEMS))!=0;
  if(!sandbox&&warmup==0&&wave>0&&!hasPickups()&&nextWave<0)nextWave=elapsed+STEP_MS;
  if(s.points.size()!=s.dots.size()*3){s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);}}
 

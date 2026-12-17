@@ -91,8 +91,8 @@
     <string name="start">开始对局</string>
     <string name="connect_to_game">加入房间</string>
     <string name="start_new_game">创建房间</string>
-    <string name="instructions_goal">胜利目标\n把对手的粒子全部转化为己方颜色。</string>
-    <string name="instructions_controls">操作方式\n按住战场并拖动，引导己方粒子移动。最多可同时使用五个触点，从不同方向引导队伍。\n\n双方接触时，粒子可能被转化。试着分路包围对手。</string>
+    <string name="instructions_goal">胜利目标与真实吞噬规则（并非 1:1 互换）\n将对手的粒子全部转化为己方颜色（或在「据点争夺」中率先获得 180 控点分）即可获胜。\n交战不是简单的 1:1 消耗：每接触敌方 4 次造成 3 点伤害，血量归零后转为己方并恢复一半血量；同时后排贴近前排伤兵的友军会持续为其回血（每步约 4% 概率）。因此拉开接触面、用两翼钳形或半月凹阵包抄，远比直冲硬碰更能以少胜多！</string>
+    <string name="instructions_controls" formatted="false">操作方式与 v2.16 新玩法\n• 多指均分：任意模式下同时按下 2–5 指，即可按 1/N 实时均等分兵。\n• 单手插旗与阵型：点左下模式切至「插旗」，轻点地图落旗（最多 5 面持久驻守），拖动可微调，再点已有旗帜移除；点底栏「阵型」一键部署合兵（1旗）、两翼钳形（2旗）、半月凹阵（3旗）或清旗。\n• 倍速与战术暂停（单机 2D）：顶栏新增 0.5x / 1x / 1.5x / 2x 调速与暂停按钮；暂停期间仍可落旗布阵，联机房锁定 1x 保证同步。\n• 玩法与残局机制：主菜单新增「据点争夺」与「道具沙盒」直达入口；2D 开局可选「战争迷雾」「风暴收缩圈」及三档道具模式（标准 / 平衡竞技禁蒸发与回溯 / 无道具纯净）。单机残局中，兵力低于全场 5% 的极小残兵无法抢夺冻结/蒸发/黑洞/回溯/无敌，低于 1.5% 且 ≤40 颗持续 10 秒无增长将自动士气溃散归降。</string>
     <string name="team_unknown">未知阵营</string>
     <string name="timeout_win">时间到，你赢了！</string>
     <string name="timeout_other_win">时间到，%1$s获胜！</string>

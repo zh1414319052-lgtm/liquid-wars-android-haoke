@@ -4,8 +4,8 @@
 class_name GameData
 extends RefCounted
 
-const APP_VERSION := "2.15"
-const APP_VERSION_CODE := 88
+const APP_VERSION := "2.16"
+const APP_VERSION_CODE := 89
 const SOFTWARE_ID := "f2a585b84fbf5b85"
 const APPLICATION_ID := "com.xenris.liquidwarsos.haoke"
 const HAOKE_HOME_URL := "https://haoke.org"
@@ -19,6 +19,10 @@ const FLAG_TERRAIN_STORM := 1 << 1
 const FLAG_GENE := 1 << 2
 const FLAG_FOG := 1 << 3
 const FLAG_SANDBOX := 1 << 4
+const FLAG_NO_ITEMS := 1 << 5
+const FLAG_BALANCED_ITEMS := 1 << 6
+const FLAG_ENDGAME_FAIR := 1 << 7
+const TELEMETRY_MAGIC := 0x4c575432
 
 const DEFAULT_CLASSIC_FLAGS := FLAG_KING | FLAG_GENE
 const DEFAULT_EXPEDITION_FLAGS := FLAG_KING | FLAG_TERRAIN_STORM | FLAG_GENE | FLAG_FOG
@@ -165,6 +169,34 @@ const ITEM_SHORT_ZH: PackedStringArray = [
 	"封", "暖", "锚", "锁", "钉", "破", "替", "独", "隐", "显",
 	"冻", "净", "洞"
 ]
+
+const ITEM_LABEL_ZH: PackedStringArray = [
+	"增殖", "噬岩", "冻结", "传送", "回溯", "穿墙", "无敌", "蒸发", "停战", "抑增",
+	"封岩", "暖流", "空间", "因果", "相位", "破盾", "替命", "独立", "隐身", "显影",
+	"冻结", "净化", "黑洞", "蒸发"
+]
+
+const ITEM_LABEL_EN: PackedStringArray = [
+	"GROW", "DIG", "ICE", "BLNK", "RWND", "PHSE", "INVN", "EVAP", "TRCE", "ANTI",
+	"SEAL", "THAW", "ANCH", "LOCK", "NAIL", "BRK", "WARD", "FREE", "CLOK", "SCAN",
+	"ICE", "CLNS", "HOLE", "EVAP"
+]
+
+static func item_short_label(kind: int) -> String:
+	if kind < 0 or kind >= ITEM_LABEL_ZH.size():
+		return ""
+	return ITEM_LABEL_ZH[kind] if is_zh else ITEM_LABEL_EN[kind]
+
+static func item_category_color(kind: int) -> Color:
+	if kind in [2, 12, 13, 14, 20]:
+		return Color(0.38, 0.85, 1.0)
+	if kind in [7, 15, 23]:
+		return Color(1.0, 0.42, 0.46)
+	if kind in [22, 3, 4, 5]:
+		return Color(0.78, 0.55, 1.0)
+	if kind in [0, 1, 8]:
+		return Color(0.40, 0.92, 0.61)
+	return Color(1.0, 0.87, 0.45)
 
 const ITEM_COLORS: Array[Color] = [
 	Color(0.35, 0.90, 0.45), Color(0.86, 0.62, 0.34), Color(0.42, 0.82, 1.00), Color(0.65, 0.50, 1.00), Color(0.95, 0.85, 0.42),

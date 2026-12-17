@@ -17,10 +17,10 @@ $androidAssets = Join-Path $srcRoot "app\src\main\assets"
 $issPath = Join-Path $winDir "installer\liquidwars_setup.iss"
 
 if ([string]::IsNullOrWhiteSpace($StageDir)) {
-    $StageDir = Join-Path $env:LOCALAPPDATA "Temp\LW_Formal_215_Stage"
+    $StageDir = Join-Path $env:LOCALAPPDATA "Temp\LW_Formal_216_Stage"
 }
 if ([string]::IsNullOrWhiteSpace($OutDir)) {
-    $OutDir = Join-Path $env:LOCALAPPDATA "Temp\LW_Formal_215_Out"
+    $OutDir = Join-Path $env:LOCALAPPDATA "Temp\LW_Formal_216_Out"
 }
 
 $godotExe = "D:\Tools\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe"
@@ -186,7 +186,7 @@ try {
     $certPass = [string]$cred.store_pass
     if ([string]::IsNullOrEmpty($certPass)) { throw "Shared signing password is empty." }
 
-    Invoke-HaokeSign -FilePath $stageExe -Description "Liquid Wars OS 2.15" -Pfx $pfxPath -Pass $certPass
+    Invoke-HaokeSign -FilePath $stageExe -Description "Liquid Wars OS 2.16" -Pfx $pfxPath -Pass $certPass
     Invoke-HaokeSign -FilePath $stageDll -Description "Liquid Wars OS Native Engine" -Pfx $pfxPath -Pass $certPass
 
     Assert-HaokeSignature -FilePath $stageExe
@@ -199,19 +199,19 @@ try {
         throw "ISCC.exe failed with exit code $LASTEXITCODE"
     }
 
-    $setupExe = Join-Path $OutDir "液态战争重制版_2.15_Windows_x64_Setup.exe"
+    $setupExe = Join-Path $OutDir "液态战争重制版_2.16_Windows_x64_Setup.exe"
     if (-not (Test-Path $setupExe)) {
         throw "Expected installer not produced: $setupExe"
     }
 
-    Invoke-HaokeSign -FilePath $setupExe -Description "Liquid Wars OS 2.15 Setup" -Pfx $pfxPath -Pass $certPass
+    Invoke-HaokeSign -FilePath $setupExe -Description "Liquid Wars OS 2.16 Setup" -Pfx $pfxPath -Pass $certPass
     Assert-HaokeSignature -FilePath $setupExe
 } finally {
     $certPass = $null
     $cred = $null
 }
 
-$setupItem = Get-Item -LiteralPath (Join-Path $OutDir "液态战争重制版_2.15_Windows_x64_Setup.exe")
+$setupItem = Get-Item -LiteralPath (Join-Path $OutDir "液态战争重制版_2.16_Windows_x64_Setup.exe")
 $setupSha = (Get-FileHash -Algorithm SHA256 -LiteralPath $setupItem.FullName).Hash.ToLowerInvariant()
 $exeSha = (Get-FileHash -Algorithm SHA256 -LiteralPath $stageExe).Hash.ToLowerInvariant()
 $dllSha = (Get-FileHash -Algorithm SHA256 -LiteralPath $stageDll).Hash.ToLowerInvariant()

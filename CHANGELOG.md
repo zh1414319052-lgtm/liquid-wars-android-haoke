@@ -1,3 +1,24 @@
+# 2.16 双端正式版（2026-12-17，Android & Windows x64，versionCode 89）
+
+> 本版按用户要求**不做瘦身**，完整保留 Android 四架构（`arm64-v8a / armeabi-v7a / x86 / x86_64`）与全部 160 张地图 PNG、Windows 全套 59 张真 2K/4K 地图以及商用 `Noto Sans SC`（SIL OFL 1.1）字体。
+
+### 共享 C++ 核心与玩法升级（双端同步）
+- **2D 实时战争迷雾与风暴缩圈**：开放 `FLAG_FOG`（`128×80` 平滑迷雾网格，经典/大图视野自适应，同步遮蔽敌军粒子、引力线、道具点位与小地图敌方点位；战败或观战自动解除）与 `FLAG_TERRAIN_STORM`（2D 安全区中心 `30%–70%` 随机、30 秒后开始收缩并持续清理圈外粒子）；原 3D 地形移速/防御仍仅限 3D 模式。
+- **残局防偷大招与极小残兵自动溃败（单人/本地）**：新增 `FLAG_ENDGAME_FAIR`（仅单人/本地非沙盒启用，联机 `flags==0` 保持与 `2.15` 协议 33 完全一致的位级兼容）。总兵力 `>= 120` 时，残存 `< 15` 颗或 `< 5%` 的队伍无法吞噬并抢占高影响力大招道具（冻结/死亡/无敌/重置/主动冻结/主动黑洞/半数蒸发）；非远征模式下 `<= 40` 颗且 `< 1.5%` 持续 10 秒未增长自动投降归并至场上最大非同盟存活队伍。
+- **道具模式三档开关**：新增 `FLAG_NO_ITEMS`（纯战术无道具，保持对局计时）与 `FLAG_BALANCED_ITEMS`（平衡道具池，剔除重置/死亡/因果律/结界/半数蒸发等极端翻转项）。
+- **吞噬/夹击只读视觉遥测**：`ModesExt::snapshot` 尾部追加 12-int 可选遥测段（`TELEMETRY_MAGIC`，零 RNG 与规则影响），输出 `3.0s` 滚动净兵力变化与节流夹击/围杀爆发事件（`surround >= 3` → `夹击!`，`>= 5` → `围杀!`）。
+
+### Android 2.16（`versionCode 89`）
+- **修复「玩法说明」必现闪退并重写双语规则**：新增轻量矢量示意图控件 `InstructionDiagramView`，替换 `instructions.xml` 中 3 处已删除的旧 `ArenaArtView` 标签；重写中英文玩法说明与局内帮助，明确真实吞噬机制（非 1:1 互换，4 次命中扣 3 点生命 + 后排友邻每步约 4% 回复，因此凹阵夹击占优），并更新许可归属与 GPL 源码仓库/3 年书面承诺说明。
+- **启动与 GL 兼容性加固（针对 vivo / 鸿蒙 4.2 等机型）**：全部 11 个 Activity 扩展 `configChanges`；`LocalizedActivity` 克隆基础 `Configuration`、保护 insets 并安装仅落盘本地 `last_crash.txt` 的崩溃记录（绝不上报）；`MainMenuActivity` / `InstructionsActivity` / `SinglePlayerGameSetupActivity` 保护 `requestWindowFeature` 并增加一次性本地崩溃日志复制弹窗；`GameActivity` 将 `WindowInsetsControllerCompat.hide` 移至 `super.onCreate` 之后；`SmoothConfigChooser` 加入 `gl-compat` MSAA=0 崩溃回退；`MyGLSurfaceView` 增加 500ms `framePending` 看门狗与首帧确认；`DisplayFrameRate` 包裹 `setAttributes`。
+- **主菜单 3×2 直达、单手插旗与预设阵型、倍速与暂停、战场可读性**：主菜单重构为 3×2 卡片网格，新增醒目「据点争夺」与「道具沙盒」直达入口；单人开局新增 2D 战争迷雾/风暴圈勾选与 3 档道具模式；单人局内支持 `0.5x / 1x / 1.5x / 2x` 倍速与非阻塞战术暂停下令（返回键恢复暂停）；底栏新增 `插旗` 模式（最多 5 面可点按/拖动/移除持久锚点）与 `阵型` 预设菜单（合兵/两翼钳形/半月凹阵/清旗）；顶栏改用纯 Canvas 绘制按钮避免 emoji 豆腐块；道具放大并带分类光环与双字简称标签；极少残兵（`< 3%` 或 `<= 30`）显示脉冲雷达圈，同步显示 `夹击!/围杀!` 飘字、`3秒` 净变化与溃败横幅。
+- **构建与验证**：重生成 3 套 `Noto Sans SC` 字体子集（各 1,303 字形、0 缺字）；修复 5 处多 `%` 字符串 `formatted="false"` 警告；Gradle `:app:testReleaseUnitTest` `89/89` 全部通过（含新增 `instructionsActivityOpensWithoutCrash` 与 3×2 菜单断言）、`:app:lintVitalRelease` 0 错误、16KiB `zipalign` 与 APK v2/v3 验签通过；沿用包名 `com.xenris.liquidwarsos.haoke` 与正式证书（SHA-256 `4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede`），最终 APK `621,776,082` 字节（约 `592.97 MiB`），SHA-256 `e10ab135607fdf8be1b4f53bd755f37f744034628d22bb2156db4c5a418b42aa`。本轮无 USB 实体安卓机接入，实体真机运行记为 `NOT TESTED`。
+
+### Windows x64 2.16（`versionCode 89`）
+- **双端玩法与 UI 同步**：主菜单升级为 3×2 卡片网格并新增「据点争夺」直达入口与「关于与 2.16」可滚动说明窗（含真实吞噬规则、GPL-3.0 与源码链接、3 年书面承诺与 `Noto Sans SC` 致谢）；开局弹窗同步加入 2D 战争迷雾/风暴圈勾选与 3 档道具模式；局内新增 `0.5x / 1x / 1.5x / 2x` 倍速芯片与 `[` / `]` 快捷键（联机锁定、`\` 切粒子大小）、非阻塞战术暂停横幅（`P` 键，暂停时禁用悬停跟随）、底部快捷阵型栏（`合兵 / 钳形 2 / 凹阵 3 / 围剿 5`，`X` 键循环 2/3/5 点阵型，同步上移主动道具栏防遮挡）、2D 迷雾叠加与回放重拉、风暴圈与内圈、道具分类外圈与简称、尊重迷雾与隐身的残兵雷达圈、`夹击!/围杀!` 火花与飘字、`3秒` 净变化与溃败横幅；GDExtension 2D 粒子与火花接口同步遵守战争迷雾遮蔽。
+- **额外修复**：顺带修复既有 `battle_2d.gd` `draw_minimap` 小地图协议解析错误（正确按 `0x4c575349` 5-int 头 + stride 4 解析，小地图实时显示各队兵点）；修复 Godot 4.7 中 `const SPEED_STEPS` 使用 `PackedFloat32Array` 引发的 GDScript 解析错误。
+- **构建与验证**：`test_v216_core.gd` 4/4 核心检查通过、LAN v33 回环测试通过；Inno Setup 6 双语正式安装器 `695,330,584` 字节（约 `663.12 MiB`），SHA-256 `e5a2012e140b45a2aac9f1c1df32f82c8b74f69e5b4e5b2531a9c4c2295b9deb`，`CN=Haoke Tools` + DigiCert RFC3161 正式签名；Windows 实机完成隔离静默安装、5 组截图（中/英主菜单、`battle_2d`、`battle_2d_v216`、`battle_2d_fx`，全部 `exit=0`、`0 ERROR` 且逐张视觉复核）、覆盖升级保数据与官方卸载保数据验收。
+
 # 2.15 Windows PC 正式版（2026-12-14，Windows x64）
 
 - **全套 59 张真 2K/4K 16:9 电脑端立体沙盘地图**：49 张经典图升级 `2560×1440`（`960×540` 网格）+ 10 张 4 倍大图升级 `3840×2160` 四瓦片（`1920×1080` 网格），16:9 屏幕满屏零黑边；跨平台 Wi-Fi 局域网联机（TCP 51055 / UDP 51056，协议 33）自动回落兼容安卓 2.15 网格。

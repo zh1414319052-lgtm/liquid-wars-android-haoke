@@ -35,17 +35,20 @@ public final class MainMenuView extends LinearLayout {
         modes.setMinimumHeight(s.u(326));
         TextView section=s.text(activity.getString(R.string.menu_choose_mode),22,MenuSkin.INK,true);
         section.setAccessibilityHeading(true);modes.addView(section,new LayoutParams(-1,s.u(30)));
-        LinearLayout first=s.row(),second=s.row();
+        LinearLayout first=s.row(),second=s.row(),third=s.row();
         addCard(first,R.id.menu_single,R.string.single_player_game,R.string.menu_classic_desc,0,true,v->host.singlePlayerMenu(v));
-        addCard(first,R.id.garden_trial,R.string.menu_garden_title,R.string.menu_garden_desc,1,false,v->host.garden3DMenu(v));
+        addCard(first,R.id.menu_conquest,R.string.menu_conquest_title,R.string.menu_conquest_desc,4,false,v->host.conquestMenu(v));
         addCard(second,R.id.menu_large,R.string.large_map_mode,R.string.menu_large_desc,2,false,v->host.largeMapMenu(v));
-        addCard(second,R.id.menu_spectate,R.string.model_spectate,R.string.menu_spectate_desc,3,false,v->host.spectatorMenu(v));
-        LayoutParams rows=new LayoutParams(-1,0,1);rows.topMargin=s.u(16);modes.addView(first,rows);
-        LayoutParams rows2=new LayoutParams(-1,0,1);rows2.topMargin=s.u(12);modes.addView(second,rows2);
+        addCard(second,R.id.garden_trial,R.string.menu_garden_title,R.string.menu_garden_desc,1,false,v->host.garden3DMenu(v));
+        addCard(third,R.id.menu_spectate,R.string.model_spectate,R.string.menu_spectate_desc,3,false,v->host.spectatorMenu(v));
+        addCard(third,R.id.menu_sandbox,R.string.menu_sandbox_title,R.string.menu_sandbox_desc,5,false,v->com.xenris.liquidwarsos.TacticalModes.launchSandbox(host,0));
+        LayoutParams rows=new LayoutParams(-1,0,1);rows.topMargin=s.u(12);modes.addView(first,rows);
+        LayoutParams rows2=new LayoutParams(-1,0,1);rows2.topMargin=s.u(10);modes.addView(second,rows2);
+        LayoutParams rows3=new LayoutParams(-1,0,1);rows3.topMargin=s.u(10);modes.addView(third,rows3);
         LinearLayout local=s.row();
         Button wifi=s.button(activity.getString(R.string.ui_wifi),()->host.multiplayerMenu(null));wifi.setId(R.id.menu_wifi);
         Button bt=s.button(activity.getString(R.string.bt_multiplayer),()->host.bluetoothMenu(null));bt.setId(R.id.menu_bluetooth);
-        addEqual(local,wifi,0);addEqual(local,bt,12);s.add(modes,local,18);
+        addEqual(local,wifi,0);addEqual(local,bt,12);s.add(modes,local,12);
         modes.setPadding(0,0,0,s.u(14));
         body.addView(scroll(modes),new LayoutParams(0,-1,58));
         View line=new View(activity);line.setBackgroundColor(MenuSkin.LINE);LayoutParams lineLp=new LayoutParams(-1,s.dp(1));lineLp.topMargin=s.u(12);addView(line,lineLp);
@@ -60,14 +63,14 @@ public final class MainMenuView extends LinearLayout {
     private ScrollView scroll(LinearLayout content){ScrollView v=new ScrollView(host);v.setFillViewport(true);v.setClipToPadding(false);v.addView(content,new ScrollView.LayoutParams(-1,-2));return v;}
     private void addEqual(LinearLayout row,View child,int gap){LayoutParams lp=new LayoutParams(0,-1,1);lp.leftMargin=s.u(gap);row.addView(child,lp);}
     private void addCard(LinearLayout row,int id,int title,int desc,int icon,boolean primary,OnClickListener action){
-        LinearLayout card=s.row();card.setId(id);card.setPadding(s.u(16),s.u(18),s.u(16),s.u(18));
-        card.setMinimumHeight(s.u(94));card.setBackground(s.pressable(primary));card.setFocusable(true);card.setClickable(true);
+        LinearLayout card=s.row();card.setId(id);card.setPadding(s.u(14),s.u(11),s.u(14),s.u(11));
+        card.setMinimumHeight(s.u(68));card.setBackground(s.pressable(primary));card.setFocusable(true);card.setClickable(true);
         card.setOnClickListener(action);card.setContentDescription(host.getString(title)+"，"+host.getString(desc));
         card.setAccessibilityDelegate(new AccessibilityDelegate(){@Override public void onInitializeAccessibilityNodeInfo(View h,AccessibilityNodeInfo n){super.onInitializeAccessibilityNodeInfo(h,n);n.setClassName(Button.class.getName());}});
         int color=primary?MenuSkin.BG:MenuSkin.INK;
-        Icon image=new Icon(host,icon,color);card.addView(image,new LayoutParams(s.u(38),s.u(38)));
+        Icon image=new Icon(host,icon,color);card.addView(image,new LayoutParams(s.u(32),s.u(32)));
         View divider=new View(host);divider.setBackgroundColor(primary?0x55315158:MenuSkin.LINE);
-        LayoutParams dl=new LayoutParams(s.dp(1),s.u(54));dl.leftMargin=s.u(14);dl.rightMargin=s.u(14);card.addView(divider,dl);
+        LayoutParams dl=new LayoutParams(s.dp(1),s.u(40));dl.leftMargin=s.u(11);dl.rightMargin=s.u(11);card.addView(divider,dl);
         LinearLayout labels=s.column();labels.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         labels.addView(s.text(host.getString(title),21,color,true));s.add(labels,s.text(host.getString(desc),15,primary?MenuSkin.BG:MenuSkin.MUTED,false),6);
         card.addView(labels,new LayoutParams(0,-2,1));addEqual(row,card,row.getChildCount()==0?0:12);
@@ -78,7 +81,9 @@ public final class MainMenuView extends LinearLayout {
             "M4,3 L19,18 M20,3 L5,18 M2,15 L9,22 M22,15 L15,22",
             "M3,6 L12,1 L21,6 L21,18 L12,23 L3,18 Z M3,6 L12,11 L21,6 M12,11 L12,23",
             "M2,5 L8,2 L16,5 L22,2 L22,20 L16,23 L8,20 L2,23 Z M8,2 L8,20 M16,5 L16,23",
-            "M2,3 L22,3 L22,18 L2,18 Z M12,18 L12,22 M7,22 L17,22 M9,7 L16,11 L9,15 Z"};
+            "M2,3 L22,3 L22,18 L2,18 Z M12,18 L12,22 M7,22 L17,22 M9,7 L16,11 L9,15 Z",
+            "M5,21 L5,3 M5,4 L19,4 L15.5,9 L19,14 L5,14",
+            "M9,3 L15,3 M10,3 L10,9 L5,19 C4.5,20 5.2,21 6.3,21 L17.7,21 C18.8,21 19.5,20 19,19 L14,9 L14,3"};
             path=PathParser.createPathFromPathData(paths[kind]);paint.setColor(color);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.4f);paint.setStrokeJoin(Paint.Join.ROUND);paint.setStrokeCap(Paint.Cap.ROUND);
         }
         @Override protected void onDraw(Canvas c){super.onDraw(c);c.save();c.scale(getWidth()/24f,getHeight()/24f);c.drawPath(path,paint);c.restore();}

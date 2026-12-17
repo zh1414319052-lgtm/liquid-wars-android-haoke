@@ -32,11 +32,48 @@ public class MainMenuActivity extends LocalizedActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Throwable ignored) {}
 
         setContentView(new com.xenris.liquidwarsos.ui.MainMenuView(this));
         updates=new com.xenris.liquidwarsos.updates.MenuUpdateHost(this,true);
         notes=new com.xenris.liquidwarsos.updates.ReleaseNotesHost(this,updates::setBlocked);
+        maybeShowLocalCrashDialog();
+    }
+    private void maybeShowLocalCrashDialog(){
+        java.io.File f=new java.io.File(getFilesDir(),CRASH_FILE);
+        if(!f.isFile()||f.length()<=0)return;
+        String text="";
+        try{
+            byte[] raw=new byte[(int)Math.min(8192,f.length())];
+            try(java.io.FileInputStream in=new java.io.FileInputStream(f)){int n=in.read(raw);if(n>0)text=new String(raw,0,n,java.nio.charset.StandardCharsets.UTF_8);}
+        }catch(Throwable ignored){}
+        //noinspection ResultOfMethodCallIgnored
+        f.delete();
+        if(text.trim().isEmpty())return;
+        final String logBody=text;
+        getWindow().getDecorView().post(()->{
+            if(isFinishing()||isDestroyed())return;
+            try{
+                android.graphics.Typeface font=android.graphics.Typeface.createFromAsset(getAssets(),"fonts/NotoSansSC-Intro.ttf");
+                int pad=Math.round(16*getResources().getDisplayMetrics().density);
+                android.widget.TextView tv=new android.widget.TextView(this);
+                tv.setTypeface(font);tv.setTextSize(11.5f);tv.setTextColor(0xffdce9e3);tv.setPadding(pad,pad/2,pad,pad/2);
+                tv.setText(com.xenris.liquidwarsos.BattleText.t("上次运行意外退出（日志仅保存在本机，不会自动上传）：\n\n","The previous session closed unexpectedly (kept locally only, never uploaded):\n\n")+logBody);
+                android.widget.ScrollView sv=new android.widget.ScrollView(this);sv.addView(tv);
+                android.app.AlertDialog d=new android.app.AlertDialog.Builder(this)
+                        .setTitle(com.xenris.liquidwarsos.BattleText.t("上次崩溃记录","Previous crash log"))
+                        .setView(sv)
+                        .setPositiveButton(com.xenris.liquidwarsos.BattleText.t("复制日志","Copy log"),(dlg,w)->{
+                            android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                            if(cm!=null)cm.setPrimaryClip(android.content.ClipData.newPlainText("crash",logBody));
+                            android.widget.Toast.makeText(this,com.xenris.liquidwarsos.BattleText.t("已复制崩溃日志","Crash log copied"),android.widget.Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton(com.xenris.liquidwarsos.BattleText.t("关闭","Close"),null)
+                        .create();
+                d.show();
+                for(int i:new int[]{-1,-2}){if(d.getButton(i)!=null){d.getButton(i).setTypeface(font);d.getButton(i).setTextColor(0xffb4ddc9);}}
+            }catch(Throwable ignored){}
+        });
     }
     @Override public void onResume(){super.onResume();if(notes!=null)notes.resume();if(updates!=null)updates.resume();}
     @Override public void onPause(){if(updates!=null)updates.pause();if(notes!=null)notes.pause();super.onPause();}
@@ -47,6 +84,9 @@ public class MainMenuActivity extends LocalizedActivity {
     public void singlePlayerMenu(View view) {
         Intent intent = new Intent(this, SinglePlayerGameSetupActivity.class);
         startActivity(intent);
+    }
+    public void conquestMenu(View view) {
+        startActivity(new Intent(this, SinglePlayerGameSetupActivity.class).putExtra("presetOperationsMode", 1));
     }
     public void largeMapMenu(View view){startActivity(new Intent(this,SinglePlayerGameSetupActivity.class).putExtra("largeMode",true));}
     public void garden3DMenu(View view){

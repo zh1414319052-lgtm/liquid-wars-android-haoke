@@ -13,7 +13,11 @@ public final class ItemOverlay extends View {
  private final Paint p=new Paint(3);private final BattleEffects fx=new BattleEffects();private final BlackHoleVisual blackHole;
  private final Drawable[] icons=new Drawable[24];private final ActiveSlots slots;private int slotTouch=-1;private final String[] names,descriptions;
  private final float dp;private final boolean zh;private final Typeface font;
- private int[] data,modesSnap;private boolean attached,guideTouch,frameTouch,audioTouch,aiming,cardTouch,mapTouch,sandboxTouch;private int lastNonce=-1,lastKingEvent;private String kingBanner="";private long kingBannerUntil;
+ private int[] data,modesSnap;private boolean attached,guideTouch,frameTouch,audioTouch,aiming,cardTouch,mapTouch,sandboxTouch,speedTouch,pauseTouch;private int lastNonce=-1,lastKingEvent,lastFlankEvent,lastRoutEvent,netDelta3s;private String kingBanner="";private long kingBannerUntil;
+ private int lastFogVer=-1;private long lastFogPoll;private Bitmap fogBitmap;private int[] fogPixels;private byte[] fogGrid;private final Paint fogPaint=new Paint(Paint.FILTER_BITMAP_FLAG);
+ private final float[] flankX=new float[2],flankY=new float[2];private final long[] flankAt=new long[2];private final int[] flankTier=new int[2];
+ private static final String[] SHORT_ZH={"增殖","噬岩","冻结","传送","回溯","穿墙","无敌","蒸发","停战","抑增","封岩","暖流","空间","因果","相位","破盾","替命","独立","隐身","显影","冻结","净化","黑洞","蒸发"};
+ private static final String[] SHORT_EN={"GROW","DIG","ICE","BLNK","RWND","PHSE","INVN","EVAP","TRCE","ANTI","SEAL","THAW","ANCH","LOCK","NAIL","BRK","WARD","FREE","CLOK","SCAN","ICE","CLNS","HOLE","EVAP"};
  private float left,top,sw,sh;
  final JoystickCursor followCursor=new JoystickCursor();
  private boolean targetReady;private float targetX,targetY;private int observedEpoch=-1;
@@ -22,12 +26,48 @@ public final class ItemOverlay extends View {
  private int lastCameraEvent,lastCameraTeleport;private long lastSnapshot,lastCameraRead;private int visualTime;private boolean miniTouch,cameraTouch,detailTouch,zoomTouch;private Bitmap miniBitmap;private int miniMapId=-1;
  // One vsync source shared with GL; expensive read-only HUD facts stay at ~30 Hz.
  void onDisplayFrame(long frameTime){if(GardenSession.expeditionSeats>0)return;if(!attached||!isShown())return;long now=frameTime/1000000L;boolean factsChanged=false;WorldCamera cam=surface().camera;
-  if(lastSnapshot==0||now-lastSnapshot>=33){int[] next=NativeInterface.itemSnapshot();factsChanged=!Arrays.equals(data,next);data=next;modesSnap=NativeInterface.modesSnapshot();if(modesSnap!=null&&modesSnap.length>=20&&modesSnap[0]==TacticalModes.MAGIC&&modesSnap[12]>0&&modesSnap[12]!=lastKingEvent){lastKingEvent=modesSnap[12];int win=modesSnap[14],fl=modesSnap[17];kingBanner=win==StaticBits.team?BattleText.t("擒王成功！收编敌军 +"+fl+" 颗","King Captured! +"+fl):BattleText.t(Util.teamToNameString(getContext(),win)+" 擒王成功！+"+fl,Util.teamToNameString(getContext(),win)+" captured a King! +"+fl);kingBannerUntil=android.os.SystemClock.uptimeMillis()+3400;surface().audio().play(AudioEvents.ITEM);factsChanged=true;}slots.classic(data,StaticBits.team);lastSnapshot=now;if(data!=null&&data.length>208){if(observedEpoch>=0&&observedEpoch!=data[146]){resetControl();if(!spectator()){int own=147+StaticBits.team*10;cam.relocate(data[own+2],data[own+3]);}}observedEpoch=data[146];if(data[13+StaticBits.team]<=0){resetControl();cam.following=false;}if(!spectator())for(int k=0;k<data[208];k++){int at=209+k*9;if(at+8>=data.length)break;int serial=data[at];if(serial>lastCameraEvent&&data[at+1]==3&&data[at+2]==StaticBits.team&&data[at+5]>0&&data[at+8]==2){resetControl();cam.relocate(data[at+3],data[at+4]);lastCameraTeleport=serial;}lastCameraEvent=Math.max(lastCameraEvent,serial);}}}
+  if(lastSnapshot==0||now-lastSnapshot>=33){int[] next=NativeInterface.itemSnapshot();factsChanged=!Arrays.equals(data,next);data=next;modesSnap=NativeInterface.modesSnapshot();if(modesSnap!=null){factsChanged|=pollModesTelemetry(now);}slots.classic(data,StaticBits.team);lastSnapshot=now;if(data!=null&&data.length>208){if(observedEpoch>=0&&observedEpoch!=data[146]){resetControl();lastFogVer=-1;if(!spectator()){int own=147+StaticBits.team*10;cam.relocate(data[own+2],data[own+3]);}}observedEpoch=data[146];if(data[13+StaticBits.team]<=0){resetControl();cam.following=false;}if(!spectator())for(int k=0;k<data[208];k++){int at=209+k*9;if(at+8>=data.length)break;int serial=data[at];if(serial>lastCameraEvent&&data[at+1]==3&&data[at+2]==StaticBits.team&&data[at+5]>0&&data[at+8]==2){resetControl();cam.relocate(data[at+3],data[at+4]);lastCameraTeleport=serial;}lastCameraEvent=Math.max(lastCameraEvent,serial);}}}
   if((cam.large()||cam.classicZoomed()||teleportReady())&&(lastSight==0||now-lastSight>=100)){minimap=NativeInterface.minimapSnapshot(spectator());lastSight=now;factsChanged=true;}
   visualTime=NativeInterface.playTimeMillis();if(!spectator()&&factsChanged)followArmy();if(targetReady&&!spectator())cam.followTarget(targetX,targetY);cam.frame(frameTime);if(!spectator())surface().refreshHeldTargets(this);surface().applyCamera();if(factsChanged||animated())invalidate();
  }
+ private boolean pollModesTelemetry(long now){
+  boolean changed=false;
+  if(modesSnap.length>=20&&modesSnap[0]==TacticalModes.MAGIC){
+   if(modesSnap[12]>0&&modesSnap[12]!=lastKingEvent){
+    lastKingEvent=modesSnap[12];int win=modesSnap[14],fl=modesSnap[17];
+    kingBanner=win==StaticBits.team?BattleText.t("擒王成功！收编敌军 +"+fl+" 颗","King Captured! +"+fl):BattleText.t(Util.teamToNameString(getContext(),win)+" 擒王成功！+"+fl,Util.teamToNameString(getContext(),win)+" captured a King! +"+fl);
+    kingBannerUntil=android.os.SystemClock.uptimeMillis()+3400;surface().audio().play(AudioEvents.ITEM);changed=true;
+   }
+   int tc=modesSnap[2],tail=20+tc*6;
+   if(modesSnap.length>=tail+12&&modesSnap[tail]==TacticalModes.TELEMETRY_MAGIC){
+    int fs=modesSnap[tail+1];
+    if(fs>0&&fs!=lastFlankEvent){lastFlankEvent=fs;int slot=flankAt[0]<=flankAt[1]?0:1;flankX[slot]=modesSnap[tail+3];flankY[slot]=modesSnap[tail+4];flankTier[slot]=modesSnap[tail+6];flankAt[slot]=android.os.SystemClock.uptimeMillis();changed=true;}
+    netDelta3s=modesSnap[tail+7];
+    int rs=modesSnap[tail+8];
+    if(rs>0&&rs!=lastRoutEvent){lastRoutEvent=rs;int loser=modesSnap[tail+9];kingBanner=BattleText.t(Util.teamToNameString(getContext(),loser)+" 残兵士气溃散归降！",Util.teamToNameString(getContext(),loser)+" stragglers routed!");kingBannerUntil=android.os.SystemClock.uptimeMillis()+2600;changed=true;}
+   }
+  }
+  if(!spectator()&&!surface().garden3D()&&modesSnap.length>=2&&modesSnap[0]==TacticalModes.MAGIC&&(modesSnap[1]&TacticalModes.FLAG_FOG)!=0&&(now-lastFogPoll>=80||lastFogVer<0)){
+   lastFogPoll=now;byte[] fb=NativeInterface.godotFog(lastFogVer);
+   if(fb!=null&&fb.length>=4+128*80){
+    lastFogVer=(fb[0]&255)|((fb[1]&255)<<8)|((fb[2]&255)<<16)|((fb[3]&255)<<24);
+    if(fogGrid==null)fogGrid=new byte[128*80];
+    if(fogPixels==null)fogPixels=new int[128*80];
+    System.arraycopy(fb,4,fogGrid,0,128*80);
+    for(int r=0;r<80;r++){int sy=79-r;for(int c0=0;c0<128;c0++){int v=fogGrid[sy*128+c0]&255;int a=v>=245?0:Math.min(234,Math.round((255-v)*0.94f));fogPixels[r*128+c0]=(a<<24)|0x000a151d;}}
+    if(fogBitmap==null)fogBitmap=Bitmap.createBitmap(128,80,Bitmap.Config.ARGB_8888);
+    fogBitmap.setPixels(fogPixels,0,128,0,0,128,80);changed=true;
+   }
+  }
+  return changed;
+ }
  private boolean animated(){
   if(data==null||data.length<209)return false;
+  com.xenris.liquidwarsos.activities.GameActivity ga=soloActivity();
+  if(ga!=null&&ga.isTacticalPaused())return true;
+  long up=android.os.SystemClock.uptimeMillis();
+  if(up-flankAt[0]<900||up-flankAt[1]<900)return true;
+  if(modesSnap!=null&&modesSnap.length>=12&&modesSnap[0]==TacticalModes.MAGIC&&modesSnap[6]>0)return true;
   if(slots.holeUntil>visualTime||com.xenris.liquidwarsos.cloud.SnapshotItems.count(data)>0||data[207]>0)return true;
   for(int team=0;team<6;team++)for(int kind=0;kind<20;kind++)if(data[25+team*20+kind]>0)return true;
   for(int k=0;k<data[208];k++){int at=209+k*9;if(at+8>=data.length)break;int age=visualTime-data[at+6];if(age>=0&&age<=2200)return true;}
@@ -127,17 +167,62 @@ public final class ItemOverlay extends View {
  private void text(Canvas c,String s,float x,float y,float size,int color){p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(color);p.setTextSize(size*dp);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);}
  private void card(Canvas c,float x,float y,float w,float h){p.setStyle(Paint.Style.FILL);p.setColor(0x70182530);c.drawRoundRect(x,y,x+w,y+h,8*dp,8*dp,p);}
  private void icon(Canvas c,int k,float x,float y,float radius){Drawable d=icons[k];if(d==null)return;d.setBounds(Math.round(x-radius),Math.round(y-radius),Math.round(x+radius),Math.round(y+radius));d.draw(c);}
- private int topControl(float x,float y){if(surface().camera.large())return -1;x/=dp;y/=dp;float w=getWidth()/dp;if(y<8||y>35)return -1;if(!surface().garden3D()&&!spectator()&&x>w-237&&x<w-191)return 6;if(x>w-185&&x<w-149)return 0;if(x>w-143&&x<w-82)return 1;if(x>w-76&&x<w-8)return 2;if(surface().camera.large()&&x>=152&&x<=200)return 3;if(surface().garden3D()&&surface().camera.width>=3264&&x>=206&&x<=254)return 4;return x>=8&&x<=146?5:-1;}
+ private com.xenris.liquidwarsos.activities.GameActivity soloActivity(){
+  android.app.Activity a=DisplayFrameRate.activity(getContext());
+  return (a instanceof com.xenris.liquidwarsos.activities.GameActivity)?(com.xenris.liquidwarsos.activities.GameActivity)a:null;
+ }
+ private boolean fogEnabledForViewer(){
+  return !spectator()&&!surface().garden3D()&&data!=null&&data.length>19&&data[13+StaticBits.team]>0
+          &&modesSnap!=null&&modesSnap.length>=2&&modesSnap[0]==TacticalModes.MAGIC
+          &&(modesSnap[1]&TacticalModes.FLAG_FOG)!=0;
+ }
+ private boolean fogVisibleAt(int wx,int wy,WorldCamera cam){
+  if(!fogEnabledForViewer()||fogGrid==null||cam.width<=0||cam.height<=0)return true;
+  int gx=Math.max(0,Math.min(127,wx*128/cam.width));
+  int gy=Math.max(0,Math.min(79,wy*80/cam.height));
+  return (fogGrid[gy*128+gx]&255)>=180;
+ }
+ private static int itemCategoryColor(int k){
+  if(k==2||k==12||k==13||k==14||k==20)return 0xff62d8ff;
+  if(k==7||k==15||k==23)return 0xffff6b74;
+  if(k==22||k==3||k==4||k==5)return 0xffc68cff;
+  if(k==0||k==1||k==8)return 0xff66eb9c;
+  return 0xffffde73;
+ }
+ private int topControl(float x,float y){if(surface().camera.large())return -1;x/=dp;y/=dp;float w=getWidth()/dp;if(y<8||y>35)return -1;if(!surface().garden3D()&&soloActivity()!=null){if(x>w-327&&x<w-291)return 8;if(x>w-285&&x<w-243)return 7;}if(!surface().garden3D()&&!spectator()&&x>w-237&&x<w-191)return 6;if(x>w-185&&x<w-149)return 0;if(x>w-143&&x<w-82)return 1;if(x>w-76&&x<w-8)return 2;if(surface().camera.large()&&x>=152&&x<=200)return 3;if(surface().garden3D()&&surface().camera.width>=3264&&x>=206&&x<=254)return 4;return x>=8&&x<=146?5:-1;}
  private void audioButton(Canvas c){float x=getWidth()-167*dp,y=21*dp;card(c,x-18*dp,8*dp,36*dp,27*dp);p.setShader(null);p.setColor(surface().audio().enabled()?0xffb6dfcc:0xff8a999b);p.setStyle(Paint.Style.FILL);Path speaker=new Path();speaker.moveTo(x-12*dp,y-4*dp);speaker.lineTo(x-7*dp,y-4*dp);speaker.lineTo(x,y-10*dp);speaker.lineTo(x,y+10*dp);speaker.lineTo(x-7*dp,y+4*dp);speaker.lineTo(x-12*dp,y+4*dp);speaker.close();c.drawPath(speaker,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.8f*dp);if(surface().audio().enabled()){c.drawArc(x-4*dp,y-7*dp,x+9*dp,y+7*dp,-65,130,false,p);c.drawArc(x-6*dp,y-12*dp,x+15*dp,y+12*dp,-60,120,false,p);}else{c.drawLine(x+5*dp,y-5*dp,x+13*dp,y+5*dp,p);c.drawLine(x+5*dp,y+5*dp,x+13*dp,y-5*dp,p);}p.setStyle(Paint.Style.FILL);}
  @Override protected void onDraw(Canvas c){super.onDraw(c);if(GardenSession.expeditionSeats>0)return;if(data==null||data.length<209)return;View surface=surface();if(surface==null)return;left=surface.getLeft();top=surface.getTop();sw=surface.getWidth();sh=surface.getHeight();View intro=((View)getParent()).findViewById(R.id.match_intro);if(intro!=null&&intro.getVisibility()==VISIBLE)return;
   WorldCamera cam=surface().camera;fx.viewer=StaticBits.team;fx.all=spectator();fx.worldWidth=cam.width;fx.worldHeight=cam.height;fx.space(left-cam.left/cam.viewWidth*sw,top+(cam.bottom+cam.viewHeight-cam.height)/cam.viewHeight*sh,sw*cam.width/cam.viewWidth,sh*cam.height/cam.viewHeight,dp,visualTime);fx.viewportLeft=left;fx.viewportTop=top;fx.viewportWidth=sw;fx.viewportHeight=sh;c.save();c.clipRect(left,top,left+sw,top+sh);fx.draw(c,data);blackHole.draw(c,cam,left,top,sw,sh,dp,visualTime,slots.holeStart,slots.holeUntil,slots.holeAbsorbed,slots.lastHoleAbsorb);
-  for(int k=0;k<com.xenris.liquidwarsos.cloud.SnapshotItems.slots(data);k++){int at=com.xenris.liquidwarsos.cloud.SnapshotItems.offset(data,k),kind=data[at];if(kind<0||kind>=icons.length)continue;float x=xx(data[at+1]),y=yy(data[at+2]);int hp=com.xenris.liquidwarsos.cloud.SnapshotItems.hp(data,k),maxHp=com.xenris.liquidwarsos.cloud.SnapshotItems.maxHp(data,k),body=pickupRadius(hp);float rx=body*sw/cam.viewWidth,ry=body*sh/cam.viewHeight,radius=Math.min(rx,ry);if(x<left-radius||x>left+sw+radius||y<top-radius||y>top+sh+radius)continue;if(kind!=BlackHoleVisual.CLASSIC_PICKUP)fx.pickup(c,kind,x,y,radius);icon(c,kind,x,y,Math.max(dp,radius-dp));fx.devour(c,kind,x,y,rx,ry,hp,maxHp,com.xenris.liquidwarsos.cloud.SnapshotItems.leader(data,k),com.xenris.liquidwarsos.cloud.SnapshotItems.devouring(data,k),data);drawHealth(c,k,x,y-radius-9*dp);}
+  boolean fogOn=fogEnabledForViewer();
+  for(int k=0;k<com.xenris.liquidwarsos.cloud.SnapshotItems.slots(data);k++){int at=com.xenris.liquidwarsos.cloud.SnapshotItems.offset(data,k),kind=data[at];if(kind<0||kind>=icons.length)continue;if(fogOn&&!fogVisibleAt(data[at+1],data[at+2],cam))continue;float x=xx(data[at+1]),y=yy(data[at+2]);int hp=com.xenris.liquidwarsos.cloud.SnapshotItems.hp(data,k),maxHp=com.xenris.liquidwarsos.cloud.SnapshotItems.maxHp(data,k),body=pickupRadius(hp);float rx=body*sw/cam.viewWidth,ry=body*sh/cam.viewHeight,radius=Math.min(rx,ry);float visR=Math.max(12*dp,Math.min(28*dp,radius*1.28f));if(x<left-visR-12*dp||x>left+sw+visR+12*dp||y<top-visR-12*dp||y>top+sh+visR+12*dp)continue;int catCol=itemCategoryColor(kind);p.setStyle(Paint.Style.FILL);p.setColor(0xd20d1a22);c.drawCircle(x,y,visR,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.0f*dp);p.setColor(catCol);c.drawCircle(x,y,visR,p);if(kind!=BlackHoleVisual.CLASSIC_PICKUP)fx.pickup(c,kind,x,y,visR);icon(c,kind,x,y,Math.max(dp,visR-2.5f*dp));fx.devour(c,kind,x,y,rx,ry,hp,maxHp,com.xenris.liquidwarsos.cloud.SnapshotItems.leader(data,k),com.xenris.liquidwarsos.cloud.SnapshotItems.devouring(data,k),data);drawHealth(c,k,x,y-visR-9*dp);String lbl=kind<SHORT_ZH.length?(zh?SHORT_ZH[kind]:SHORT_EN[kind]):"";if(!lbl.isEmpty()){p.setTextSize(8.5f*dp);float lw=p.measureText(lbl)+8*dp;p.setStyle(Paint.Style.FILL);p.setColor(0xdc0b161e);c.drawRoundRect(x-lw/2,y+visR+1.5f*dp,x+lw/2,y+visR+13*dp,4*dp,4*dp,p);text(c,lbl,x,y+visR+10.5f*dp,8.5f,catCol);}}
   drawClassicKings(c);
+  if(fogOn&&fogBitmap!=null&&cam.width>0&&cam.height>0){
+   int sl=Math.max(0,Math.min(127,(int)Math.floor(cam.left*128f/cam.width)));
+   int sr=Math.max(sl+1,Math.min(128,(int)Math.ceil((cam.left+cam.viewWidth)*128f/cam.width)));
+   int st=Math.max(0,Math.min(79,(int)Math.floor((cam.height-cam.bottom-cam.viewHeight)*80f/cam.height)));
+   int sb=Math.max(st+1,Math.min(80,(int)Math.ceil((cam.height-cam.bottom)*80f/cam.height)));
+   c.drawBitmap(fogBitmap,new Rect(sl,st,sr,sb),new RectF(left,top,left+sw,top+sh),fogPaint);
+  }
+  drawStormAndStragglers(c,cam,fogOn);
+  drawFlankTags(c);
 
   c.restore();if(!cam.large()){
    boolean sandbox=isSandboxMode();
-   String leftText=sandbox?(BattleText.t("沙盒 · ","Sandbox · ")+itemName(modesSnap[19])):(surface().garden3D()?"3D · "+data[13+StaticBits.team]+(zh?"颗":" units"):(com.xenris.liquidwarsos.cloud.SnapshotItems.count(data)>0?(zh?"本波还剩 ":"Items left ")+com.xenris.liquidwarsos.cloud.SnapshotItems.count(data)+(zh?"件":""):(data[2]==0?(zh?"首波道具 ":"First items ")+Math.max(0,(data[1]-data[0]+999)/1000)+"s":(zh?"下一波即将出现":"Next wave ready")))+" · "+data[3]);
+   boolean noItems=modesSnap!=null&&modesSnap.length>=2&&modesSnap[0]==TacticalModes.MAGIC&&(modesSnap[1]&TacticalModes.FLAG_NO_ITEMS)!=0;
+   String leftText=sandbox?(BattleText.t("沙盒 · ","Sandbox · ")+itemName(modesSnap[19])):(surface().garden3D()?"3D · "+data[13+StaticBits.team]+(zh?"颗":" units"):noItems?(zh?"无道具模式 · ":"Pure · ")+data[3]:(com.xenris.liquidwarsos.cloud.SnapshotItems.count(data)>0?(zh?"本波还剩 ":"Items left ")+com.xenris.liquidwarsos.cloud.SnapshotItems.count(data)+(zh?"件":""):(data[2]==0?(zh?"首波道具 ":"First items ")+Math.max(0,(data[1]-data[0]+999)/1000)+"s":(zh?"下一波即将出现":"Next wave ready")))+" · "+data[3]);
    card(c,8*dp,8*dp,138*dp,27*dp);text(c,leftText,77*dp,26*dp,10,0xffdce6e1);
+   float extraX=152*dp;
+   if(!sandbox&&!spectator()&&Math.abs(netDelta3s)>=3){
+    String dt=(zh?"3秒 ":"3s ")+(netDelta3s>0?"+":"")+netDelta3s;
+    p.setTextSize(9.5f*dp);float dw=p.measureText(dt)+14*dp;
+    card(c,extraX,8*dp,dw,27*dp);text(c,dt,extraX+dw/2,26*dp,9.5f,netDelta3s>0?0xff79f0a8:0xffff8a7a);
+    extraX+=dw+6*dp;
+   }
+   if(!sandbox&&modesSnap!=null&&modesSnap.length>=12&&modesSnap[0]==TacticalModes.MAGIC&&(modesSnap[1]&TacticalModes.FLAG_TERRAIN_STORM)!=0&&modesSnap[6]>0){
+    String st=modesSnap[6]==1?((zh?"风暴 ":"Storm ")+((modesSnap[11]+999)/1000)+"s"):(zh?"风暴收缩":"Storm!");
+    p.setTextSize(9.5f*dp);float stw=p.measureText(st)+14*dp;
+    if(extraX+stw<getWidth()-334*dp){card(c,extraX,8*dp,stw,27*dp);text(c,st,extraX+stw/2,26*dp,9.5f,modesSnap[6]==2?0xffff7e6b:0xffffd27a);}
+   }
    if(sandbox){p.setStyle(Paint.Style.FILL);p.setColor(0xd02b6052);c.drawRoundRect(152*dp,8*dp,242*dp,35*dp,8*dp,8*dp,p);text(c,BattleText.t("再刷 1 个","Spawn +1"),197*dp,26*dp,10.5f,0xfff3ecc8);}
    else if(modesSnap!=null&&modesSnap.length>=26&&modesSnap[0]==TacticalModes.MAGIC&&(modesSnap[1]&TacticalModes.FLAG_GENE)!=0){
     int ownGene=modesSnap[20+StaticBits.team*6];
@@ -155,6 +240,26 @@ public final class ItemOverlay extends View {
   if(data[6]>0&&data[7]>=0&&data[7]<names.length&&!fx.hidden(data,data[8])&&data[0]-data[12]<2700){int kind=data[7],team=data[8];String title=Util.teamToNameString(getContext(),team)+(zh?" · ":" · ")+names[kind];if(kind==0)title+=" +"+data[11];if(kind==23&&data[11]>0)title+=(zh?" · 削减敌军 -":" · -")+data[11]+(zh?"颗":"");if((kind==7||kind==8)&&data[208]>0){int at=209+(data[208]-1)*9,target=data[at+7];if(target>=0&&target<6)title+=(kind==7?(zh?" · 蒸发 ":" · halved "):(zh?" · 停战 ":" · ceasefire "))+Util.teamToNameString(getContext(),target)+(kind==7&&data[11]>0?" -"+data[11]:"");}if(data[11]<0){boolean retry=(kind==3||kind==7||kind==8)&&data[147+team*10]==kind;title=names[kind]+(retry?(zh?" · 目标不可用，请重选":" · TARGET UNAVAILABLE"):(zh?" · 已被克制":" · COUNTERED"));}p.setTextSize(13*dp);float w=Math.min(getWidth()-(cam.large()?499:444)*dp,p.measureText(title)+26*dp),x=cam.large()?(255*dp+getWidth()-244*dp)/2:getWidth()/2f;card(c,x-w/2,9*dp,w,32*dp);text(c,title,x,31*dp,13,TeamPalette.color(team));}
   if(!spectator()&&!cam.large()){c.save();c.scale(dp,dp);slots.draw(c,getWidth()/dp,getHeight()/dp);c.restore();}
   if(!cam.large()){
+   com.xenris.liquidwarsos.activities.GameActivity ga=soloActivity();
+   if(!surface().garden3D()&&ga!=null){
+    boolean tp=ga.isTacticalPaused();
+    float px=getWidth()-327*dp;
+    p.setStyle(Paint.Style.FILL);p.setColor(tp?0xc87a5216:0x70182530);c.drawRoundRect(px,8*dp,px+36*dp,35*dp,8*dp,8*dp,p);
+    p.setColor(tp?0xffffe484:0xffb6dfcc);
+    if(tp){Path tri=new Path();tri.moveTo(px+14*dp,15*dp);tri.lineTo(px+25*dp,21.5f*dp);tri.lineTo(px+14*dp,28*dp);tri.close();c.drawPath(tri,p);}
+    else{c.drawRect(px+13*dp,15*dp,px+16.5f*dp,28*dp,p);c.drawRect(px+19.5f*dp,15*dp,px+23*dp,28*dp,p);}
+    float sm=ga.speedMult();
+    String sl=Math.abs(sm-Math.round(sm))<0.05f?(Math.round(sm)+"x"):(sm+"x");
+    card(c,getWidth()-285*dp,8*dp,42*dp,27*dp);
+    text(c,sl,getWidth()-264*dp,26*dp,10,Math.abs(sm-1f)>0.05f?0xffffdf8a:0xffb6dfcc);
+    if(tp){
+     String pt=zh?"战术暂停 · 可落旗布阵（点继续恢复）":"TACTICAL PAUSE · Place flags (tap play to resume)";
+     p.setTextSize(11*dp);float pw=Math.min(getWidth()-40*dp,p.measureText(pt)+26*dp);
+     p.setStyle(Paint.Style.FILL);p.setColor(0xe4292112);c.drawRoundRect(getWidth()/2f-pw/2,44*dp,getWidth()/2f+pw/2,68*dp,8*dp,8*dp,p);
+     p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f*dp);p.setColor(0xffffd86a);c.drawRoundRect(getWidth()/2f-pw/2,44*dp,getWidth()/2f+pw/2,68*dp,8*dp,8*dp,p);
+     text(c,pt,getWidth()/2f,60*dp,11,0xffffeab0);
+    }
+   }
    if(!surface().garden3D()&&!spectator()){
     String zl=cam.classicZoom>1.55f?"1.75x":cam.classicZoom>1.15f?"1.35x":"1.0x";
     card(c,getWidth()-237*dp,8*dp,46*dp,27*dp);
@@ -172,6 +277,10 @@ public final class ItemOverlay extends View {
   if(sandboxTouch){if(action==MotionEvent.ACTION_UP){sandboxTouch=false;if(isSandboxRespawn(x,y)&&isSandboxMode()){NativeInterface.spawnSandboxItem(modesSnap[19]);surface().audio().play(AudioEvents.ORDER);invalidate();}}else if(action==MotionEvent.ACTION_CANCEL)sandboxTouch=false;return true;}
   if(action==MotionEvent.ACTION_DOWN)slotTouch=surface().camera.large()?-1:slots.hit(x/dp,y/dp,getWidth()/dp,getHeight()/dp);if(slotTouch>=0){if(action==MotionEvent.ACTION_UP){int k=slotTouch;slotTouch=-1;if(slots.hit(x/dp,y/dp,getWidth()/dp,getHeight()/dp)==k)((TacticalOverlay)((View)getParent()).findViewById(R.id.tactical_overlay)).activeItem(k);}else if(action==MotionEvent.ACTION_CANCEL)slotTouch=-1;return true;}
   WorldCamera cam=surface().camera;
+  if(action==MotionEvent.ACTION_DOWN)pauseTouch=topControl(x,y)==8;
+  if(pauseTouch){if(action==MotionEvent.ACTION_UP){pauseTouch=false;if(topControl(x,y)==8){com.xenris.liquidwarsos.activities.GameActivity ga=soloActivity();if(ga!=null){performClick();ga.toggleTacticalPause();invalidate();}}}else if(action==MotionEvent.ACTION_CANCEL)pauseTouch=false;return true;}
+  if(action==MotionEvent.ACTION_DOWN)speedTouch=topControl(x,y)==7;
+  if(speedTouch){if(action==MotionEvent.ACTION_UP){speedTouch=false;if(topControl(x,y)==7){com.xenris.liquidwarsos.activities.GameActivity ga=soloActivity();if(ga!=null){performClick();ga.cycleSpeed();invalidate();}}}else if(action==MotionEvent.ACTION_CANCEL)speedTouch=false;return true;}
   if(action==MotionEvent.ACTION_DOWN)zoomTouch=topControl(x,y)==6;
   if(zoomTouch){if(action==MotionEvent.ACTION_UP){zoomTouch=false;if(topControl(x,y)==6){performClick();BattleVisualPrefs vp=new BattleVisualPrefs();vp.load(getContext().getSharedPreferences(BattleVisualPrefs.PREFS,0));vp.cycleZoom();vp.save(getContext().getSharedPreferences(BattleVisualPrefs.PREFS,0));vp.applyLive(getContext(),cam);surface().applyCamera();invalidate();}}else if(action==MotionEvent.ACTION_CANCEL)zoomTouch=false;return true;}
   if(action==MotionEvent.ACTION_DOWN)audioTouch=topControl(x,y)==0;
@@ -198,9 +307,49 @@ public final class ItemOverlay extends View {
   if(miniBitmap!=null){c.save();c.scale((cam.flip&1)!=0?-1:1,(cam.flip&2)!=0?-1:1,x+w/2,y+h/2);p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(Color.WHITE);c.drawBitmap(miniBitmap,null,new RectF(x,y,x+w,y+h),p);c.restore();}
   if(minimap!=null&&minimap.length>=5&&minimap[0]==0x4c575349)for(int k=0;k<minimap[4];k++){int at=5+k*4;if(at+3>=minimap.length)break;int t=minimap[at];float px=x+minimap[at+1]*w/cam.width,py=y+(cam.height-1-minimap[at+2])*h/cam.height;float radius=Math.min(2.4f,1.2f+(float)Math.sqrt(minimap[at+3])*.12f)*dp;p.setStyle(Paint.Style.FILL);p.setColor(0xe00c141e);c.drawCircle(px,py,radius+.7f*dp,p);p.setColor(TeamPalette.color(t));c.drawCircle(px,py,radius,p);}
   // Every actual pickup remains visible regardless of scouting or camera.
-  for(int k=0;k<com.xenris.liquidwarsos.cloud.SnapshotItems.slots(data);k++){int at=com.xenris.liquidwarsos.cloud.SnapshotItems.offset(data,k);if(data[at]<0)continue;float px=x+data[at+1]*w/cam.width,py=y+(cam.height-1-data[at+2])*h/cam.height,r=3.2f*dp;p.setStyle(Paint.Style.FILL);p.setColor(0xf0101820);c.drawCircle(px,py,r+1.3f*dp,p);p.setColor(0xffffd46a);c.drawRect(px-r*.7f,py-r*.7f,px+r*.7f,py+r*.7f,p);p.setColor(0xfffff5cb);c.drawCircle(px,py,.85f*dp,p);}
+  for(int k=0;k<com.xenris.liquidwarsos.cloud.SnapshotItems.slots(data);k++){int at=com.xenris.liquidwarsos.cloud.SnapshotItems.offset(data,k);if(data[at]<0)continue;if(fogEnabledForViewer()&&!fogVisibleAt(data[at+1],data[at+2],cam))continue;float px=x+data[at+1]*w/cam.width,py=y+(cam.height-1-data[at+2])*h/cam.height,r=3.2f*dp;p.setStyle(Paint.Style.FILL);p.setColor(0xf0101820);c.drawCircle(px,py,r+1.3f*dp,p);p.setColor(0xffffd46a);c.drawRect(px-r*.7f,py-r*.7f,px+r*.7f,py+r*.7f,p);p.setColor(0xfffff5cb);c.drawCircle(px,py,.85f*dp,p);}
   if(teleportReady()){text(c,zh?"点小地图传送 · 墙内不会消耗":"TAP MINIMAP TO TELEPORT · walls keep item",x+w/2,y-12*dp,11,0xffd7c0ff);if(data[208]>0){int e=209+(data[208]-1)*9;if(e+8<data.length&&data[e+1]==3&&data[e+2]==StaticBits.team&&data[e+8]==3&&data[0]-data[e+6]<2700){text(c,zh?"该位置不可用，请重选":"Unavailable — choose another floor point",x+w/2,y+h+18*dp,11,0xffffd093);}}}
   p.setStyle(Paint.Style.STROKE);p.setColor(0xffd2e9df);p.setStrokeWidth(1.2f*dp);c.drawRect(x+cam.left*w/cam.width,y+(cam.height-cam.bottom-cam.viewHeight)*h/cam.height,x+(cam.left+cam.viewWidth)*w/cam.width,y+(cam.height-cam.bottom)*h/cam.height,p);p.setStyle(Paint.Style.FILL);
+ }
+ private void drawStormAndStragglers(Canvas c,WorldCamera cam,boolean fogOn){
+  if(modesSnap!=null&&modesSnap.length>=12&&modesSnap[0]==TacticalModes.MAGIC&&(modesSnap[1]&TacticalModes.FLAG_TERRAIN_STORM)!=0&&modesSnap[6]>0){
+   float sx=xx(modesSnap[7]),sy=yy(modesSnap[8]),sr=modesSnap[9]*sw/Math.max(1f,cam.viewWidth);
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.4f*dp);p.setColor(modesSnap[6]==2?0xe0ff6454:0xb8ffb85c);
+   c.drawCircle(sx,sy,sr,p);
+   if(modesSnap[6]==2){
+    float tr=modesSnap[10]*sw/Math.max(1f,cam.viewWidth);
+    p.setStrokeWidth(1.2f*dp);p.setColor(0x88ffe8a6);p.setPathEffect(new DashPathEffect(new float[]{6*dp,5*dp},0));
+    c.drawCircle(sx,sy,tr,p);p.setPathEffect(null);
+   }
+  }
+  int total=data[3];if(total<120)return;
+  int myGrp=com.xenris.liquidwarsos.cloud.SnapshotItems.group(data,StaticBits.team);
+  float pulse=1f+0.25f*(float)Math.sin(android.os.SystemClock.uptimeMillis()*0.009);
+  for(int t=0;t<6;t++){
+   int sc=data[13+t];if(sc<=0)continue;
+   if(!spectator()&&com.xenris.liquidwarsos.cloud.SnapshotItems.group(data,t)==myGrp)continue;
+   if(!(sc<=30||sc*100<total*3))continue;
+   if(fx.hidden(data,t))continue;
+   int at=147+t*10;if(at+3>=data.length)continue;
+   if(fogOn&&!fogVisibleAt(data[at+2],data[at+3],cam))continue;
+   float rx=xx(data[at+2]),ry=yy(data[at+3]);
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.8f*dp);p.setColor(0xe8ff7866);
+   p.setPathEffect(new DashPathEffect(new float[]{5*dp,3*dp},0));
+   c.drawCircle(rx,ry,16*dp*pulse,p);p.setPathEffect(null);
+   text(c,(zh?"残兵 ":"")+sc,rx,ry-19*dp,9,0xffffb4a2);
+  }
+ }
+ private void drawFlankTags(Canvas c){
+  long now=android.os.SystemClock.uptimeMillis();
+  for(int i=0;i<2;i++){
+   long age=now-flankAt[i];if(flankAt[i]<=0||age<0||age>=850)continue;
+   float frac=age/850f;int alpha=Math.round((1f-frac)*255f);
+   float x=xx(Math.round(flankX[i])),y=yy(Math.round(flankY[i]))-14*dp-frac*22*dp;
+   String tag=flankTier[i]>=2?(zh?"围杀!":"CRUSH!"):(zh?"夹击!":"FLANK!");
+   p.setShadowLayer(2*dp,0,dp,(alpha<<24));
+   text(c,tag,x,y,flankTier[i]>=2?12.5f:11f,(alpha<<24)|(flankTier[i]>=2?0x00ffe066:0x00aef2d8));
+   p.clearShadowLayer();
+  }
  }
  private void drawClassicKings(Canvas c){
   if(modesSnap==null||modesSnap.length<20||modesSnap[0]!=TacticalModes.MAGIC||(modesSnap[1]&TacticalModes.FLAG_KING)==0)return;

@@ -15,6 +15,9 @@ public:
     static constexpr int FLAG_GENE          = 1 << 2;
     static constexpr int FLAG_FOG           = 1 << 3;
     static constexpr int FLAG_SANDBOX       = 1 << 4;
+    static constexpr int FLAG_NO_ITEMS      = 1 << 5;
+    static constexpr int FLAG_BALANCED_ITEMS = 1 << 6;
+    static constexpr int FLAG_ENDGAME_FAIR  = 1 << 7; // Solo/local only: preserves LAN v33 parity with 2.15 when flags==0.
 
     enum Gene {
         GENE_NONE = 0,
@@ -29,6 +32,7 @@ public:
     static constexpr int FOG_W = 128;
     static constexpr int FOG_H = 80;
     static constexpr int MAGIC = 0x4c574d31;
+    static constexpr int TELEMETRY_MAGIC = 0x4c575432;
 
     int flags = 0;
     int sandboxItem = -1;
@@ -43,9 +47,10 @@ public:
     int attrW = 0, attrH = 0;
     std::vector<uint8_t> attr;
 
-    // Shrinking storm boundary (3D island).
+    // Shrinking storm boundary (3D island & 2D classic/large).
     int stormStage = 0; // 0=off, 1=warning, 2=shrinking
     int stormX = 1632, stormY = 1024;
+    int stormStartRadius = 1320;
     int stormRadius = 1950, stormTarget = 220;
     int stormStartMs = 45000;
     int stormDurationMs = 180000;
@@ -65,6 +70,25 @@ public:
     int fogClock = -1000;
     int fogVersion = 0;
 
+    // Endgame straggler morale surrender state (solo/local FLAG_ENDGAME_FAIR).
+    std::array<int, MAX_TEAMS> stragglerSinceMs{};
+    std::array<int, MAX_TEAMS> stragglerLastScore{};
+    int routCheckMs = 0;
+    int routEventSerial = 0;
+    int routEventLoser = -1;
+    int routEventWinner = -1;
+    int routEventFlipped = 0;
+
+    // Read-only combat telemetry (flank/surround bursts & rolling 3s net conversion delta).
+    // Never consumed by simulation rules, RNG or LAN state hash.
+    static constexpr int DELTA_BUCKETS = 12; // 12 * 250ms = 3.0s
+    std::array<std::array<int, MAX_TEAMS>, DELTA_BUCKETS> deltaRing{};
+    int deltaBucket = -1;
+    int flankBucketAtMs = -10000;
+    int flankAccumTeam = -1, flankAccumX = 0, flankAccumY = 0, flankAccumCount = 0, flankAccumTier = 0;
+    int flankLastEmitMs = -10000;
+    int flankEventSerial = 0, flankEventTeam = -1, flankEventX = 0, flankEventY = 0, flankEventCount = 0, flankEventTier = 0;
+
     explicit ModesExt(int seed);
 
     void configure(State& s, int newFlags, int sandboxKind = -1);
@@ -83,6 +107,8 @@ public:
 
     void step(State& s);
     void refreshFog(const State& s, int viewer);
+    bool isVisibleTo(const State& s, int viewer, int x, int y) const;
+    void recordConversion(const State& s, int attackerTeam, int prevTeam, int x, int y);
 
     const Dot* findKing(const State& s, int team) const;
     std::vector<int> snapshot(const State& s, int viewer) const;
@@ -98,4 +124,7 @@ private:
     void applyPostConvertGenes(State& s, Dot& converted, int attackerTeam, int prevTeam);
     int currentClock(const State& s) const;
     bool enemyKingVisible(const State& s, int viewer, const Dot& king) const;
+    void advanceDeltaRing(int clk);
+    int rollingNetDelta(int team) const;
+    void stepEndgameRout(State& s, int clk);
 };

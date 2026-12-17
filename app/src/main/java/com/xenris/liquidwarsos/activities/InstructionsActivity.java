@@ -30,7 +30,7 @@ public class InstructionsActivity extends LocalizedActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Throwable ignored) {}
 
         setContentView(R.layout.instructions);
         ((android.widget.TextView)findViewById(R.id.release_attribution_text)).setText(

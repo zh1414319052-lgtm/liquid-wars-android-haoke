@@ -4,24 +4,25 @@ import android.app.*;import android.content.*;import android.graphics.*;import a
 /** Touch planning and presentation only. Authoritative routes/economy come from native snapshots. */
 public final class TacticalOverlay extends View {
  private final Paint p=new Paint(3);private final float dp;private final boolean zh;private final OrderProtocol codec=new OrderProtocol();
- private OperationsSnapshot snap;private long readAt;private int epoch=-1,orderGeneration=-1,selected=3,input=2,button=-1; // 0 tap, 1 draw, 2 legacy follow
+ private OperationsSnapshot snap;private long readAt;private int epoch=-1,orderGeneration=-1,selected=3,input=2,button=-1; // 0 tap, 1 draw, 2 follow, 3 stick, 4 flag
+ private final int[] flagX={-1,-1,-1,-1,-1},flagY={-1,-1,-1,-1,-1};private int flagCount,draggingFlag=-1;private boolean flagMoved;
  private final int[] lastBorn=new int[5],production=new int[5];
  private final ArrayList<int[]> draft=new ArrayList<>();private boolean drawing,wasFollowing,splitRequested;private int pointer=-1;private float mapLeft,mapBottom,mapW,mapH;
  private boolean tracking;private float downX,downY,fingerX,fingerY;private long sentAt;private int sentX=-1,sentY=-1;
  private final Runnable hold=()->{if(drawing&&input==0&&hasWindowFocus())startTracking();};
  private final int[] accents={0xff91e3d1,0xffffd582,0xffc3b0ff};private String hint="";private long hintUntil;
- public TacticalOverlay(Context c,AttributeSet a){super(c,a);input=c.getSharedPreferences("battle-controls",0).getInt("command-mode",2);if(input<0||input>3)input=2;dp=getResources().getDisplayMetrics().density;zh="zh".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());p.setTypeface(Typeface.createFromAsset(c.getAssets(),"fonts/NotoSansSC-Intro.ttf"));p.setFontVariationSettings("'wght' 600");setContentDescription(zh?"单指路线与分队指挥":"Route and squad commands");}
+ public TacticalOverlay(Context c,AttributeSet a){super(c,a);input=c.getSharedPreferences("battle-controls",0).getInt("command-mode",2);if(input<0||input>4)input=2;dp=getResources().getDisplayMetrics().density;zh="zh".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());p.setTypeface(Typeface.createFromAsset(c.getAssets(),"fonts/NotoSansSC-Intro.ttf"));p.setFontVariationSettings("'wght' 600");setContentDescription(zh?"单指路线、插旗与分队指挥":"Route, flag and squad commands");}
  private MyGLSurfaceView surface(){return ((View)getParent()).findViewById(R.id.mySurfaceView);}
  private ItemOverlay items(){return ((View)getParent()).findViewById(R.id.item_overlay);}
  OperationsSnapshot facts(){return snap;}
  private boolean spectator(){Activity a=DisplayFrameRate.activity(getContext());return a!=null&&a.getIntent().getBooleanExtra("spectator",false);}
  private void births(int[] data){int count=Math.min(5,data[5]);for(int i=0;i<count;i++){int born=data[(data[0]==0x4c574f32?7+data[4]:13)+i*8+6];if(data[3]!=epoch){production[i]=0;}else if(born>lastBorn[i])production[i]=born-lastBorn[i];lastBorn[i]=born;}}
- void frame(long nanos){long now=nanos/1000000;if(now-readAt>=70){readAt=now;int[] data=NativeInterface.operationsSnapshot(StaticBits.team,spectator());if(data!=null){births(data);snap=new OperationsSnapshot(data);if(epoch>=0&&epoch!=snap.epoch()){cancelDraft();splitRequested=false;selected=3;}epoch=snap.epoch();if(orderGeneration>=0&&orderGeneration!=snap.generation(StaticBits.team)){cancelDraft();splitRequested=false;selected=3;}orderGeneration=snap.generation(StaticBits.team);}}if(snap!=null){if(tracking){int total=0;for(int g=0;g<3;g++)total+=snap.raw[snap.group(StaticBits.team,g)];if(total==0)cancelDraft();else updateTracking(false);}invalidate();}}
+ void frame(long nanos){long now=nanos/1000000;if(now-readAt>=70){readAt=now;int[] data=NativeInterface.operationsSnapshot(StaticBits.team,spectator());if(data!=null){births(data);snap=new OperationsSnapshot(data);if(epoch>=0&&epoch!=snap.epoch()){cancelDraft();clearFlags(false);splitRequested=false;selected=3;}epoch=snap.epoch();if(orderGeneration>=0&&orderGeneration!=snap.generation(StaticBits.team)){cancelDraft();splitRequested=false;selected=3;}orderGeneration=snap.generation(StaticBits.team);}}if(snap!=null){if(tracking){int total=0;for(int g=0;g<3;g++)total+=snap.raw[snap.group(StaticBits.team,g)];if(total==0)cancelDraft();else updateTracking(false);}invalidate();}}
  private void note(String s){hint=s;hintUntil=android.os.SystemClock.uptimeMillis()+3500;invalidate();}
  private float baseline(){int[] d=items().facts();boolean card=d!=null&&d.length>208&&d[147+StaticBits.team*10]>0;return getHeight()-(card?114:40)*dp;}
- private float buttonWidth(){return Math.min(42*dp,(getWidth()-248*dp)/10f);}
- RectF settingsBounds(){float w=buttonWidth();return new RectF(10*dp+9*w,baseline(),10*dp+10*w-3*dp,baseline()+30*dp);}
- private int buttonAt(float x,float y){float w=buttonWidth(),left=x-10*dp;int n=(int)(left/w);return y>=baseline()&&y<=baseline()+32*dp&&left>=0&&n<10&&left-n*w<w-3*dp?n:-1;}
+ private float buttonWidth(){return Math.min(40*dp,(getWidth()-244*dp)/11f);}
+ RectF settingsBounds(){float w=buttonWidth();return new RectF(10*dp+10*w,baseline(),10*dp+11*w-3*dp,baseline()+30*dp);}
+ private int buttonAt(float x,float y){float w=buttonWidth(),left=x-10*dp;int n=(int)(left/w);return y>=baseline()&&y<=baseline()+32*dp&&left>=0&&n<11&&left-n*w<w-3*dp?n:-1;}
  private void label(Canvas c,String s,float x,float y,float size,int color){p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(color);p.setTextSize(size*dp);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);}
  private float xx(int x){MyGLSurfaceView v=surface();return v.getLeft()+v.camera.screenX(x,v.getWidth());}
  private float yy(int y){MyGLSurfaceView v=surface();return v.getTop()+v.camera.screenY(y,v.getHeight());}
@@ -64,21 +65,100 @@ public final class TacticalOverlay extends View {
    }
   }
   if(drawing&&!tracking&&!draft.isEmpty()){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.5f*dp);p.setColor(0xfff9e8af);Path path=new Path();for(int i=0;i<draft.size();i++){int[] v=draft.get(i);if(i==0)path.moveTo(xx(v[0]),yy(v[1]));else path.lineTo(xx(v[0]),yy(v[1]));}c.drawPath(path,p);}
+  if(!spectator()&&flagCount>0){drawFlags(c,t);}
   c.restore();
   if(snap.mode()==1&&!(cam.large()&&GardenSession.expeditionSeats==0)){StringBuilder score=new StringBuilder(zh?"控点 ":"CONTROL ");for(int i=0;i<6;i++)if(d[7+i]>0||i==t)score.append(i==t?(zh?"我方":"YOU"):(surface().garden3D()?(zh?"敌方":"FOE"):String.valueOf(i+1))).append(' ').append(d[7+i]).append("  ");score.append("/ ").append(d[4]);float w=Math.min(360*dp,getWidth()-30*dp);panel(c,getWidth()/2f-w/2,51*dp,w,25*dp,0xd8172730);label(c,score.toString(),getWidth()/2f,68*dp,11,0xffe7ddba);}
   if(spectator())return;
   ExpeditionOverlay exp=((View)getParent()).findViewById(R.id.expedition_overlay);
   if(exp!=null&&exp.modalOpen())return;
-  float y=baseline(),w=buttonWidth();String[] names=zh?new String[]{input==0?"点选":input==1?"画线":input==2?"跟随":"摇杆","全队","A","B","C",snap.split(t)?"重分":"分兵","合流","停止","帮助","设置"}:new String[]{input==0?"TAP":input==1?"DRAW":input==2?"FOLLOW":"STICK","ALL","A","B","C","SPLIT","MERGE","STOP","HELP","SET"};
-  boolean battleTouch=(getParent() instanceof BattleTouchLayout&&((BattleTouchLayout)getParent()).isBattleTouching())||drawing;
+  float y=baseline(),w=buttonWidth();String[] names=zh?new String[]{input==0?"点选":input==1?"画线":input==2?"跟随":input==3?"摇杆":"插旗","全队","A","B","C",snap.split(t)?"重分":"分兵","合流","阵型","停止","帮助","设置"}:new String[]{input==0?"TAP":input==1?"DRAW":input==2?"FOLLOW":input==3?"STICK":"FLAG","ALL","A","B","C","SPLIT","MERGE","FORM","STOP","HELP","SET"};
+  boolean battleTouch=(getParent() instanceof BattleTouchLayout&&((BattleTouchLayout)getParent()).isBattleTouching())||drawing||draggingFlag>=0;
   boolean fadeBar=battleTouch&&BattleVisualPrefs.isHudAutoFade(getContext());
-  for(int i=0;i<names.length;i++){boolean chosen=i==0||(selected<3&&i==selected+2)||(i==1&&selected==3);int bgColor=chosen?0x90285047:0x6614242e;int fgColor=i==7?0xffffae9e:0xffe1ece7;if(fadeBar){bgColor=(bgColor&0xffffff)|(((bgColor>>>24)*28/100)<<24);fgColor=(fgColor&0xffffff)|(((fgColor>>>24)*34/100)<<24);}panel(c,10*dp+i*w,y,w-3*dp,30*dp,bgColor);label(c,names[i],10*dp+(i+.5f)*w-1.5f*dp,y+20*dp,10,fgColor);}
-  String status=input==2?(zh?"按住跟随 · 支持五指，松手追点":"Hold to guide · five fingers supported"):(input==1?(zh?"划线后松手执行 · 再次下令替换路线":"Draw and release · new order replaces route"):(zh?"点选目的地 · 长按拖动跟随 · 松手继续":"Tap destination · hold/drag to follow · release to keep"));
+  for(int i=0;i<names.length;i++){boolean chosen=i==0||(i==7&&flagCount>=2)||(selected<3&&i==selected+2)||(i==1&&selected==3);int bgColor=chosen?0x90285047:0x6614242e;int fgColor=i==8?0xffffae9e:0xffe1ece7;if(fadeBar){bgColor=(bgColor&0xffffff)|(((bgColor>>>24)*28/100)<<24);fgColor=(fgColor&0xffffff)|(((fgColor>>>24)*34/100)<<24);}panel(c,10*dp+i*w,y,w-3*dp,30*dp,bgColor);label(c,names[i],10*dp+(i+.5f)*w-1.5f*dp,y+20*dp,9.5f,fgColor);}
+  String status=input==4?(zh?"插旗模式：轻点落旗/再点移除，拖动微调（最多5面）":"Flag mode: tap to place/remove, drag to move (up to 5)"):input==2?(zh?"按住跟随 · 支持五指，松手追点":"Hold to guide · five fingers supported"):(input==1?(zh?"划线后松手执行 · 再次下令替换路线":"Draw and release · new order replaces route"):(zh?"点选目的地 · 长按拖动跟随 · 松手继续":"Tap destination · hold/drag to follow · release to keep"));
   if(selected<3){int a=snap.group(t,selected);String[] states=zh?new String[]{"待命","执行中","已到达","道路受阻","目标无效"}:new String[]{"IDLE","MOVING","ARRIVED","BLOCKED","INVALID"};status=(char)('A'+selected)+" · "+d[a]+(zh?"颗 · ":" units · ")+states[Math.max(0,Math.min(4,d[a+5]))]+(d[a+7]>1?" · "+(d[a+6]+1)+"/"+d[a+7]:"")+(d[a+4]!=0?(zh?" · 已停止":" · STOPPED"):"");}
   if(selected==3){boolean blocked=false,holding=false;for(int g=0;g<3;g++){int a=snap.group(t,g);if(d[a]>0&&d[a+3]!=0){blocked|=d[a+5]==3;holding|=d[a+4]!=0;}}if(blocked)status=zh?"道路受阻 · 点选新目标，或切换跟随":"BLOCKED · Set a new target or switch to FOLLOW";else if(holding)status=zh?"全队 · 已停止":"ALL · STOPPED";}
   if(snap.feedback(t)>=3)status=zh?"路线不可达或目标在墙内 · 已保留上一条命令":"Unreachable route · previous order retained";
   if(android.os.SystemClock.uptimeMillis()<hintUntil)status=hint;if(tracking)status=zh?"正在跟随手指 · 松手保留目标":"Following finger · release keeps target";
-  if(tracking||snap.feedback(t)>=3||android.os.SystemClock.uptimeMillis()<hintUntil)drawStatus(c,status,10*dp+4.5f*w,y,9*w-3*dp);
+  if(tracking||snap.feedback(t)>=3||android.os.SystemClock.uptimeMillis()<hintUntil)drawStatus(c,status,10*dp+5f*w,y,10*w-3*dp);
+ }
+ private void drawFlags(Canvas c,int team){
+  int col=TeamPalette.color(team);
+  if(flagCount>=2){
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f*dp);p.setColor((col&0xffffff)|0x78000000);
+   p.setPathEffect(new DashPathEffect(new float[]{6*dp,4*dp},0));
+   for(int i=0;i<flagCount;i++){int j=(i+1)%flagCount;c.drawLine(xx(flagX[i]),yy(flagY[i]),xx(flagX[j]),yy(flagY[j]),p);}
+   p.setPathEffect(null);
+  }
+  for(int i=0;i<flagCount;i++){
+   float fx=xx(flagX[i]),fy=yy(flagY[i]);
+   p.setStyle(Paint.Style.FILL);p.setColor(0xb8102028);c.drawCircle(fx,fy,11*dp,p);
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.8f*dp);p.setColor(0xffffe27a);c.drawCircle(fx,fy,11*dp,p);
+   p.setColor(0xfff5f8f5);p.setStrokeWidth(1.8f*dp);c.drawLine(fx-2*dp,fy+4*dp,fx-2*dp,fy-14*dp,p);
+   Path pen=new Path();pen.moveTo(fx-2*dp,fy-14*dp);pen.lineTo(fx+10*dp,fy-9.5f*dp);pen.lineTo(fx-2*dp,fy-5*dp);pen.close();
+   p.setStyle(Paint.Style.FILL);p.setColor(col);c.drawPath(pen,p);
+   label(c,String.valueOf(i+1),fx,fy+4*dp,10,0xfffff6d6);
+  }
+ }
+ private int hitFlag(float sx,float sy){
+  float best=26*dp;int idx=-1;
+  for(int i=0;i<flagCount;i++){float d=(float)Math.hypot(sx-xx(flagX[i]),sy-yy(flagY[i]));if(d<=best){best=d;idx=i;}}
+  return idx;
+ }
+ private void commitFlags(){
+  MyGLSurfaceView v=surface();if(v==null)return;
+  short[] xs=new short[5],ys=new short[5];Arrays.fill(xs,(short)-1);Arrays.fill(ys,(short)-1);
+  for(int i=0;i<flagCount;i++){xs[i]=(short)flagX[i];ys[i]=(short)flagY[i];}
+  v.controls(xs,ys);
+  ItemOverlay io=items();if(io!=null)io.noteTargets(xs,ys);
+  invalidate();
+ }
+ private void clearFlags(boolean submit){
+  flagCount=0;draggingFlag=-1;Arrays.fill(flagX,-1);Arrays.fill(flagY,-1);
+  if(submit){ItemOverlay io=items();if(io!=null)io.resetControl();}
+ }
+ private void showFormationDialog(){
+  String[] opts=zh?new String[]{"合兵突击（1旗）","两翼钳形（2旗）","半月凹阵（3旗）","清除全部旗帜"}:new String[]{"Merge (1 flag)","Pincer (2 flags)","Concave Arc (3 flags)","Clear flags"};
+  LinearLayout box=new LinearLayout(getContext());box.setOrientation(LinearLayout.VERTICAL);int pad=(int)(14*dp);box.setPadding(pad,pad/2,pad,pad/2);
+  AlertDialog[] holder=new AlertDialog[1];
+  for(int i=0;i<opts.length;i++){
+   final int choice=i;
+   Button b=new Button(getContext());b.setAllCaps(false);b.setTypeface(p.getTypeface());b.setText(opts[i]);b.setTextSize(14);
+   b.setTextColor(i==3?0xffffae9e:0xffe8f2ec);b.setMinHeight((int)(46*dp));
+   b.setOnClickListener(v->{if(holder[0]!=null)holder[0].dismiss();applyFormation(choice);});
+   box.addView(b);
+  }
+  TextView title=new TextView(getContext());title.setTypeface(p.getTypeface());title.setTextSize(17);title.setTextColor(0xfff5e6ba);title.setPadding(pad,pad,pad,pad/2);title.setText(zh?"单手预设阵型（可暂停时布阵）":"Preset formations (works while paused)");
+  AlertDialog d=new AlertDialog.Builder(getContext()).setCustomTitle(title).setView(box).setNegativeButton(zh?"取消":"Cancel",null).create();
+  holder[0]=d;d.show();if(d.getButton(-2)!=null){d.getButton(-2).setTypeface(p.getTypeface());d.getButton(-2).setTextColor(0xffa9d8c5);}
+ }
+ private void applyFormation(int choice){
+  if(choice==3){clearFlags(true);note(zh?"已清除全部旗帜":"All flags cleared");return;}
+  MyGLSurfaceView v=surface();ItemOverlay io=items();if(v==null||io==null)return;
+  int[] d=io.facts();int W=v.camera.width,H=v.camera.height;
+  float ox=W*0.5f,oy=H*0.5f,tx=W*0.5f,ty=H*0.5f;
+  if(d!=null&&d.length>=207){
+   int own=147+StaticBits.team*10;if(d[own+9]>0){ox=d[own+2];oy=d[own+3];}
+   int bestDist=Integer.MAX_VALUE;int myGrp=d[own+8];
+   for(int t=0;t<6;t++){int at=147+t*10;if(t==StaticBits.team||d[at+9]<=0||d[at+8]==myGrp)continue;int dx=d[at+2]-Math.round(ox),dy=d[at+3]-Math.round(oy);int dd=dx*dx+dy*dy;if(dd<bestDist){bestDist=dd;tx=d[at+2];ty=d[at+3];}}
+  }
+  if(flagCount>0){tx=flagX[0];ty=flagY[0];}
+  float dx=tx-ox,dy=ty-oy,len=(float)Math.hypot(dx,dy);
+  float fx=len>1f?dx/len:1f,fy=len>1f?dy/len:0f,px=-fy,py=fx;
+  float spread=Math.max(52f,Math.min(W,H)*0.18f);
+  clearFlags(false);
+  if(choice==0){addFlagClamped(tx,ty,W,H);note(zh?"已部署合兵突击（1旗）":"Merge formation (1 flag)");}
+  else if(choice==1){addFlagClamped(tx+px*spread,ty+py*spread,W,H);addFlagClamped(tx-px*spread,ty-py*spread,W,H);note(zh?"已部署两翼钳形（2旗）":"Pincer formation (2 flags)");}
+  else{addFlagClamped(tx-fx*spread*0.55f+px*spread*1.05f,ty-fy*spread*0.55f+py*spread*1.05f,W,H);addFlagClamped(tx-fx*spread*0.85f,ty-fy*spread*0.85f,W,H);addFlagClamped(tx-fx*spread*0.55f-px*spread*1.05f,ty-fy*spread*0.55f-py*spread*1.05f,W,H);note(zh?"已部署半月凹阵（3旗）":"Concave arc (3 flags)");}
+  input=4;getContext().getSharedPreferences("battle-controls",0).edit().putInt("command-mode",4).apply();
+  ((JoystickOverlay)((View)getParent()).findViewById(R.id.joystick_overlay)).modeChanged();
+  commitFlags();
+ }
+ private void addFlagClamped(float x,float y,int W,int H){
+  if(flagCount>=5)return;
+  flagX[flagCount]=Math.max(12,Math.min(W-13,Math.round(x)));
+  flagY[flagCount]=Math.max(12,Math.min(H-13,Math.round(y)));
+  flagCount++;
  }
  private void drawStatus(Canvas c,String status,float center,float bottom,float maxWidth){
   float padding=9*dp;
@@ -109,19 +189,21 @@ public final class TacticalOverlay extends View {
  private void command(int op){if(snap==null)return;send(codec.packet(op,selected,snap.generation(StaticBits.team),null,0));}
  private void chooseButton(int n){
   int[] current=NativeInterface.operationsSnapshot(StaticBits.team,spectator());if(current!=null)snap=new OperationsSnapshot(current);
-  if(n==0){input=(input+1)%4;getContext().getSharedPreferences("battle-controls",0).edit().putInt("command-mode",input).apply();cancelDraft();((JoystickOverlay)((View)getParent()).findViewById(R.id.joystick_overlay)).modeChanged();surface().camera.endTouch();note(input==3?(zh?"左右摇杆移动跟随触点 · 帮助右侧设置可调大小、位置、灵敏度":"Either stick moves the follow point · Settings for size, position and sensitivity"):input==2?(zh?"跟随模式：按住或五指指挥":"Follow: hold or use multiple fingers"):(zh?"单指下令，松手后继续":"One-finger orders continue after release"));}
+  if(n==0){input=(input+1)%5;getContext().getSharedPreferences("battle-controls",0).edit().putInt("command-mode",input).apply();cancelDraft();((JoystickOverlay)((View)getParent()).findViewById(R.id.joystick_overlay)).modeChanged();surface().camera.endTouch();note(input==4?(zh?"插旗模式：轻点落旗/再点移除，拖动微调，最多5面均分兵力":"Flag mode: tap to place/remove, drag to move (up to 5)"):input==3?(zh?"左右摇杆移动跟随触点 · 帮助右侧设置可调大小、位置、灵敏度":"Either stick moves the follow point · Settings for size, position and sensitivity"):input==2?(zh?"跟随模式：按住或五指指挥":"Follow: hold or use multiple fingers"):(zh?"单指下令，松手后继续":"One-finger orders continue after release"));}
   else if(n==1)selected=3;else if(n>=2&&n<=4){if(!snap.split(StaticBits.team)&&!splitRequested){note(zh?"先点“分兵”，分为主力与两支小队":"Tap SPLIT to create three persistent squads");return;}selected=n-2;}
   else if(n==5){command(OrderProtocol.SPLIT);splitRequested=true;selected=0;note(zh?"A约一半，B/C各约四分之一；分别选队下令":"A half; B/C quarter each. Select a squad to order.");}
-  else if(n==6){command(OrderProtocol.MERGE);splitRequested=false;selected=3;note(zh?"各队向A主力合流":"Regrouping on the main force");}
-  else if(n==7){cancelDraft();((JoystickOverlay)((View)getParent()).findViewById(R.id.joystick_overlay)).clear();command(OrderProtocol.STOP);note(zh?"已停止所选队伍，敌人仍可攻击":"Selected force stopped; enemies can still attack");}
-  else if(n==8)help();else if(n==9)((JoystickOverlay)((View)getParent()).findViewById(R.id.joystick_overlay)).startEdit();invalidate();
+  else if(n==6){clearFlags(false);command(OrderProtocol.MERGE);splitRequested=false;selected=3;note(zh?"各队向A主力合流":"Regrouping on the main force");}
+  else if(n==7){showFormationDialog();}
+  else if(n==8){cancelDraft();clearFlags(true);((JoystickOverlay)((View)getParent()).findViewById(R.id.joystick_overlay)).clear();command(OrderProtocol.STOP);note(zh?"已停止所选队伍，敌人仍可攻击":"Selected force stopped; enemies can still attack");}
+  else if(n==9)help();else if(n==10)((JoystickOverlay)((View)getParent()).findViewById(R.id.joystick_overlay)).startEdit();invalidate();
  }
  int[] selectedPosition(){if(snap==null||selected>=3)return null;int a=snap.group(StaticBits.team,selected);return snap.raw[a]>0?new int[]{snap.raw[a+1],snap.raw[a+2]}:null;}
  int selectedGroup(){return selected;}
  boolean joystickEnabled(){return input==3;}
  boolean followEnabled(){return input==2;}
+ boolean flagEnabled(){return input==4;}
  boolean isHudButton(float x,float y){return !spectator()&&snap!=null&&buttonAt(x,y)>=0;}
- void onMultiTouchTakeover(){cancelDraft();button=-1;selected=3;invalidate();}
+ void onMultiTouchTakeover(){cancelDraft();clearFlags(false);button=-1;selected=3;invalidate();}
  float controlsTop(){return baseline();}
  void joystickAt(int x,int y){
   if(snap==null)return;surface().camera.endTouch();
@@ -131,7 +213,7 @@ public final class TacticalOverlay extends View {
  }
  void cancelForModal(){if(getParent() instanceof BattleTouchLayout)((BattleTouchLayout)getParent()).cancelMultiTouch();cancelDraft();((JoystickOverlay)((View)getParent()).findViewById(R.id.joystick_overlay)).cancelForModal();surface().camera.endTouch();}
  void orderAt(int x,int y){if(joystickEnabled()){note(zh?"摇杆模式请用摇杆移动触点":"Use a stick to move the follow point");return;}if(snap==null)return;for(short[][] packet:codec.route(selected,snap.generation(StaticBits.team),Collections.singletonList(new int[]{x,y})))send(packet);}
- private void help(){if(GardenSession.expeditionSeats>0){((ExpeditionOverlay)((View)getParent()).findViewById(R.id.expedition_overlay)).guide();return;}TextView text=new TextView(getContext());text.setPadding((int)(22*dp),(int)(18*dp),(int)(22*dp),(int)(18*dp));text.setTypeface(p.getTypeface());text.setTextSize(15);text.setText(zh?"多指平均分兵：所有模式下按下两至五指立即按 1/N 均等分流（五指即各 20% 且互不交叉），抬指即时合拢，松手保留最后落点。\n视野与手感：2D 经典图顶栏和“设置”支持 1.0x/1.35x/1.75x 画幅缩放、粒子大小（标准/大颗/超大）、指尖防遮挡偏移与指挥自动半隐底栏。\n摇杆：左下切换为摇杆后，单指只能用左右摇杆移动原跟随触点，地图单指点按不会指挥粒子；按下两至五指立即均等分兵。帮助右侧设置可调整并保存大小、灵敏度和两侧位置。\n点选：轻点目的地自动寻路；长按或拖动实时跟随手指，松手保留目标。切画线可手绘绕行路线。\n分兵：A为主力，B/C是两支小队。先选队，再点选或画线；其他队保留命令。合流回到A，停止清除当前路线。\n据点：圈内驻留约4秒占领；夺敌点先中立化。敌我争夺时停止进度与收益。每2秒固定产液，产兵达到初始兵力2倍后停止；空位不足不会补发。\n占领方每秒得1控点分，盟友共享胜利，180分或歼灭获胜。暂停不计时；回溯清空据点、积分和路线。":"BALANCED MULTI-FINGER SPLIT: Pressing 2-5 fingers divides your army evenly (20% each with 5 fingers) into clean non-crossing streams in any mode; lifting fingers together preserves all split targets.\nVISIBILITY & FEEL: Classic 2D top bar and Settings support 1.0x/1.35x/1.75x zoom, particle size (Normal/Large/XL), upward finger offset, and auto-fading bottom bar while commanding.\nSTICK: Single finger moves the follow point via either pad; pressing 2-5 fingers splits evenly. Settings saves pad size, position and sensitivity.\nTAP / DRAW: Tap for routed destinations, hold/drag to guide directly, or switch to DRAW for custom paths. SPLIT creates A (half) and B/C (quarters).\nCONQUEST: Hold a site for ~4 seconds to capture; 180 control points or elimination wins. Rewind clears sites, score and orders.");ScrollView scroll=new ScrollView(getContext());scroll.addView(text);AlertDialog dialog=new AlertDialog.Builder(getContext()).setView(scroll).setPositiveButton(zh?"返回战场":"Return",null).create();dialog.show();dialog.getButton(-1).setTypeface(p.getTypeface());}
+ private void help(){if(GardenSession.expeditionSeats>0){((ExpeditionOverlay)((View)getParent()).findViewById(R.id.expedition_overlay)).guide();return;}TextView text=new TextView(getContext());text.setPadding((int)(22*dp),(int)(18*dp),(int)(22*dp),(int)(18*dp));text.setTypeface(p.getTypeface());text.setTextSize(15);text.setText(zh?"【核心吞噬规则 · 非 1:1 互换】\n每接触敌方 4 次造成 3 点伤害，血量归零即转化为己方（带一半初始血量）；同时后排贴近友军的液滴会持续为前排伤兵缓慢回血（每步约 4% 概率）。因此「宽弧面 / 多面包抄」远胜直冲硬碰，少打多也能靠凹阵翻盘！\n\n【单手插旗与预设阵型（v2.16）】\n• 插旗：左下切至「插旗」，轻点地图落旗（最多 5 面持久驻守、按功率图实时均分兵力），拖动可微调，轻点已有旗帜可移除。\n• 阵型：点底栏「阵型」一键部署合兵（1旗）、两翼钳形（2旗）、半月凹阵（3旗）或清旗。\n• 倍速与战术暂停（单机 2D）：顶栏支持 0.5x / 1x / 1.5x / 2x 调速与暂停键；暂停期间仍可落旗布阵，联机房锁定 1x。\n\n【多指平均分兵与残局优化】\n• 任意模式下按下 2–5 指即按 1/N 均等分流，松手保留落点。\n• 残局防偷大招：单机对局中兵力低于全场 5% 的极小残兵无法抢夺冻结/蒸发/黑洞/回溯/无敌；低于 1.5% 且 ≤40 颗持续 10 秒无增长将自动士气溃散归降。\n\n【据点、迷雾与风暴】\n• 据点：驻留约 4 秒占领，每 2 秒产兵（上限初始 2 倍），180 控点分或歼灭获胜。\n• 2D 开局可选「战争迷雾」「风暴收缩圈」及三档道具模式（标准 / 平衡竞技 / 无道具纯净）。":"[CAPTURE RULE · NOT 1:1 TRADE]\nEvery 4 hostile contacts deal 3 HP; at 0 HP a droplet converts with half HP. Trailing allies adjacent to damaged teammates continuously heal them (~4% per step). A wider concave arc or multi-side flank beats raw straight-line numbers!\n\n[ONE-HAND FLAGS & FORMATIONS (v2.16)]\n• FLAG mode: tap to drop up to 5 persistent balanced-split flags, drag to move, tap an existing flag to remove.\n• FORM: one-tap Merge (1), Pincer (2), Concave Arc (3), or Clear.\n• SPEED & TACTICAL PAUSE (solo 2D): 0.5x / 1x / 1.5x / 2x plus pause; you can place flags while paused. LAN stays locked at 1x.\n\n[MULTI-FINGER & ENDGAME]\n• Pressing 2–5 fingers divides evenly (1/N) in any mode.\n• Tiny stragglers (<5% in solo) cannot steal high-swing ultimates; <1.5% & <=40 dots sustained 10s without growth automatically rout.\n\n[CONQUEST, FOG & STORM]\n• Hold a site ~4s to capture (+troops every 2s, 180 points wins).\n• 2D setup supports optional Fog of War, Storm Ring, and 3 item modes (Standard / Balanced / No Items).");ScrollView scroll=new ScrollView(getContext());scroll.addView(text);AlertDialog dialog=new AlertDialog.Builder(getContext()).setView(scroll).setPositiveButton(zh?"返回战场":"Return",null).create();dialog.show();dialog.getButton(-1).setTypeface(p.getTypeface());}
  private int[] point(float x,float y){MyGLSurfaceView v=surface();float adjY=TouchTargets.applyVerticalOffset(y-v.getTop(),v.getHeight());int wx=Math.round(mapLeft+(x-v.getLeft())/v.getWidth()*mapW),wy=Math.round(mapBottom+(1-adjY/v.getHeight())*mapH);return new int[]{Math.max(0,Math.min(v.camera.width-1,wx)),Math.max(0,Math.min(v.camera.height-1,wy))};}
  private void cancelDraft(){removeCallbacks(hold);if(drawing&&!tracking){surface().camera.following=wasFollowing;surface().camera.resetSmoothing();}drawing=tracking=false;pointer=-1;draft.clear();}
  @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(!focus){cancelDraft();button=-1;}}
@@ -140,9 +222,34 @@ public final class TacticalOverlay extends View {
   if(action==MotionEvent.ACTION_DOWN){button=buttonAt(x,y);if(button>=0)return true;
    if(input==2||input==3||items().blocksTactical(x,y))return false;
    MyGLSurfaceView v=surface();if(x<v.getLeft()||x>=v.getRight()||y<v.getTop()||y>=v.getBottom())return false;int total=0;for(int g=0;g<3;g++)total+=snap.raw[snap.group(StaticBits.team,g)];if(total==0)return false;
+   if(input==4){
+    mapLeft=v.camera.left;mapBottom=v.camera.bottom;mapW=v.camera.viewWidth;mapH=v.camera.viewHeight;
+    pointer=e.getPointerId(0);downX=x;downY=y;
+    int hit=hitFlag(x,y);
+    if(hit>=0){draggingFlag=hit;flagMoved=false;}
+    else{
+     int[] pt=point(x,y);
+     if(flagCount<5){flagX[flagCount]=pt[0];flagY[flagCount]=pt[1];draggingFlag=flagCount++;}
+     else{int near=0;float bd=Float.MAX_VALUE;for(int i=0;i<flagCount;i++){float dd=(float)Math.hypot(x-xx(flagX[i]),y-yy(flagY[i]));if(dd<bd){bd=dd;near=i;}}flagX[near]=pt[0];flagY[near]=pt[1];draggingFlag=near;}
+     flagMoved=true;commitFlags();
+    }
+    invalidate();return true;
+   }
    v.camera.endTouch();wasFollowing=v.camera.following;v.camera.following=false;mapLeft=v.camera.left;mapBottom=v.camera.bottom;mapW=v.camera.viewWidth;mapH=v.camera.viewHeight;drawing=true;pointer=e.getPointerId(0);draft.clear();draft.add(point(x,y));downX=fingerX=x;downY=fingerY=y;if(input==0)postDelayed(hold,180);return true;
   }
   if(button>=0){if(action==MotionEvent.ACTION_UP){int b=button;button=-1;if(buttonAt(x,y)==b){performClick();chooseButton(b);}}else if(action==MotionEvent.ACTION_CANCEL)button=-1;return true;}
+  if(draggingFlag>=0){
+   if(action==MotionEvent.ACTION_CANCEL||action==MotionEvent.ACTION_POINTER_DOWN){draggingFlag=-1;pointer=-1;return true;}
+   int idx=e.findPointerIndex(pointer);if(idx<0){draggingFlag=-1;pointer=-1;return true;}
+   float fx=e.getX(idx),fy=e.getY(idx);
+   if(action==MotionEvent.ACTION_MOVE&&(flagMoved||Math.hypot(fx-downX,fy-downY)>8*dp)){
+    flagMoved=true;int[] pt=point(fx,fy);flagX[draggingFlag]=pt[0];flagY[draggingFlag]=pt[1];commitFlags();
+   }else if(action==MotionEvent.ACTION_UP){
+    if(!flagMoved&&draggingFlag<flagCount){for(int i=draggingFlag;i<flagCount-1;i++){flagX[i]=flagX[i+1];flagY[i]=flagY[i+1];}flagCount--;flagX[flagCount]=-1;flagY[flagCount]=-1;commitFlags();}
+    draggingFlag=-1;pointer=-1;
+   }
+   invalidate();return true;
+  }
   if(!drawing)return false;
   if(action==MotionEvent.ACTION_CANCEL||action==MotionEvent.ACTION_POINTER_DOWN){cancelDraft();return true;}
   int index=e.findPointerIndex(pointer);if(index<0){cancelDraft();return true;}fingerX=e.getX(index);fingerY=e.getY(index);int[] next=point(fingerX,fingerY);

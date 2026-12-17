@@ -54,10 +54,11 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Throwable ignored) {}
         setContentView(R.layout.single_game_setup);
         StaticBits.init();
         if(largeMode()){StaticBits.map=50;((TextView)findViewById(R.id.setup_title)).setText(R.string.large_map_mode);((TextView)findViewById(R.id.setup_hint)).setText(R.string.large_map_hint);((TextView)findViewById(R.id.map_count_hint)).setText(R.string.large_map_hint);}
+        else if(getIntent().getIntExtra("presetOperationsMode",-1)==1){((TextView)findViewById(R.id.setup_title)).setText(R.string.menu_conquest_title);((TextView)findViewById(R.id.setup_hint)).setText(com.xenris.liquidwarsos.BattleText.t("占领据点持续产兵，控点达 180 分或歼灭获胜","Hold sites to grow troops; 180 control points or elimination wins"));}
         refreshMapImage();
         initSpinners();
         com.xenris.liquidwarsos.SetupPreferences.restore(this,largeMode());
@@ -109,6 +110,64 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
             com.xenris.liquidwarsos.TacticalModes.saveClassicFlags(this, classicModeFlags);
         });
         box.addView(cbGene);
+
+        android.widget.CheckBox cbFog = new android.widget.CheckBox(this);
+        cbFog.setTypeface(font);
+        cbFog.setTextSize(12.5f);
+        cbFog.setTextColor(0xffe1ece7);
+        cbFog.setText(com.xenris.liquidwarsos.BattleText.t("2D 战争迷雾 · 视野外笼罩暗雾，强化侦察与伏击", "2D Fog of War · Shrouds unseen enemies & items"));
+        cbFog.setChecked((classicModeFlags & com.xenris.liquidwarsos.TacticalModes.FLAG_FOG) != 0);
+        cbFog.setOnCheckedChangeListener((b, c) -> {
+            if (c) classicModeFlags |= com.xenris.liquidwarsos.TacticalModes.FLAG_FOG;
+            else classicModeFlags &= ~com.xenris.liquidwarsos.TacticalModes.FLAG_FOG;
+            com.xenris.liquidwarsos.TacticalModes.saveClassicFlags(this, classicModeFlags);
+        });
+        box.addView(cbFog);
+
+        android.widget.CheckBox cbStorm = new android.widget.CheckBox(this);
+        cbStorm.setTypeface(font);
+        cbStorm.setTextSize(12.5f);
+        cbStorm.setTextColor(0xffe1ece7);
+        cbStorm.setText(com.xenris.liquidwarsos.BattleText.t("风暴收缩圈 · 开局 30 秒后向随机安全区收缩", "Shrinking Storm Ring · Closes after 30s into safe zone"));
+        cbStorm.setChecked((classicModeFlags & com.xenris.liquidwarsos.TacticalModes.FLAG_TERRAIN_STORM) != 0);
+        cbStorm.setOnCheckedChangeListener((b, c) -> {
+            if (c) classicModeFlags |= com.xenris.liquidwarsos.TacticalModes.FLAG_TERRAIN_STORM;
+            else classicModeFlags &= ~com.xenris.liquidwarsos.TacticalModes.FLAG_TERRAIN_STORM;
+            com.xenris.liquidwarsos.TacticalModes.saveClassicFlags(this, classicModeFlags);
+        });
+        box.addView(cbStorm);
+
+        android.widget.TextView itemLbl = new android.widget.TextView(this);
+        itemLbl.setTypeface(font);
+        itemLbl.setTextSize(11.5f);
+        itemLbl.setTextColor(0xffb5d2c8);
+        itemLbl.setPadding(Math.round(4 * dp), Math.round(6 * dp), 0, Math.round(2 * dp));
+        itemLbl.setText(com.xenris.liquidwarsos.BattleText.t("道具模式", "Item Mode"));
+        box.addView(itemLbl);
+
+        Spinner itemSpinner = new Spinner(this, Spinner.MODE_DIALOG);
+        itemSpinner.setBackgroundResource(R.drawable.ui_panel);
+        String[] itemOpts = new String[]{
+                com.xenris.liquidwarsos.BattleText.t("标准全道具（默认）", "Standard (All items)"),
+                com.xenris.liquidwarsos.BattleText.t("平衡竞技（禁蒸发与回溯）", "Balanced (No Evap/Rewind)"),
+                com.xenris.liquidwarsos.BattleText.t("无道具纯净对抗", "No Items (Pure)")
+        };
+        ArrayAdapter<String> itemAd = new ArrayAdapter<>(this, R.layout.ui_spinner_item, itemOpts);
+        itemAd.setDropDownViewResource(R.layout.ui_spinner_dropdown_item);
+        itemSpinner.setAdapter(itemAd);
+        int initItemSel = (classicModeFlags & com.xenris.liquidwarsos.TacticalModes.FLAG_NO_ITEMS) != 0 ? 2
+                : ((classicModeFlags & com.xenris.liquidwarsos.TacticalModes.FLAG_BALANCED_ITEMS) != 0 ? 1 : 0);
+        itemSpinner.setSelection(initItemSel);
+        itemSpinner.setOnItemSelectedListener(new OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+                classicModeFlags &= ~(com.xenris.liquidwarsos.TacticalModes.FLAG_NO_ITEMS | com.xenris.liquidwarsos.TacticalModes.FLAG_BALANCED_ITEMS);
+                if (pos == 1) classicModeFlags |= com.xenris.liquidwarsos.TacticalModes.FLAG_BALANCED_ITEMS;
+                else if (pos == 2) classicModeFlags |= com.xenris.liquidwarsos.TacticalModes.FLAG_NO_ITEMS;
+                com.xenris.liquidwarsos.TacticalModes.saveClassicFlags(SinglePlayerGameSetupActivity.this, classicModeFlags);
+            }
+            @Override public void onNothingSelected(AdapterView<?> p) {}
+        });
+        box.addView(itemSpinner, new android.widget.LinearLayout.LayoutParams(-1, Math.round(42 * dp)));
 
         container.addView(box);
     }

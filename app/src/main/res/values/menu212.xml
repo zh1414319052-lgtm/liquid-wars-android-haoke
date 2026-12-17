@@ -4,8 +4,13 @@
     <item type="id" name="menu_bluetooth"/><item type="id" name="menu_notes"/>
     <item type="id" name="menu_help"/><item type="id" name="notes_close"/>
     <item type="id" name="garden_trial"/><item type="id" name="support_game"/>
+    <item type="id" name="menu_conquest"/><item type="id" name="menu_sandbox"/>
     <string name="menu_choose_mode">Choose a mode</string>
     <string name="menu_classic_desc">Classic particle battles</string>
+    <string name="menu_conquest_title">Conquest</string>
+    <string name="menu_conquest_desc">Capture sites &amp; produce</string>
+    <string name="menu_sandbox_title">Item sandbox</string>
+    <string name="menu_sandbox_desc">Test all 23 items</string>
     <string name="menu_garden_title">3D mode</string>
     <string name="menu_garden_desc">Still being improved</string>
     <string name="menu_large_desc">A larger battlefield</string>
@@ -16,7 +21,7 @@
     <string name="notes_close">Close</string>
     <string name="notes_first_only">Shown once for this version. Reopen from “What’s new”.</string>
     <string name="notes_changes">This update</string>
-    <string name="notes_changes_body">• Balanced multi-finger split &amp; touch reliability: pressing 2–5 fingers instantly divides your army evenly (20% per finger on 5-finger press) into non-crossing spatial streams, no longer locks out when finger 1 brushes edge HUD, and preserves targets on OS gesture cancel.\n• Fixed map-edge trapping &amp; wall-crevice stalls with coarse obstacle-avoidance flow and 90°/135° wall-slide escape across Classic and 3D.\n• Small-screen visibility &amp; feel upgrade: added 2D classic zoom (1.0x/1.35x/1.75x with follow camera &amp; minimap), adjustable particle size, anti-thumb upward target offset, and auto-fading bottom bar while commanding.\n• Major 2D &amp; 3D AI upgrade + fair Master difficulty: fixed the 2D active-item blocker bug, unlocked full-map fair awareness, faster micro, velocity-lead interception, 3–4-way surround, third-party skirmish poaching, 3D core-spawner priority &amp; difficulty picker, plus local AI fallback when external models stall.</string>
+    <string name="notes_changes_body" formatted="false">• Fixed the 100%-reproducible crash when opening “How To Play” (replaced removed view with vector schematics) and rewrote the rules to explain real capture &amp; healing mechanics (4 hits = 3 HP, concave arcs win outnumbered).\n• Startup &amp; GL compatibility hardening (vivo / HarmonyOS 4.2): expanded configChanges, preserved base Configuration, guarded insets &amp; lifecycle ordering, automatic MSAA=0 fallback if prior EGL init crashes, frame-pending watchdog, and a local-only crash-log copy dialog (never uploaded).\n• 2D Fog of War, Shrinking Storm Ring &amp; Item Modes: toggle Fog/Storm in 2D setup, switch Standard / Balanced (no Evaporate or Rewind) / No Items, and read ground pickups faster with category halos &amp; short labels.\n• Prominent Conquest &amp; Sandbox cards on the main menu, one-hand FLAG mode (up to 5 persistent anchors) + preset formations (Merge / Pincer / Concave Arc), solo 0.5x–2x speed &amp; tactical pause with flag placement.\n• Endgame fairness &amp; combat feel: tiny stragglers (&lt;5%) cannot steal high-swing ultimates, &lt;3% stragglers show radar rings, &lt;1.5% (&lt;=40 dots) auto-rout after 10s, plus flank/crush callouts and rolling 3s net delta. Same-signature overwrite keeps local settings.</string>
     <string name="notes_tips">Item tips · classic and 3D</string>
     <string name="notes_freeze">Freeze — tap to freeze every enemy for 10 seconds. No target selection needed.</string>
     <string name="notes_cleanse">Cleanse — works even while frozen. Immediately unfreezes your army and removes black hole attraction.</string>

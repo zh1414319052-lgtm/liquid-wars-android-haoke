@@ -19,12 +19,18 @@ import com.xenris.liquidwarsos.activities.GameActivity;
 /** Shared mode flags, gene definitions, 3-pick-1 gene dialog and sandbox launcher. Noto Sans SC / OFL. */
 public final class TacticalModes {
     public static final int MAGIC = 0x4c574d31;
+    public static final int TELEMETRY_MAGIC = 0x4c575432;
 
-    public static final int FLAG_KING          = 1 << 0;
-    public static final int FLAG_TERRAIN_STORM = 1 << 1;
-    public static final int FLAG_GENE          = 1 << 2;
-    public static final int FLAG_FOG           = 1 << 3;
-    public static final int FLAG_SANDBOX       = 1 << 4;
+    public static final int FLAG_KING           = 1 << 0;
+    public static final int FLAG_TERRAIN_STORM  = 1 << 1;
+    public static final int FLAG_GENE           = 1 << 2;
+    public static final int FLAG_FOG            = 1 << 3;
+    public static final int FLAG_SANDBOX        = 1 << 4;
+    public static final int FLAG_NO_ITEMS       = 1 << 5;
+    public static final int FLAG_BALANCED_ITEMS = 1 << 6;
+    public static final int FLAG_ENDGAME_FAIR   = 1 << 7;
+
+    private static final int CLASSIC_MASK = FLAG_KING | FLAG_GENE | FLAG_FOG | FLAG_TERRAIN_STORM | FLAG_NO_ITEMS | FLAG_BALANCED_ITEMS;
 
     public static final int DEFAULT_EXPEDITION_FLAGS = FLAG_KING | FLAG_TERRAIN_STORM | FLAG_GENE | FLAG_FOG;
     public static final int DEFAULT_CLASSIC_FLAGS    = FLAG_KING | FLAG_GENE;
@@ -54,11 +60,11 @@ public final class TacticalModes {
     }
 
     public static int loadClassicFlags(Context c) {
-        return c.getSharedPreferences(PREFS, 0).getInt(KEY_CLASSIC, DEFAULT_CLASSIC_FLAGS) & (FLAG_KING | FLAG_GENE);
+        return c.getSharedPreferences(PREFS, 0).getInt(KEY_CLASSIC, DEFAULT_CLASSIC_FLAGS) & CLASSIC_MASK;
     }
 
     public static void saveClassicFlags(Context c, int flags) {
-        c.getSharedPreferences(PREFS, 0).edit().putInt(KEY_CLASSIC, flags & (FLAG_KING | FLAG_GENE)).apply();
+        c.getSharedPreferences(PREFS, 0).edit().putInt(KEY_CLASSIC, flags & CLASSIC_MASK).apply();
     }
 
     public static String geneName(int geneId) {

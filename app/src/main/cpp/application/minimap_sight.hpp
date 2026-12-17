@@ -2,6 +2,7 @@
 #pragma once
 #include "state.hpp"
 #include "expedition.hpp"
+#include "modes_ext.hpp"
 #include <array>
 #include <vector>
 #include <cmath>
@@ -18,6 +19,7 @@ inline std::vector<int> snapshot(const State& s,bool all){
  for(int cy=0;cy<rows;cy++)for(int cx=0;cx<cols;cx++){auto& c=cells[cy*cols+cx];for(int t=0;t<s.teamCount;t++){
   if(s.expedition&&t!=s.me&&s.expedition->reconSeat(s)!=s.me)continue;
   if(!c.count[t]||(!all&&s.items->concealedFrom(s,s.me,t)))continue;bool visible=all||s.allied(s.me,t)||(s.expedition&&s.expedition->reconSeat(s)==s.me);Point target=c.enemy[t];
+  if(!visible&&s.modes&&(s.modes->flags&ModesExt::FLAG_FOG)&&!s.modes->isVisibleTo(s,s.me,target.x,target.y))continue;
   if(!visible)for(int yy=std::max(0,cy-5);yy<=std::min(rows-1,cy+5)&&!visible;yy++)for(int xx=std::max(0,cx-5);xx<=std::min(cols-1,cx+5)&&!visible;xx++)for(auto p:cells[yy*cols+xx].scouts){if(p.x<0)continue;int dx=p.x-target.x,dy=p.y-target.y;if(dx*dx+dy*dy<=RADIUS*RADIUS&&clear(s,p.x,p.y,target.x,target.y)){visible=true;break;}}
   if(visible){out.push_back(t);out.push_back(target.x);out.push_back(target.y);out.push_back(c.count[t]);count++;}
  }}

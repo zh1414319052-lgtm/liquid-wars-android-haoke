@@ -26,6 +26,7 @@
 #include <mutex>
 #include "render_camera.hpp"
 #include "garden3d.hpp"
+#include "modes_ext.hpp"
 
 namespace {
 std::mutex cameraMutex;
@@ -52,8 +53,10 @@ void drawGravity(){
     const float cx=state->map->width*.5f,cy=state->map->height*.5f;
     const int age=state->items->elapsed-state->items->holeStart;
     const float intensity=.65f+.35f*std::clamp((age-Items::BLACK_HOLE_WARNING_MS)/float(Items::BLACK_HOLE_RAMP_MS),0.f,1.f);
+    const bool fogActive=!drawSpectator&&state->modes&&(state->modes->flags&ModesExt::FLAG_FOG)!=0;
     for(auto d:state->dots){
         if(!state->items->pulling(d->team)||(!drawSpectator&&state->items->concealedFrom(*state,state->me,d->team)))continue;
+        if(fogActive&&!state->allied(state->me,d->team)&&!state->modes->isVisibleTo(*state,state->me,d->x,d->y))continue;
         float dx=cx-d->x,dy=cy-d->y,dist=std::sqrt(dx*dx+dy*dy);if(dist<.01f)continue;
         float len=std::min(dist,2.2f+(uint32_t(d->visualId*2654435761u)%17)*.09f);
         float a=intensity*(state->items->active(d->team,Items::INVISIBLE)?.45f:1.f);
@@ -79,11 +82,14 @@ void allocateBatch(size_t n) {
     capacity = n;
 }
 void legacyPoints() {
+    const bool fogActive=!drawSpectator&&state->modes&&(state->modes->flags&ModesExt::FLAG_FOG)!=0;
     for(size_t i=0;i<state->dots.size();i++) {
-        state->points[i*3]=state->dots[i]->x;state->points[i*3+1]=state->dots[i]->y;
-        float rgb[3];visual::teamColour(state->dots[i]->team,state->dots[i]->health/float(MAX_HEALTH),rgb);
+        Dot* d=state->dots[i];
+        state->points[i*3]=d->x;state->points[i*3+1]=d->y;
+        float rgb[3];visual::teamColour(d->team,d->health/float(MAX_HEALTH),rgb);
         for(int c=0;c<3;c++)state->colours[i*4+c]=rgb[c];
-        state->colours[i*4+3]=state->items->concealedFrom(*state,state->me,state->dots[i]->team)&&!drawSpectator?0:state->items->active(state->dots[i]->team,Items::INVISIBLE)?.45f:1;
+        bool hidden=!drawSpectator&&(state->items->concealedFrom(*state,state->me,d->team)||(fogActive&&!state->allied(state->me,d->team)&&!state->modes->isVisibleTo(*state,state->me,d->x,d->y)));
+        state->colours[i*4+3]=hidden?0:state->items->active(d->team,Items::INVISIBLE)?.45f:1;
     }
     glColorPointer(4,GL_FLOAT,0,state->colours.data());glVertexPointer(3,GL_FLOAT,0,state->points.data());
     glDrawArrays(GL_POINTS,0,GLsizei(state->dots.size()));
@@ -114,6 +120,8 @@ void drawParticles() {
                 if(fx.enabled&&fx.active(team,Items::INVISIBLE))rgba[3]=!drawSpectator&&fx.concealedFrom(*state,state->me,team)?0:115;
             }
         }
+        const bool fogActive=!drawSpectator&&state->modes&&(state->modes->flags&ModesExt::FLAG_FOG)!=0;
+        const GLubyte hiddenRgba[4]={0,0,0,0};
         for(size_t base=0;base<state->dots.size();base+=BATCH_CAPACITY) {
             size_t count=std::min(BATCH_CAPACITY,state->dots.size()-base);
             for(size_t i=0;i<count;i++) {
@@ -126,7 +134,8 @@ void drawParticles() {
                     const GLfloat uv[]={u,v,u+.25f,v,u+.25f,v+.5f,u,v+.5f};
                     std::memcpy(quadUVs.data()+i*8,uv,sizeof(uv));quadTeams[i]=GLubyte(team);
                 }
-                const GLubyte* rgba=colours[team][std::min(MAX_HEALTH,int(dot->health))];
+                const bool fogHidden=fogActive&&!state->allied(state->me,team)&&!state->modes->isVisibleTo(*state,state->me,dot->x,dot->y);
+                const GLubyte* rgba=fogHidden?hiddenRgba:colours[team][std::min(MAX_HEALTH,int(dot->health))];
                 for(int v=0;v<4;v++)std::memcpy(quadColours.data()+i*16+v*4,rgba,4);
             }
             glDrawElements(GL_TRIANGLES,GLsizei(count*6),GL_UNSIGNED_SHORT,quadIndices.data());

@@ -70,17 +70,42 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     private int modeFlags;
     private int sandboxItem = -1;
     private volatile boolean genePromptShown;
+    private static final float[] SPEED_STEPS = {0.5f, 1.0f, 1.5f, 2.0f};
+    private volatile float speedMult = 1.0f;
+    private volatile boolean tacticalPaused;
+    public float speedMult() { return speedMult; }
+    public float cycleSpeed() {
+        for (int i = 0; i < SPEED_STEPS.length; i++) {
+            if (Math.abs(speedMult - SPEED_STEPS[i]) < 0.05f) {
+                speedMult = SPEED_STEPS[(i + 1) % SPEED_STEPS.length];
+                return speedMult;
+            }
+        }
+        speedMult = 1.0f;
+        return speedMult;
+    }
+    public boolean isTacticalPaused() { return tacticalPaused; }
+    public boolean toggleTacticalPause() {
+        if (gameFinished || !introDone) return tacticalPaused;
+        tacticalPaused = !tacticalPaused;
+        updatePauseState();
+        return tacticalPaused;
+    }
     public boolean expedition(){return gardenSession!=null&&com.xenris.liquidwarsos.GardenSession.expeditionSeats>0;}
     private boolean createGarden(){return NativeInterface.createExpeditionGame(StaticBits.team,com.xenris.liquidwarsos.GardenSession.expeditionSeats,StaticBits.seed);}
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        Window window = getWindow();
-        WindowInsetsControllerCompat windowInsetsController =
-                WindowCompat.getInsetsController(window, window.getDecorView());
-        // Hide the system bars.
-        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
+        try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Throwable ignored) {}
         super.onCreate(savedInstanceState);
+        try {
+            Window window = getWindow();
+            WindowInsetsControllerCompat windowInsetsController =
+                    WindowCompat.getInsetsController(window, window.getDecorView());
+            if (windowInsetsController != null) {
+                windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
+            }
+        } catch (Throwable ignored) {}
 
         context = this;
         spectator=getIntent().getBooleanExtra("spectator",false);
@@ -88,9 +113,11 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         sandboxItem = getIntent().getIntExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_SANDBOX_ITEM, -1);
         int defaultFlags = expedition() ? com.xenris.liquidwarsos.TacticalModes.loadExpeditionFlags(this) : 0;
         modeFlags = getIntent().getIntExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS, defaultFlags);
-        if(spectator) modeFlags = 0;
+        if(spectator) modeFlags = com.xenris.liquidwarsos.TacticalModes.FLAG_ENDGAME_FAIR;
+        else if(!expedition() && (modeFlags & com.xenris.liquidwarsos.TacticalModes.FLAG_SANDBOX) == 0) {
+            modeFlags |= com.xenris.liquidwarsos.TacticalModes.FLAG_ENDGAME_FAIR;
+        }
 
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
         // Private local reproducibility fixture.
         if(com.xenris.liquidwarsos.BuildConfig.DEBUG&&expedition())try{
             java.io.File seedFile=new java.io.File(getCacheDir(),"expedition192-seed");
@@ -341,7 +368,7 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         if(modeFlags!=0)NativeInterface.configureModes(modeFlags,sandboxItem);
         genePromptShown=false;
         synchronized(xs){orders.clear();Util.loadPlayerInitialPositions(xs,ys);}
-        gameFinished=false;lostGame=false;itemEpoch=0;introDone=false;introStartedActive=-1;
+        gameFinished=false;lostGame=false;tacticalPaused=false;itemEpoch=0;introDone=false;introStartedActive=-1;
         elapsedPlayMillis=0;resumedAt=SystemClock.elapsedRealtime();
         models=expedition()?null:new com.xenris.liquidwarsos.cloud.ModelGameSupport(this,spectator,spectator?0x3f:(0x3f & ~(1<<StaticBits.team)));
         intro.bind(StaticBits.team,spectator,NativeInterface.initialPositions());
@@ -364,10 +391,12 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
 
     private void stepGame() {
         setPlayerPositions();
+        int stepDelay = Math.max(1200, (int) Math.round(StaticBits.GAME_SPEED / (double) speedMult));
         for (int i = 0; i < 10; i++) {
+            if (paused || !running) break;
             long previousTime = System.nanoTime();
             NativeInterface.stepDots();
-            Util.regulateSpeed(previousTime, StaticBits.GAME_SPEED);
+            Util.regulateSpeed(previousTime, stepDelay);
         }
     }
 
@@ -397,6 +426,12 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if ((keyCode == KeyEvent.KEYCODE_BACK) && !gameFinished && !lostGame) {
+            if (tacticalPaused) {
+                toggleTacticalPause();
+                com.xenris.liquidwarsos.ItemOverlay v = findViewById(R.id.item_overlay);
+                if (v != null) v.invalidate();
+                return true;
+            }
             requestLeaveMatch();
             return true;
         } else {
@@ -443,7 +478,7 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     }
 
     public void updatePauseState() {
-        boolean shouldPause = !resumed || !windowFocused || (gardenSession!=null && !myGLSurfaceView.renderReady());
+        boolean shouldPause = tacticalPaused || !resumed || !windowFocused || (gardenSession!=null && !myGLSurfaceView.renderReady());
         if(models!=null)models.pause(shouldPause);
         synchronized (clockLock) {
             if (paused == shouldPause) {

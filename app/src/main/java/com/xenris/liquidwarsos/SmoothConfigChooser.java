@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.xenris.liquidwarsos;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.opengl.GLSurfaceView;
 import android.util.Log;
 import javax.microedition.khronos.egl.EGL10;
@@ -9,14 +11,45 @@ import javax.microedition.khronos.egl.EGLDisplay;
 
 /** GLES1-compatible selection; all three game activities share this viewport. */
 public final class SmoothConfigChooser implements GLSurfaceView.EGLConfigChooser {
+    private static final String PREFS = "gl-compat";
+    private static final String KEY_PENDING = "gl-init-pending";
+    private static final String KEY_NO_MSAA = "gl-no-msaa";
     private final int depth,renderable;
-    public SmoothConfigChooser(){this(false);}
-    public SmoothConfigChooser(boolean threeD){depth=threeD?16:0;renderable=threeD?4:1;}
+    private final Context appContext;
+    public SmoothConfigChooser(){this(false,null);}
+    public SmoothConfigChooser(boolean threeD){this(threeD,null);}
+    public SmoothConfigChooser(boolean threeD, Context context){
+        depth=threeD?16:0;renderable=threeD?4:1;
+        appContext=context==null?null:context.getApplicationContext();
+    }
+    public static void markFrameDrawn(Context context){
+        if(context==null)return;
+        try{
+            SharedPreferences sp=context.getApplicationContext().getSharedPreferences(PREFS,0);
+            if(sp.getBoolean(KEY_PENDING,false))sp.edit().putBoolean(KEY_PENDING,false).apply();
+        }catch(Throwable ignored){}
+    }
     @Override public EGLConfig chooseConfig(EGL10 egl, EGLDisplay display) {
-        for (int samples : new int[]{4, 2, 0}) {
+        boolean forceNoMsaa=false;
+        if(appContext!=null){
+            try{
+                SharedPreferences sp=appContext.getSharedPreferences(PREFS,0);
+                if(sp.getBoolean(KEY_PENDING,false)){
+                    sp.edit().putBoolean(KEY_NO_MSAA,true).putBoolean(KEY_PENDING,false).commit();
+                    Log.w("LWGraphics","Previous EGL init interrupted; forcing MSAA=0 fallback");
+                }
+                forceNoMsaa=sp.getBoolean(KEY_NO_MSAA,false);
+            }catch(Throwable ignored){}
+        }
+        int[] attempts=forceNoMsaa?new int[]{0}:new int[]{4,2,0};
+        for (int samples : attempts) {
             EGLConfig config = find(egl, display, 8, 8, 8, samples);
             if (config != null) {
-                Log.i("LWGraphics", "RGB888 EGL samples=" + attribute(egl, display, config, EGL10.EGL_SAMPLES));
+                int actual=attribute(egl, display, config, EGL10.EGL_SAMPLES);
+                if(actual>0&&appContext!=null){
+                    try{appContext.getSharedPreferences(PREFS,0).edit().putBoolean(KEY_PENDING,true).commit();}catch(Throwable ignored){}
+                }
+                Log.i("LWGraphics", "RGB888 EGL samples=" + actual + (forceNoMsaa?" (compat)":""));
                 return config;
             }
         }

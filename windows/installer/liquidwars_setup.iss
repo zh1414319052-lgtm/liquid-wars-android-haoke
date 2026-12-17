@@ -1,5 +1,5 @@
 ﻿; SPDX-License-Identifier: GPL-3.0-or-later
-; Inno Setup 6 Bilingual Formal Installer for Liquid Wars OS 2.15 (Windows x64 Haoke Edition)
+; Inno Setup 6 Bilingual Formal Installer for Liquid Wars OS 2.16 (Windows x64 Haoke Edition)
 
 #ifndef StageDir
   #define StageDir "stage"
@@ -11,17 +11,17 @@
 [Setup]
 AppId={{F2A585B8-4FBF-5B85-8800-4C4951554944}
 AppName={cm:AppDisplayName}
-AppVersion=2.15
-AppVerName={cm:AppDisplayName} 2.15
+AppVersion=2.16
+AppVerName={cm:AppDisplayName} 2.16
 AppPublisher=Haoke Tools
 AppPublisherURL=https://haoke.org
 AppSupportURL=https://www.haoke.org/software/f2a585b84fbf5b85?platform=windows
 AppUpdatesURL=https://www.haoke.org/software/f2a585b84fbf5b85?platform=windows
-VersionInfoVersion=2.15.0.0
+VersionInfoVersion=2.16.0.0
 VersionInfoCompany=Haoke Tools
 VersionInfoProductName=Liquid Wars OS
-VersionInfoProductVersion=2.15
-VersionInfoDescription=Liquid Wars OS 2.15 Windows x64 Setup
+VersionInfoProductVersion=2.16
+VersionInfoDescription=Liquid Wars OS 2.16 Windows x64 Setup
 VersionInfoCopyright=Copyright (C) xenris & Haoke Tools (GPL-3.0-or-later)
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -41,11 +41,11 @@ LanguageDetectionMethod=uilanguage
 ShowLanguageDialog=auto
 SetupIconFile=app_icon.ico
 UninstallDisplayIcon={app}\液态战争重制版.exe
-UninstallDisplayName={cm:AppDisplayName} 2.15
+UninstallDisplayName={cm:AppDisplayName} 2.16
 Compression=lzma2/fast
 SolidCompression=no
 OutputDir={#OutDir}
-OutputBaseFilename=液态战争重制版_2.15_Windows_x64_Setup
+OutputBaseFilename=液态战争重制版_2.16_Windows_x64_Setup
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"

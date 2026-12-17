@@ -28,12 +28,12 @@
         android:isGame="true"
         android:label="${appLabel}">
         <activity android:name=".activities.GodotGardenActivity" android:process=":garden3d" android:exported="false" android:screenOrientation="landscape" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode" android:theme="@style/Theme.LiqurdWars" />
-        <activity android:name=".activities.ModelSettingsActivity" android:exported="false" android:screenOrientation="landscape" android:theme="@style/Theme.LiqurdWars" />
-        <activity android:name=".activities.GameSupportActivity" android:exported="false" android:screenOrientation="landscape" android:theme="@style/Theme.LiqurdWars" />
+        <activity android:name=".activities.ModelSettingsActivity" android:exported="false" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode" android:screenOrientation="landscape" android:theme="@style/Theme.LiqurdWars" />
+        <activity android:name=".activities.GameSupportActivity" android:exported="false" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode" android:screenOrientation="landscape" android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.MainMenuActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:exported="true"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars">
@@ -45,56 +45,56 @@
 
         <activity
             android:name=".activities.InstructionsActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.MultiplayerMenuActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.BluetoothMenuActivity"
             android:exported="false"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.SinglePlayerGameSetupActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.MultiplayerGameSetupActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.ClientGameSetupActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.GameActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.GameServerActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
         <activity
             android:name=".activities.GameClientActivity"
-            android:configChanges="orientation|keyboardHidden"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.LiqurdWars" />
 
