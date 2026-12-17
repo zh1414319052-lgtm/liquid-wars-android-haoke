@@ -34,17 +34,18 @@ public final class ReleaseNotesHost {
     private void publishBlock(){blockUpdates.accept(!closed&&(pending()||dialog!=null));}
     private void refresh(){if(ready()&&pending()&&dialog==null)show();else publishBlock();}
     private void show(){
-        MenuSkin s=new MenuSkin(activity);LinearLayout panel=s.column();panel.setPadding(s.u(24),s.u(18),s.u(24),s.u(16));panel.setBackground(s.surface(MenuSkin.PANEL,16,MenuSkin.LINE));
-        LinearLayout head=s.row();TextView title=s.text(activity.getString(R.string.notes_title,BuildConfig.VERSION_NAME),24,MenuSkin.INK,true);title.setAccessibilityHeading(true);
+        MenuSkin s=new MenuSkin(activity);LinearLayout panel=s.column();panel.setPadding(s.u(22),s.u(16),s.u(22),s.u(14));panel.setBackgroundResource(R.drawable.ui_dialog_bg);
+        LinearLayout head=s.row();TextView title=s.text(activity.getString(R.string.notes_title,BuildConfig.VERSION_NAME),20,MenuSkin.INK,true);title.setAccessibilityHeading(true);
         head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        Button close=s.button(activity.getString(R.string.notes_close),()->{if(dialog!=null)dialog.dismiss();});close.setId(R.id.notes_close);head.addView(close);panel.addView(head);
-        s.add(panel,s.text(activity.getString(R.string.notes_first_only),13,MenuSkin.MUTED,false),8);
-        ScrollView scroll=new ScrollView(activity);LinearLayout body=s.column();scroll.addView(body);
-        s.add(body,s.text(activity.getString(R.string.notes_changes),19,MenuSkin.ACCENT,true),18);
-        s.add(body,s.text(activity.getString(R.string.notes_changes_body),16,MenuSkin.INK,false),8);
-        s.add(body,s.text(activity.getString(R.string.notes_tips),19,MenuSkin.ACCENT,true),18);
-        for(int text:new int[]{R.string.notes_freeze,R.string.notes_cleanse,R.string.notes_blackhole,R.string.notes_evaporate})s.add(body,s.text(activity.getString(text),16,MenuSkin.INK,false),10);
-        s.add(body,s.text(activity.getString(R.string.notes_stock),14,MenuSkin.MUTED,false),14);
+        Button close=s.button(activity.getString(R.string.notes_close),()->{if(dialog!=null)dialog.dismiss();});close.setId(R.id.notes_close);close.setTextColor(MenuSkin.ACCENT);head.addView(close);panel.addView(head);
+        s.add(panel,s.text(activity.getString(R.string.notes_first_only),12,MenuSkin.MUTED,false),6);
+        View div=new View(activity);div.setBackgroundColor(MenuSkin.LINE_SUBTLE);LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(-1,Math.max(1,s.dp(1)));dlp.topMargin=s.dp(10);dlp.bottomMargin=s.dp(6);panel.addView(div,dlp);
+        ScrollView scroll=new ScrollView(activity);scroll.setScrollbarFadingEnabled(false);LinearLayout body=s.column();body.setPadding(0,0,s.dp(6),0);scroll.addView(body);
+        s.add(body,s.text(activity.getString(R.string.notes_changes),16,MenuSkin.ACCENT,true),8);
+        TextView changesBody=s.text(activity.getString(R.string.notes_changes_body),13.5f,MenuSkin.INK,false);changesBody.setLineSpacing(s.dp(3),1f);s.add(body,changesBody,6);
+        s.add(body,s.text(activity.getString(R.string.notes_tips),16,MenuSkin.ACCENT,true),16);
+        for(int text:new int[]{R.string.notes_freeze,R.string.notes_cleanse,R.string.notes_blackhole,R.string.notes_evaporate}){TextView item=s.text(activity.getString(text),13.5f,MenuSkin.INK,false);item.setLineSpacing(s.dp(2.5f),1f);s.add(body,item,8);}
+        s.add(body,s.text(activity.getString(R.string.notes_stock),12.5f,MenuSkin.MUTED,false),12);
         panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         AlertDialog candidate=new AlertDialog.Builder(activity).setView(panel).create();
         candidate.setCanceledOnTouchOutside(true);

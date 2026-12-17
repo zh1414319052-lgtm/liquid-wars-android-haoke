@@ -41,15 +41,15 @@ public final class InstructionDiagramView extends View {
         if (w <= 8f || h <= 8f) return;
         float u = Math.min(w / 140f, h / 68f);
 
-        // Soft arena backdrop
+        // Soft deep-sea glass arena backdrop (Style A)
         paint.setStyle(Paint.Style.FILL);
         paint.setPathEffect(null);
-        paint.setColor(0xff0f2027);
-        rect.set(2f, 2f, w - 2f, h - 2f);
+        paint.setColor(0xdc0a171d);
+        rect.set(1.5f, 1.5f, w - 1.5f, h - 1.5f);
         c.drawRoundRect(rect, 8f * u, 8f * u, paint);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(1.2f * u);
-        paint.setColor(0x553b6e68);
+        paint.setStrokeWidth(1.1f * u);
+        paint.setColor(0x882e5a68);
         c.drawRoundRect(rect, 8f * u, 8f * u, paint);
 
         if (kind == 0) {
@@ -83,16 +83,18 @@ public final class InstructionDiagramView extends View {
         c.drawPath(path, paint);
         paint.setPathEffect(null);
 
-        // Jade cluster origin
+        // Jade cluster origin with soft glow
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(0xff5ed89a);
+        paint.setColor(0x304ce0a8);
+        c.drawCircle(w * 0.16f, h * 0.50f, 14f * u, paint);
+        paint.setColor(0xff4ce0a8);
         for (int i = -2; i <= 2; i++) {
             c.drawCircle(w * 0.16f + (Math.abs(i) % 2) * 3.5f * u, h * 0.50f + i * 4.2f * u, 3.0f * u, paint);
         }
 
-        // Two persistent flag markers
-        drawFlag(c, w * 0.80f, h * 0.28f, u, 0xffffdf7a);
-        drawFlag(c, w * 0.80f, h * 0.72f, u, 0xffffdf7a);
+        // Two persistent amber flag markers
+        drawFlag(c, w * 0.80f, h * 0.28f, u, 0xfff5c45e);
+        drawFlag(c, w * 0.80f, h * 0.72f, u, 0xfff5c45e);
     }
 
     private void drawFlag(Canvas c, float x, float y, float u, int color) {
@@ -123,7 +125,9 @@ public final class InstructionDiagramView extends View {
         c.drawCircle(cx, cy, 3.2f * u, paint);
 
         // Concave jade arc enveloping from 3 directions
-        paint.setColor(0xff5ed89a);
+        paint.setColor(0x284ce0a8);
+        c.drawCircle(cx - 12f * u, cy, 20f * u, paint);
+        paint.setColor(0xff4ce0a8);
         for (int i = -4; i <= 4; i++) {
             double a = Math.PI + i * 0.30;
             float px = cx + (float) Math.cos(a) * 20f * u;
@@ -154,7 +158,7 @@ public final class InstructionDiagramView extends View {
         // Storm outer shrinking ring
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(1.8f * u);
-        paint.setColor(0xccff7e66);
+        paint.setColor(0xdce86f68);
         paint.setPathEffect(new DashPathEffect(new float[]{5f * u, 3f * u}, 0f));
         c.drawCircle(w * 0.50f, h * 0.50f, Math.min(w, h) * 0.42f, paint);
         paint.setPathEffect(null);

@@ -30,11 +30,12 @@ public final class GameSupportActivity extends LocalizedActivity {
         super.onCreate(state);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         ui=new LobbyUi(this);
-        LinearLayout root=ui.column();root.setPadding(ui.dp(20),ui.dp(12),ui.dp(20),ui.dp(12));root.setBackgroundColor(LobbyUi.BG);
+        LinearLayout root=ui.column();root.setPadding(ui.dp(18),ui.dp(10),ui.dp(18),ui.dp(10));root.setBackground(ui.backdrop());
         LinearLayout header=ui.row();header.addView(ui.button(getString(R.string.support_back),false,this::finish));
-        TextView title=ui.heading(getString(R.string.support_game));LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(0,-2,1);titleParams.leftMargin=ui.dp(16);header.addView(title,titleParams);root.addView(header);
-        LinearLayout body=ui.row();body.setGravity(Gravity.TOP);LinearLayout.LayoutParams bodyParams=new LinearLayout.LayoutParams(-1,0,1);bodyParams.topMargin=ui.dp(12);root.addView(body,bodyParams);
-        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
+        TextView title=ui.heading(getString(R.string.support_game));LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(0,-2,1);titleParams.leftMargin=ui.dp(14);header.addView(title,titleParams);root.addView(header);
+        View div=new View(this);div.setBackgroundColor(0xff21414b);LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(-1,Math.max(1,ui.dp(1)));dlp.topMargin=ui.dp(8);dlp.bottomMargin=ui.dp(10);root.addView(div,dlp);
+        LinearLayout body=ui.row();body.setGravity(Gravity.TOP);LinearLayout.LayoutParams bodyParams=new LinearLayout.LayoutParams(-1,0,1);root.addView(body,bodyParams);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setScrollbarFadingEnabled(false);
         LinearLayout info=ui.panel();scroll.addView(info);body.addView(scroll,new LinearLayout.LayoutParams(0,-1,1.35f));
         ui.add(info,ui.label(getString(R.string.support_tagline),20,LobbyUi.ACCENT,true),0);
         section(info,R.string.support_purpose_heading,R.string.support_purpose);

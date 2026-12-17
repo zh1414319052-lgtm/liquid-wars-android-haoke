@@ -71,7 +71,7 @@ public class ModelSettingsActivity extends LocalizedActivity {
     @Override protected void onSaveInstanceState(Bundle out){capture();out.putInt("team",session.selected);out.putInt("tab",session.tab);super.onSaveInstanceState(out);}
     @Override protected void onStop(){cancelQuery();super.onStop();}
     @Override protected void onDestroy(){cancelQuery();io.shutdownNow();ui.removeCallbacksAndMessages(null);if(popup!=null)popup.dismiss();super.onDestroy();}
-    private GradientDrawable shape(int color){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(12));return d;}
+    private GradientDrawable shape(int color){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(11));d.setStroke(Math.max(1,dp(1)),color==accent?0x80b8ffe3:line);return d;}
     private LinearLayout column(){LinearLayout v=new LinearLayout(this);v.setOrientation(LinearLayout.VERTICAL);return v;}
     private LinearLayout row(){LinearLayout v=new LinearLayout(this);v.setOrientation(LinearLayout.HORIZONTAL);v.setGravity(Gravity.CENTER_VERTICAL);return v;}
     private TextView text(String value,int size,int color,boolean bold){
@@ -89,7 +89,7 @@ public class ModelSettingsActivity extends LocalizedActivity {
         b.setStateListAnimator(null);b.setOnClickListener(v->action.run());return b;
     }
     private void weighted(LinearLayout row,View v){row.addView(v,new LinearLayout.LayoutParams(0,-2,1));}
-    private ScrollView scroll(LinearLayout content){ScrollView s=new ScrollView(this);s.setFillViewport(false);s.setClipToPadding(false);s.addView(content,new ScrollView.LayoutParams(-1,-2));return s;}
+    private ScrollView scroll(LinearLayout content){ScrollView s=new ScrollView(this);s.setFillViewport(false);s.setClipToPadding(false);s.setScrollbarFadingEnabled(false);s.addView(content,new ScrollView.LayoutParams(-1,-2));return s;}
     private void label(LinearLayout p,String s){TextView v=text(s,13,muted,false);p.addView(v);gap(p,6);}
     private EditText input(String value,String hint,boolean secret){
         EditText e=new EditText(this);e.setSingleLine();e.setTextSize(15);e.setTextColor(ink);e.setHintTextColor(muted);
@@ -101,8 +101,8 @@ public class ModelSettingsActivity extends LocalizedActivity {
     }
     private void render(){
         binding=true;key=null;enabled=null;notice=null;save=null;fetch=null;
-        root=column();root.setBackgroundColor(bg);root.setPadding(dp(16),dp(8),dp(16),dp(12));root.setFitsSystemWindows(true);
-        LinearLayout head=row();LinearLayout title=column();title.addView(text("LIQUID WARS",10,muted,true));gap(title,4);title.addView(text(t("AI 指挥室","AI command room"),22,ink,true));
+        root=column();root.setBackgroundResource(R.drawable.ui_backdrop);root.setPadding(dp(16),dp(8),dp(16),dp(10));root.setFitsSystemWindows(true);
+        LinearLayout head=row();LinearLayout title=column();title.addView(text("LIQUID WARS",10,accent,true));gap(title,3);title.addView(text(t("AI 指挥室","AI command room"),20,ink,true));
         head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         head.addView(button(t("队伍 AI","Team AI"),session.tab==0,()->tab(0)));hgap(head,8);
         head.addView(button(t("组队规则","Alliances"),session.tab==1,()->tab(1)));hgap(head,8);

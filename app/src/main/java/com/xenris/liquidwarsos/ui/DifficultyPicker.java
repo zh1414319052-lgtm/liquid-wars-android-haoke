@@ -22,7 +22,8 @@ public final class DifficultyPicker {
         StaticBits.aiDifficulty=selected;
         Spinner spinner=activity.findViewById(R.id.difficulty_spinner);
         TextView description=activity.findViewById(R.id.difficulty_description);
-        ArrayAdapter<CharSequence> adapter=ArrayAdapter.createFromResource(activity,R.array.ai_difficulty_options,R.layout.ui_spinner_item);
+        int itemLayout="inline".equals(spinner.getTag())?R.layout.ui_spinner_item_right:R.layout.ui_spinner_item;
+        ArrayAdapter<CharSequence> adapter=ArrayAdapter.createFromResource(activity,R.array.ai_difficulty_options,itemLayout);
         adapter.setDropDownViewResource(R.layout.ui_spinner_dropdown_item);
         spinner.setAdapter(adapter);spinner.setSelection(selected);
         description.setText(description(selected));

@@ -1,0 +1,1268 @@
+{
+  "format": "haoke-ui-design",
+  "version": 1,
+  "project": "a24b4d43-5eea-4dd3-8983-259e702573bf",
+  "name": "液态战争重制版 · 深海液态战术台 2.16.1",
+  "revision": 2,
+  "source": "docs/game/ui-2.16.1/liquidwars-2.16.1-spec.haoke-ui.json",
+  "font": {
+    "family": "Noto Sans SC",
+    "path": "bundled://ui-design-prompts/NotoSansSC",
+    "license": "SIL OFL 1.1; commercial use allowed",
+    "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+  },
+  "tokens": {
+    "bg_canvas": "#0B151AFF",
+    "bg_deep": "#071116FF",
+    "bg_mid": "#11252EFF",
+    "surface_glass_top": "#1A333ED4",
+    "surface_glass_bottom": "#11222AE2",
+    "field_bg": "#182E38DC",
+    "line_default": "#2E5A68FF",
+    "line_subtle": "#21414BFF",
+    "text_primary": "#F4F7F5FF",
+    "text_secondary": "#9BB5AEFF",
+    "accent_primary": "#4CE0A8FF",
+    "accent_dark": "#34B887FF",
+    "on_accent": "#071C15FF",
+    "accent_amber": "#F5C45EFF",
+    "accent_danger": "#E86F68FF",
+    "toggle_on_bg": "#1D403DE0",
+    "seg_track_bg": "#102028CC",
+    "seg_on_bg": "#2A6A6EE6",
+    "font_primary": "Noto Sans SC",
+    "font_license": "SIL OFL 1.1"
+  },
+  "boards": [
+    {
+      "board": {
+        "id": "home",
+        "name": "P01 主菜单 · MainMenuView",
+        "width": 792,
+        "height": 360,
+        "unit": "dp",
+        "scale": 1,
+        "code": null,
+        "state": null
+      },
+      "objects": [
+        {
+          "id": "topbar",
+          "type": "rect",
+          "bounds": {
+            "x": 20,
+            "y": 10,
+            "width": 752,
+            "height": 32
+          },
+          "parentId": null,
+          "sourceId": "topbar",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {},
+          "hidden": false,
+          "locked": false,
+          "fill": "#00000000",
+          "opacity": 1
+        },
+        {
+          "id": "brand_wordmark",
+          "type": "text",
+          "bounds": {
+            "x": 46,
+            "y": 16,
+            "width": 140,
+            "height": 20
+          },
+          "parentId": null,
+          "sourceId": "brand_wordmark",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$text_primary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#F4F7F5FF",
+          "opacity": 1,
+          "font": {
+            "baselines": [
+              33.390625
+            ],
+            "contentHeight": 22.0,
+            "naturalWidth": 98.078125,
+            "overflow": true,
+            "lineBoxOverflow": true,
+            "inkBounds": {
+              "x": 1.359375,
+              "y": 6.078125,
+              "width": 96.125,
+              "height": 14.328125
+            },
+            "lineCount": 1,
+            "fontFamily": "Noto Sans SC",
+            "fontSize": 15.0,
+            "fontWeight": 700,
+            "lineHeight": 1.4,
+            "lineHeightPixels": 21.0,
+            "glyphOutlines": true,
+            "renderFontSize": 15
+          }
+        },
+        {
+          "id": "version_pill",
+          "type": "rect",
+          "bounds": {
+            "x": 194,
+            "y": 14,
+            "width": 108,
+            "height": 24
+          },
+          "parentId": null,
+          "sourceId": "version_pill",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$field_bg",
+            "stroke": "$line_subtle"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#182E38DC",
+          "stroke": "#21414BFF",
+          "strokeWidth": 1,
+          "radius": 12,
+          "opacity": 1
+        },
+        {
+          "id": "version_text",
+          "type": "text",
+          "bounds": {
+            "x": 204,
+            "y": 19,
+            "width": 88,
+            "height": 14
+          },
+          "parentId": null,
+          "sourceId": "version_text",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$text_secondary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#9BB5AEFF",
+          "opacity": 1,
+          "font": {
+            "baselines": [
+              31.75,
+              47.140625
+            ],
+            "contentHeight": 31.390625,
+            "naturalWidth": 57.375,
+            "overflow": true,
+            "lineBoxOverflow": true,
+            "inkBounds": {
+              "x": 0.40625,
+              "y": 3.5,
+              "width": 52.65625,
+              "height": 24.78125
+            },
+            "lineCount": 2,
+            "fontFamily": "Noto Sans SC",
+            "fontSize": 11.0,
+            "fontWeight": 400,
+            "lineHeight": 1.4,
+            "lineHeightPixels": 15.399999999999999,
+            "glyphOutlines": true,
+            "renderFontSize": 11
+          }
+        },
+        {
+          "id": "btn_notes",
+          "type": "rect",
+          "bounds": {
+            "x": 518,
+            "y": 10,
+            "width": 78,
+            "height": 32
+          },
+          "parentId": null,
+          "sourceId": "btn_notes",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$field_bg",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#182E38DC",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 16,
+          "opacity": 1
+        },
+        {
+          "id": "btn_help",
+          "type": "rect",
+          "bounds": {
+            "x": 604,
+            "y": 10,
+            "width": 78,
+            "height": 32
+          },
+          "parentId": null,
+          "sourceId": "btn_help",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$field_bg",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#182E38DC",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 16,
+          "opacity": 1
+        },
+        {
+          "id": "btn_support",
+          "type": "rect",
+          "bounds": {
+            "x": 690,
+            "y": 10,
+            "width": 82,
+            "height": 32
+          },
+          "parentId": null,
+          "sourceId": "btn_support",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$field_bg",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#182E38DC",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 16,
+          "opacity": 1
+        },
+        {
+          "id": "divider",
+          "type": "rect",
+          "bounds": {
+            "x": 20,
+            "y": 50,
+            "width": 752,
+            "height": 1
+          },
+          "parentId": null,
+          "sourceId": "divider",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$line_subtle"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#21414BFF",
+          "opacity": 1
+        },
+        {
+          "id": "hero_card",
+          "type": "rect",
+          "bounds": {
+            "x": 20,
+            "y": 62,
+            "width": 273,
+            "height": 288
+          },
+          "parentId": null,
+          "sourceId": "hero_card",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$bg_deep",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#071116FF",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 16,
+          "opacity": 1
+        },
+        {
+          "id": "hero_title",
+          "type": "text",
+          "bounds": {
+            "x": 40,
+            "y": 90,
+            "width": 233,
+            "height": 44
+          },
+          "parentId": null,
+          "sourceId": "hero_title",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$text_primary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#F4F7F5FF",
+          "opacity": 1,
+          "font": {
+            "baselines": [
+              129.4375
+            ],
+            "contentHeight": 50.0,
+            "naturalWidth": 135.9375,
+            "overflow": false,
+            "lineBoxOverflow": true,
+            "inkBounds": {
+              "x": 0.921875,
+              "y": 10.203125,
+              "width": 133.96875,
+              "height": 32.296875
+            },
+            "lineCount": 1,
+            "fontFamily": "Noto Sans SC",
+            "fontSize": 34.0,
+            "fontWeight": 700,
+            "lineHeight": 1.4,
+            "lineHeightPixels": 47.599999999999994,
+            "glyphOutlines": true,
+            "renderFontSize": 34
+          }
+        },
+        {
+          "id": "hero_edition",
+          "type": "text",
+          "bounds": {
+            "x": 40,
+            "y": 138,
+            "width": 233,
+            "height": 24
+          },
+          "parentId": null,
+          "sourceId": "hero_edition",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$text_primary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#F4F7F5FF",
+          "opacity": 1,
+          "font": {
+            "baselines": [
+              158.875
+            ],
+            "contentHeight": 27.0,
+            "naturalWidth": 53.953125,
+            "overflow": false,
+            "lineBoxOverflow": true,
+            "inkBounds": {
+              "x": 0.828125,
+              "y": 5.578125,
+              "width": 52.640625,
+              "height": 17.09375
+            },
+            "lineCount": 1,
+            "fontFamily": "Noto Sans SC",
+            "fontSize": 18.0,
+            "fontWeight": 700,
+            "lineHeight": 1.4,
+            "lineHeightPixels": 25.2,
+            "glyphOutlines": true,
+            "renderFontSize": 18
+          }
+        },
+        {
+          "id": "hero_cta",
+          "type": "rect",
+          "bounds": {
+            "x": 54,
+            "y": 274,
+            "width": 205,
+            "height": 42
+          },
+          "parentId": null,
+          "sourceId": "hero_cta",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$accent_primary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#4CE0A8FF",
+          "radius": 11,
+          "opacity": 1
+        },
+        {
+          "id": "card_conquest",
+          "type": "rect",
+          "bounds": {
+            "x": 307,
+            "y": 62,
+            "width": 227,
+            "height": 115
+          },
+          "parentId": null,
+          "sourceId": "card_conquest",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "card_large",
+          "type": "rect",
+          "bounds": {
+            "x": 544,
+            "y": 62,
+            "width": 228,
+            "height": 115
+          },
+          "parentId": null,
+          "sourceId": "card_large",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "card_3d",
+          "type": "rect",
+          "bounds": {
+            "x": 307,
+            "y": 187,
+            "width": 148,
+            "height": 107
+          },
+          "parentId": null,
+          "sourceId": "card_3d",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "card_spectate",
+          "type": "rect",
+          "bounds": {
+            "x": 465,
+            "y": 187,
+            "width": 149,
+            "height": 107
+          },
+          "parentId": null,
+          "sourceId": "card_spectate",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "card_sandbox",
+          "type": "rect",
+          "bounds": {
+            "x": 624,
+            "y": 187,
+            "width": 148,
+            "height": 107
+          },
+          "parentId": null,
+          "sourceId": "card_sandbox",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "local_bar",
+          "type": "rect",
+          "bounds": {
+            "x": 307,
+            "y": 304,
+            "width": 465,
+            "height": 46
+          },
+          "parentId": null,
+          "sourceId": "local_bar",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 12,
+          "opacity": 1
+        }
+      ],
+      "warnings": [
+        "brand_wordmark: text exceeds its bounds and is clipped",
+        "version_text: text exceeds its bounds and is clipped"
+      ],
+      "font": {
+        "family": "Noto Sans SC",
+        "path": "bundled://ui-design-prompts/NotoSansSC",
+        "license": "SIL OFL 1.1; commercial use allowed",
+        "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+      }
+    },
+    {
+      "board": {
+        "id": "setup",
+        "name": "P02 开局设置 · single_game_setup",
+        "width": 792,
+        "height": 360,
+        "unit": "dp",
+        "scale": 1,
+        "code": null,
+        "state": null
+      },
+      "objects": [
+        {
+          "id": "map_preview",
+          "type": "rect",
+          "bounds": {
+            "x": 18,
+            "y": 58,
+            "width": 402,
+            "height": 164
+          },
+          "parentId": null,
+          "sourceId": "map_preview",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$bg_deep",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#071116FF",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 13,
+          "opacity": 1
+        },
+        {
+          "id": "toggle_king",
+          "type": "rect",
+          "bounds": {
+            "x": 18,
+            "y": 229,
+            "width": 198,
+            "height": 36
+          },
+          "parentId": null,
+          "sourceId": "toggle_king",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$toggle_on_bg",
+            "stroke": "$accent_primary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1D403DE0",
+          "stroke": "#4CE0A8FF",
+          "strokeWidth": 1,
+          "radius": 10,
+          "opacity": 1
+        },
+        {
+          "id": "toggle_gene",
+          "type": "rect",
+          "bounds": {
+            "x": 222,
+            "y": 229,
+            "width": 198,
+            "height": 36
+          },
+          "parentId": null,
+          "sourceId": "toggle_gene",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$toggle_on_bg",
+            "stroke": "$accent_primary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1D403DE0",
+          "stroke": "#4CE0A8FF",
+          "strokeWidth": 1,
+          "radius": 10,
+          "opacity": 1
+        },
+        {
+          "id": "toggle_fog",
+          "type": "rect",
+          "bounds": {
+            "x": 18,
+            "y": 270,
+            "width": 198,
+            "height": 36
+          },
+          "parentId": null,
+          "sourceId": "toggle_fog",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_bottom",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#11222AE2",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 10,
+          "opacity": 1
+        },
+        {
+          "id": "toggle_storm",
+          "type": "rect",
+          "bounds": {
+            "x": 222,
+            "y": 270,
+            "width": 198,
+            "height": 36
+          },
+          "parentId": null,
+          "sourceId": "toggle_storm",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_bottom",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#11222AE2",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 10,
+          "opacity": 1
+        },
+        {
+          "id": "item_seg",
+          "type": "rect",
+          "bounds": {
+            "x": 18,
+            "y": 312,
+            "width": 402,
+            "height": 34
+          },
+          "parentId": null,
+          "sourceId": "item_seg",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$seg_track_bg",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#102028CC",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 17,
+          "opacity": 1
+        },
+        {
+          "id": "form_card",
+          "type": "rect",
+          "bounds": {
+            "x": 432,
+            "y": 58,
+            "width": 342,
+            "height": 288
+          },
+          "parentId": null,
+          "sourceId": "form_card",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "cta_start",
+          "type": "rect",
+          "bounds": {
+            "x": 442,
+            "y": 297,
+            "width": 182,
+            "height": 39
+          },
+          "parentId": null,
+          "sourceId": "cta_start",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$accent_primary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#4CE0A8FF",
+          "radius": 10,
+          "opacity": 1
+        },
+        {
+          "id": "cta_spectate",
+          "type": "rect",
+          "bounds": {
+            "x": 630,
+            "y": 297,
+            "width": 134,
+            "height": 39
+          },
+          "parentId": null,
+          "sourceId": "cta_spectate",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$field_bg",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#182E38DC",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 10,
+          "opacity": 1
+        }
+      ],
+      "warnings": [],
+      "font": {
+        "family": "Noto Sans SC",
+        "path": "bundled://ui-design-prompts/NotoSansSC",
+        "license": "SIL OFL 1.1; commercial use allowed",
+        "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+      }
+    },
+    {
+      "board": {
+        "id": "wifi",
+        "name": "P03 Wi-Fi 联机 · multiplayer_menu",
+        "width": 792,
+        "height": 360,
+        "unit": "dp",
+        "scale": 1,
+        "code": null,
+        "state": null
+      },
+      "objects": [
+        {
+          "id": "rooms_card",
+          "type": "rect",
+          "bounds": {
+            "x": 18,
+            "y": 58,
+            "width": 444,
+            "height": 288
+          },
+          "parentId": null,
+          "sourceId": "rooms_card",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "host_card",
+          "type": "rect",
+          "bounds": {
+            "x": 474,
+            "y": 58,
+            "width": 300,
+            "height": 142
+          },
+          "parentId": null,
+          "sourceId": "host_card",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "manual_card",
+          "type": "rect",
+          "bounds": {
+            "x": 474,
+            "y": 210,
+            "width": 300,
+            "height": 136
+          },
+          "parentId": null,
+          "sourceId": "manual_card",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        }
+      ],
+      "warnings": [],
+      "font": {
+        "family": "Noto Sans SC",
+        "path": "bundled://ui-design-prompts/NotoSansSC",
+        "license": "SIL OFL 1.1; commercial use allowed",
+        "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+      }
+    },
+    {
+      "board": {
+        "id": "guide",
+        "name": "P08 玩法说明 · instructions",
+        "width": 792,
+        "height": 360,
+        "unit": "dp",
+        "scale": 1,
+        "code": null,
+        "state": null
+      },
+      "objects": [
+        {
+          "id": "tip1",
+          "type": "rect",
+          "bounds": {
+            "x": 18,
+            "y": 58,
+            "width": 246,
+            "height": 146
+          },
+          "parentId": null,
+          "sourceId": "tip1",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "tip2",
+          "type": "rect",
+          "bounds": {
+            "x": 272,
+            "y": 58,
+            "width": 246,
+            "height": 146
+          },
+          "parentId": null,
+          "sourceId": "tip2",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "tip3",
+          "type": "rect",
+          "bounds": {
+            "x": 526,
+            "y": 58,
+            "width": 248,
+            "height": 146
+          },
+          "parentId": null,
+          "sourceId": "tip3",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "rules_card",
+          "type": "rect",
+          "bounds": {
+            "x": 18,
+            "y": 214,
+            "width": 398,
+            "height": 132
+          },
+          "parentId": null,
+          "sourceId": "rules_card",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        },
+        {
+          "id": "license_card",
+          "type": "rect",
+          "bounds": {
+            "x": 424,
+            "y": 214,
+            "width": 350,
+            "height": 132
+          },
+          "parentId": null,
+          "sourceId": "license_card",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_top",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#1A333ED4",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 14,
+          "opacity": 1
+        }
+      ],
+      "warnings": [],
+      "font": {
+        "family": "Noto Sans SC",
+        "path": "bundled://ui-design-prompts/NotoSansSC",
+        "license": "SIL OFL 1.1; commercial use allowed",
+        "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+      }
+    },
+    {
+      "board": {
+        "id": "battle_hud",
+        "name": "P10 2D 战场 HUD · ItemOverlay/TacticalOverlay",
+        "width": 792,
+        "height": 360,
+        "unit": "dp",
+        "scale": 1,
+        "code": null,
+        "state": null
+      },
+      "objects": [
+        {
+          "id": "wave_chip",
+          "type": "rect",
+          "bounds": {
+            "x": 8,
+            "y": 8,
+            "width": 138,
+            "height": 27
+          },
+          "parentId": null,
+          "sourceId": "wave_chip",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_bottom",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#11222AE2",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 8,
+          "opacity": 1
+        },
+        {
+          "id": "storm_chip",
+          "type": "rect",
+          "bounds": {
+            "x": 152,
+            "y": 8,
+            "width": 68,
+            "height": 27
+          },
+          "parentId": null,
+          "sourceId": "storm_chip",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "stroke": "$accent_danger"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#4A1E1EB8",
+          "stroke": "#E86F68FF",
+          "strokeWidth": 1,
+          "radius": 8,
+          "opacity": 1
+        },
+        {
+          "id": "conquest_bar",
+          "type": "rect",
+          "bounds": {
+            "x": 276,
+            "y": 51,
+            "width": 240,
+            "height": 25
+          },
+          "parentId": null,
+          "sourceId": "conquest_bar",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_bottom",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#11222AE2",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 9,
+          "opacity": 1
+        },
+        {
+          "id": "pause_banner",
+          "type": "rect",
+          "bounds": {
+            "x": 260,
+            "y": 80,
+            "width": 272,
+            "height": 24
+          },
+          "parentId": null,
+          "sourceId": "pause_banner",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "stroke": "$accent_amber"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#241C0DEE",
+          "stroke": "#F5C45EFF",
+          "strokeWidth": 1,
+          "radius": 8,
+          "opacity": 1
+        },
+        {
+          "id": "cmd_dock",
+          "type": "rect",
+          "bounds": {
+            "x": 6,
+            "y": 317,
+            "width": 445,
+            "height": 36
+          },
+          "parentId": null,
+          "sourceId": "cmd_dock",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$surface_glass_bottom",
+            "stroke": "$line_default"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#11222AE2",
+          "stroke": "#2E5A68FF",
+          "strokeWidth": 1,
+          "radius": 12,
+          "opacity": 1
+        },
+        {
+          "id": "mode_pill",
+          "type": "rect",
+          "bounds": {
+            "x": 10,
+            "y": 320,
+            "width": 37,
+            "height": 30
+          },
+          "parentId": null,
+          "sourceId": "mode_pill",
+          "instancePath": [],
+          "code": "",
+          "state": "",
+          "tokens": {
+            "fill": "$accent_primary"
+          },
+          "hidden": false,
+          "locked": false,
+          "fill": "#4CE0A8FF",
+          "radius": 9,
+          "opacity": 1
+        }
+      ],
+      "warnings": [],
+      "font": {
+        "family": "Noto Sans SC",
+        "path": "bundled://ui-design-prompts/NotoSansSC",
+        "license": "SIL OFL 1.1; commercial use allowed",
+        "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+      }
+    }
+  ]
+}

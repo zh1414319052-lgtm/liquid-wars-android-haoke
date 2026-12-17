@@ -1,2 +1,295 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/ui_root" style="@style/Ui.Root" android:fitsSystemWindows="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"><androidx.appcompat.widget.AppCompatImageButton style="@style/Ui.MapArrow" android:contentDescription="@string/ui_back" android:onClick="uiBack" android:src="@drawable/ui_back" android:layout_marginEnd="16dp"/><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical"><TextView style="@style/Ui.Title" android:text="@string/how_to_play" /><TextView style="@style/Ui.Caption" android:text="@string/ui_tagline" /></LinearLayout></LinearLayout><ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" ><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="16dp"><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/ui_panel" android:padding="16dp" android:layout_marginEnd="8dp"><com.xenris.liquidwarsos.ui.InstructionDiagramView android:tag="0" android:layout_width="match_parent" android:layout_height="72dp" android:importantForAccessibility="no"/><TextView style="@style/Ui.Title" android:text="@string/ui_tip1_title" android:textColor="@color/ui_accent"/><TextView style="@style/Ui.Body" android:text="@string/ui_tip1_body" android:layout_marginTop="10dp"/></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/ui_panel" android:padding="16dp" android:layout_marginEnd="8dp"><com.xenris.liquidwarsos.ui.InstructionDiagramView android:tag="1" android:layout_width="match_parent" android:layout_height="72dp" android:importantForAccessibility="no"/><TextView style="@style/Ui.Title" android:text="@string/ui_tip2_title" android:textColor="@color/ui_accent"/><TextView style="@style/Ui.Body" android:text="@string/ui_tip2_body" android:layout_marginTop="10dp"/></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/ui_panel" android:padding="16dp" android:layout_marginEnd="8dp"><com.xenris.liquidwarsos.ui.InstructionDiagramView android:tag="2" android:layout_width="match_parent" android:layout_height="72dp" android:importantForAccessibility="no"/><TextView style="@style/Ui.Title" android:text="@string/ui_tip3_title" android:textColor="@color/ui_accent"/><TextView style="@style/Ui.Body" android:text="@string/ui_tip3_body" android:layout_marginTop="10dp"/></LinearLayout></LinearLayout><TextView style="@style/Ui.Body" android:text="@string/instructions_goal" android:layout_marginTop="16dp"/><TextView style="@style/Ui.Body" android:text="@string/instructions_controls" android:layout_marginTop="12dp"/><TextView style="@style/Ui.Caption" android:id="@+id/release_attribution_text" android:text="@string/release_attribution" android:layout_marginTop="24dp"/></LinearLayout></ScrollView></LinearLayout>
+<!-- Style A: Tactical Fluid Glass (2.16.1) · P08 Guide & Updates -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ui_root"
+    style="@style/Ui.Root"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:fitsSystemWindows="true">
+
+    <!-- Top Bar with Check Update & Website Pills -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            style="@style/Ui.MapArrow"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="7dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/ui_back"
+            android:onClick="uiBack"
+            android:src="@drawable/ui_back" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Ui.Title"
+                android:text="@string/how_to_play"
+                android:textSize="18sp" />
+
+            <TextView
+                style="@style/Ui.Caption"
+                android:text="@string/ui_tagline"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/instructions_check_update"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:background="@drawable/ui_btn_outline_accent"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="14dp"
+            android:text="@string/updates_check"
+            android:textColor="@color/ui_accent"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/instructions_website"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:gravity="center"
+            android:background="@drawable/ui_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="14dp"
+            android:text="@string/haoke_tools"
+            android:textColor="@color/ui_ink"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginBottom="9dp"
+        android:background="@color/ui_line_subtle" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:fadeScrollbars="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingEnd="3dp">
+
+            <!-- 3 Equal-Height Diagram Cards -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/ui_panel"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <com.xenris.liquidwarsos.ui.InstructionDiagramView
+                        android:tag="0"
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        style="@style/Ui.Title"
+                        android:layout_marginTop="7dp"
+                        android:text="@string/ui_tip1_title"
+                        android:textColor="@color/ui_accent"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        style="@style/Ui.Body"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/ui_tip1_body"
+                        android:textColor="#D4E2DE"
+                        android:textSize="11sp"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/ui_panel"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <com.xenris.liquidwarsos.ui.InstructionDiagramView
+                        android:tag="1"
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        style="@style/Ui.Title"
+                        android:layout_marginTop="7dp"
+                        android:text="@string/ui_tip2_title"
+                        android:textColor="@color/ui_accent"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        style="@style/Ui.Body"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/ui_tip2_body"
+                        android:textColor="#D4E2DE"
+                        android:textSize="11sp"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/ui_panel"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <com.xenris.liquidwarsos.ui.InstructionDiagramView
+                        android:tag="2"
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        style="@style/Ui.Title"
+                        android:layout_marginTop="7dp"
+                        android:text="@string/ui_tip3_title"
+                        android:textColor="@color/ui_accent"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        style="@style/Ui.Body"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/ui_tip3_body"
+                        android:textColor="#D4E2DE"
+                        android:textSize="11sp"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Bottom 2-Column Glass Cards: Rules (Emerald) | License & Attribution (Amber) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1.12"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/ui_panel"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="15dp"
+                            android:background="@drawable/ui_bar_accent" />
+
+                        <TextView
+                            android:id="@+id/instructions_rules_heading"
+                            style="@style/Ui.Title"
+                            android:layout_marginStart="8dp"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/Ui.Body"
+                        android:layout_marginTop="7dp"
+                        android:text="@string/instructions_goal"
+                        android:textColor="#DCE7E3"
+                        android:textSize="11.5sp"
+                        android:lineSpacingExtra="2dp" />
+
+                    <TextView
+                        style="@style/Ui.Body"
+                        android:layout_marginTop="7dp"
+                        android:text="@string/instructions_controls"
+                        android:textColor="#C2D5CF"
+                        android:textSize="11.5sp"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="0.88"
+                    android:background="@drawable/ui_panel"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:layout_width="3dp"
+                            android:layout_height="15dp"
+                            android:background="@drawable/ui_bar_amber" />
+
+                        <TextView
+                            android:id="@+id/instructions_license_heading"
+                            style="@style/Ui.Title"
+                            android:layout_marginStart="8dp"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/release_attribution_text"
+                        style="@style/Ui.Body"
+                        android:layout_marginTop="7dp"
+                        android:text="@string/release_attribution"
+                        android:textColor="#DCE7E3"
+                        android:textSize="11.5sp"
+                        android:lineSpacingExtra="2.5dp" />
+
+                    <TextView
+                        style="@style/Ui.Caption"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/updates_privacy"
+                        android:textSize="10.5sp"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

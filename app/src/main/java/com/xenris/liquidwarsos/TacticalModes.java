@@ -121,8 +121,8 @@ public final class TacticalModes {
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Math.round(18 * dp), Math.round(14 * dp), Math.round(18 * dp), Math.round(12 * dp));
-        root.setBackgroundColor(0xff13252b);
+        root.setPadding(Math.round(18 * dp), Math.round(14 * dp), Math.round(18 * dp), Math.round(10 * dp));
+        root.setBackgroundColor(android.graphics.Color.TRANSPARENT);
 
         TextView title = new TextView(activity);
         title.setTypeface(font);
@@ -155,10 +155,9 @@ public final class TacticalModes {
             LinearLayout card = new LinearLayout(activity);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(Math.round(11 * dp), Math.round(10 * dp), Math.round(11 * dp), Math.round(10 * dp));
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0xff1b333b);
-            bg.setCornerRadius(10 * dp);
-            bg.setStroke(Math.round(1.5f * dp), accent);
+            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xe01b3440, 0xec13262f});
+            bg.setCornerRadius(12 * dp);
+            bg.setStroke(Math.round(1.4f * dp), accent);
             card.setBackground(bg);
 
             TextView badge = new TextView(activity);
@@ -196,6 +195,7 @@ public final class TacticalModes {
         }
 
         ScrollView scroll = new ScrollView(activity);
+        scroll.setScrollbarFadingEnabled(false);
         scroll.addView(root);
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(scroll)

@@ -1,3 +1,28 @@
+# 2.16.1 Android 正式版（2026-12-18，Android `versionCode 90`；Windows x64 保持 `2.16 / 89`）
+
+> 本次为 **Android 端全量界面 UI 焕新与真机验收修复版**，沿用用户要求**不做瘦身**（完整保留 `arm64-v8a / armeabi-v7a / x86 / x86_64` 四架构、全部 160 张地图 PNG 与商用 `Noto Sans SC` SIL OFL 1.1 字体）；Windows x64 保持已验证的 `2.16 / versionCode 89` 不变。
+
+### 「深海液态战术台」（Style A）全量 UI 重构与新图标
+- **同风格自适应应用图标**：全新设计深海玻璃发光液滴图标（`launcher_foreground.png`、`launcher_background.xml` 径向渐变、`launcher_monochrome.png` 单色主题图标及 10 张传统 `mipmap-*` 图标），经 `OnePlus PKG110` ColorOS 实机桌面与 108dp/圆/圆角矩形/单色蒙版逐一核验无裁切。
+- **主菜单重构（`MainMenuView.java` / `MenuSkin.java`）**：紧凑顶栏（液滴标识 + `LIQUID WARS` + 版本胶囊 + 3 枚玻璃辅助胶囊）、左侧 37% 流体漩涡主视觉卡（含微幅呼吸动效与 `开始单人对战` 主按钮，尊重系统减弱动态效果开关）、右侧 63% 2+3 磨砂玻璃模式矩阵（`据点争夺` 琥珀旗标、`大地图模式`、`3D模式` 优化中徽章、`观战 AI`、`道具沙盒`）与底部「本地联机」横条（`Wi-Fi 联机` / `蓝牙联机`），在 `792×360 dp`（`2376×1080`）横屏下一屏完整展示不裁切。
+- **开局设置页重构（`single_game_setup.xml` / `SinglePlayerGameSetupActivity.java` / `OperationMode.java` / `DifficultyPicker.java`）**：悬浮圆形切图箭头与底部地图名胶囊（点击直开地图选择弹窗）+ 连续圆角描边 + 2×2 发光翡翠绿战术开关（擒王/基因/2D 战争迷雾/风暴收缩圈）+ 三段式道具模式条（标准全道具/平衡竞技/无道具纯净）+ 右侧紧凑玻璃表单（含阵营色点与并排 `开始对局` / `观战 AI` 按钮，观战入口自动隐藏重复按钮），无需滚动即可一屏勾选迷雾/风暴与点击全部选项。
+- **全量次级页面、弹窗与 2D 战场 HUD 统一**：`instructions.xml` / `InstructionDiagramView.java`（顶栏 `检查浩科版更新` 绿框胶囊 + `浩科工具站` 胶囊 + 三张等高玻璃示意图卡 + 底部左右双栏规则/开源归属卡）、`multiplayer_menu.xml` / `bluetooth_menu.xml` / `lan_room_row.xml` / `multi_game_setup.xml` / `client_game_setup.xml`、`GameSupportActivity`、`ModelSettingsActivity`、`ReleaseNotesHost`、`MatchIntroView`、`TacticalModes` 3 选 1 基因卡、`JoystickOverlay` 设置面板、`ActiveSlots` 与 3D 远征弹窗统一玻璃描边与深海翡翠绿/琥珀/珊瑚配色；2D 战场顶栏芯片新增描边与风暴警告高亮，底栏整合为统一玻璃指挥坞（`插旗/跟随` 实心绿、`阵型` 绿框、`停止` 珊瑚框）。
+
+### 真机验收发现并修复的问题（`OnePlus PKG110`）
+- 修复 `2.16` 实机 `360dp` 高横屏主菜单 `Wi-Fi 联机 / 蓝牙联机` 仅露出 46px 被裁切问题，并补充 `w792dp-h360dp-land-xxhdpi` 单元测试断言。
+- 修复「阵型」弹窗第 4 按钮 `清除全部旗帜` 被压扁成灰条（改为 `ScrollView` 内 2×2 网格）。
+- 修复据点争夺模式下「战术暂停」横幅及「擒王成功/溃散」横幅与「控点」栏重叠（三层动态错位避让）；「控点」栏新增队伍分隔与编号；顶栏倍速/缩放改标 `速1x / 镜1.0x`。
+- 修复插旗数字与旗杆重影（旗杆上移至圆环上方、有旗时隐藏重复 `drawFollowTargets`）及切换离插旗模式残留旧旗。
+- 修复暂停状态下打开摇杆/画面设置后按返回键先解除暂停而非先关闭设置面板（调整 `GameActivity` `requestLeaveMatch()` 优先级）。
+- 修复 3D 远征居中视角下开局倒计时卡遮挡「你在这里」标记（阈值由 `155dp` 扩至 `202dp` 自动侧移避让）。
+- 提亮局内帮助、3D 指南、道具图鉴与观战停止 API 弹窗按钮对比度，并为全部可滚动区域开启常驻滚动条；收紧 Wi-Fi 顶栏副标题胶囊与开局右侧表单高度；统一 `ui_play` 为实心三角并将 3D 载入底色统一为 `#0B151A`。
+
+### 构建与验证（Android `2.16.1 / 90`）
+- 重生成 3 套商用 `Noto Sans SC` 字体子集（各 `1,325` 字形、`0` 缺字）；归档本地设计工作台 v2 五画板规范至 `docs/game/ui-2.16.1/`（不含 `.collab.sqlite3`）。
+- `:app:testReleaseUnitTest` **`90/90` 全部通过（15 套件，0 失败/错误/跳过）**；`:app:lintVitalRelease` 0 错误；16KiB `zipalign -c -P 16 4` 与 APK v2/v3 验签通过（沿用证书 SHA-256 `4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede`）；`MAP_PNG_COUNT=160`，`LEAK_SCAN_HITS=0`。
+- 最终产物：`液态战争重制版_2.16.1_Android.apk`（`622,113,131` 字节，约 `593.29 MiB`，SHA-256 `dadd922c884c2aeb292794e680f4804ea94116b2a332fa9071dd25e37d6a29ef`）。
+- 实体真机 **`OnePlus PKG110`（Android 17 / API 37，`2376×1080` 横屏）** 覆盖安装验证通过（不卸载、保留本地数据）：逐张审看桌面图标、主菜单、更新说明、玩法说明、支持游戏、Wi-Fi/蓝牙大厅、房间设置、据点争夺开局、地图选择、3D 弹窗、基因选卡、2D 迷雾/风暴/据点战场、战术暂停、2×2 阵型、3 旗与切离清除、帮助、设置、道具图鉴、道具沙盒与 Godot 3D 实景；终版回归 `APP_BAD_COUNT=0`；工作台视觉审计（`16:9` 原稿 vs `2.2:1` 实拍）：首页 `85.46`（色彩 `91.70`）、Wi-Fi 大厅 `86.89`（色彩 `92.19`）、玩法说明 `82.43`（色彩 `91.10`）、开局设置 `81.02`（色彩 `88.71`）、战场 HUD `75.21`（结构 `78.50`）。
+
 # 2.16 双端正式版（2026-12-17，Android & Windows x64，versionCode 89）
 
 > 本版按用户要求**不做瘦身**，完整保留 Android 四架构（`arm64-v8a / armeabi-v7a / x86 / x86_64`）与全部 160 张地图 PNG、Windows 全套 59 张真 2K/4K 地图以及商用 `Noto Sans SC`（SIL OFL 1.1）字体。

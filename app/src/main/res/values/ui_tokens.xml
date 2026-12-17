@@ -1,11 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<color name="ui_bg">#20262A</color>
-<color name="ui_surface">#29343C</color>
-<color name="ui_field">#35434C</color>
-<color name="ui_line">#52636D</color>
-<color name="ui_ink">#DDE5E7</color>
-<color name="ui_muted">#A9B8C0</color>
-<color name="ui_accent">#86B3A1</color>
-<color name="ui_onAccent">#182923</color>
-<dimen name="ui_radius">12dp</dimen><integer name="ui_motion_ms">160</integer></resources>
+    <!-- Style A: Tactical Fluid Glass (深海液态战术台) · Noto Sans SC (SIL OFL 1.1) -->
+    <color name="ui_bg">#0B151A</color>
+    <color name="ui_bg_deep">#071116</color>
+    <color name="ui_bg_mid">#11252E</color>
+    <color name="ui_surface">#14262E</color>
+    <color name="ui_surface_glass">#C814262E</color>
+    <color name="ui_field">#182E38</color>
+    <color name="ui_field_pressed">#203C49</color>
+    <color name="ui_line">#2E5A68</color>
+    <color name="ui_line_subtle">#21414B</color>
+    <color name="ui_ink">#F4F7F5</color>
+    <color name="ui_muted">#9BB5AE</color>
+    <color name="ui_accent">#4CE0A8</color>
+    <color name="ui_accent_dark">#34B887</color>
+    <color name="ui_accent_soft">#224CE0A8</color>
+    <color name="ui_onAccent">#071C15</color>
+    <color name="ui_amber">#F5C45E</color>
+    <color name="ui_danger">#E86F68</color>
+    <color name="ui_danger_bg">#362123</color>
+    <dimen name="ui_radius">12dp</dimen>
+    <dimen name="ui_radius_lg">16dp</dimen>
+    <dimen name="ui_radius_pill">999dp</dimen>
+    <integer name="ui_motion_ms">160</integer>
+</resources>

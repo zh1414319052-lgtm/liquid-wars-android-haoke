@@ -154,8 +154,8 @@ public class MainMenuActivity extends LocalizedActivity {
             });
             box.addView(cb);
         }
-        android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.addView(box);
-        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).setPositiveButton(com.xenris.liquidwarsos.BattleText.t("开始本地对战","Start local battle"),(d,k)->startActivity(new Intent(this,GodotGardenActivity.class).putExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,true).putExtra("expedition_seats",seats.getSelectedItemPosition()+2).putExtra("ai_difficulty",diffLevel[0]).putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS,modeFlags[0]))).setNegativeButton(com.xenris.liquidwarsos.BattleText.t("返回","Back"),null).create();dialog.show();for(int i:new int[]{-1,-2}){dialog.getButton(i).setTypeface(font);dialog.getButton(i).setTextColor(0xffb4ddc9);}
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.setScrollbarFadingEnabled(false);scroll.addView(box);
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).setPositiveButton(com.xenris.liquidwarsos.BattleText.t("开始本地对战","Start local battle"),(d,k)->startActivity(new Intent(this,GodotGardenActivity.class).putExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,true).putExtra("expedition_seats",seats.getSelectedItemPosition()+2).putExtra("ai_difficulty",diffLevel[0]).putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS,modeFlags[0]))).setNegativeButton(com.xenris.liquidwarsos.BattleText.t("返回","Back"),null).create();dialog.show();dialog.getButton(-1).setTypeface(font);dialog.getButton(-1).setTextColor(0xff4ce0a8);dialog.getButton(-2).setTypeface(font);dialog.getButton(-2).setTextColor(0xff9bb5ae);
     }
     public void spectatorMenu(View view){startActivity(new Intent(this,SinglePlayerGameSetupActivity.class).putExtra("spectatorSetup",true));}
 

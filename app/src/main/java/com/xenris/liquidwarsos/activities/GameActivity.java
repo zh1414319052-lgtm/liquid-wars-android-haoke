@@ -426,12 +426,6 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if ((keyCode == KeyEvent.KEYCODE_BACK) && !gameFinished && !lostGame) {
-            if (tacticalPaused) {
-                toggleTacticalPause();
-                com.xenris.liquidwarsos.ItemOverlay v = findViewById(R.id.item_overlay);
-                if (v != null) v.invalidate();
-                return true;
-            }
             requestLeaveMatch();
             return true;
         } else {
@@ -444,6 +438,7 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         com.xenris.liquidwarsos.JoystickOverlay stick=findViewById(R.id.joystick_overlay);if(stick!=null&&stick.back())return;
             com.xenris.liquidwarsos.ExpeditionOverlay expeditionUi=findViewById(R.id.expedition_overlay);
             if(expeditionUi!=null&&expeditionUi.back())return;
+            if(tacticalPaused&&!gameFinished&&!lostGame){toggleTacticalPause();com.xenris.liquidwarsos.ItemOverlay v=findViewById(R.id.item_overlay);if(v!=null)v.invalidate();return;}
             if(gameFinished||lostGame){finish();return;}
             DialogInterface.OnClickListener clicker = new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface dialog, int which) {

@@ -1,2 +1,284 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/ui_root" style="@style/Ui.Root" android:fitsSystemWindows="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"><androidx.appcompat.widget.AppCompatImageButton style="@style/Ui.MapArrow" android:contentDescription="@string/ui_back" android:onClick="uiBack" android:src="@drawable/ui_back" android:layout_marginEnd="16dp"/><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical"><TextView style="@style/Ui.Title" android:text="@string/ui_wifi" /><TextView style="@style/Ui.Caption" android:text="@string/lan_instructions" /></LinearLayout></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" android:orientation="horizontal"><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" android:orientation="vertical" ><TextView style="@style/Ui.Title" android:text="@string/ui_rooms" android:paddingBottom="8dp"/><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/ui_panel"><ListView android:id="@+id/lan_rooms" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@color/ui_bg" android:dividerHeight="6dp" android:padding="8dp" android:clipToPadding="false"/><TextView style="@style/Ui.Caption" android:text="@string/lan_searching" android:id="@+id/lan_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="16dp"/></FrameLayout><TextView style="@style/Ui.Caption" android:text="@string/lan_searching" android:id="@+id/lan_status" android:accessibilityLiveRegion="polite" android:paddingTop="6dp"/></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:orientation="vertical" android:layout_marginStart="20dp"><ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" ><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"><com.google.android.material.button.MaterialButton style="@style/Ui.Button.Primary" android:text="@string/lan_create_room" android:onClick="startNewGame" /><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/lan_refresh" android:onClick="refreshRooms" /><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/manual_connect" android:onClick="manualConnect" /><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/bt_multiplayer" android:onClick="bluetoothMenu" /></LinearLayout></ScrollView></LinearLayout></LinearLayout></LinearLayout>
+<!-- Style A: Tactical Fluid Glass (2.16.1) · P03 Wi-Fi Multiplayer Lobby -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ui_root"
+    style="@style/Ui.Root"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:fitsSystemWindows="true">
+
+    <!-- Top Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            style="@style/Ui.MapArrow"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="7dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/ui_back"
+            android:onClick="uiBack"
+            android:src="@drawable/ui_back" />
+
+        <TextView
+            style="@style/Ui.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ui_wifi"
+            android:textSize="18sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/ui_badge_muted"
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="4dp"
+            android:text="@string/lan_title"
+            android:textColor="@color/ui_muted"
+            android:textSize="11sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/lan_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="220dp"
+            android:background="@drawable/ui_badge_accent"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:text="@string/lan_searching"
+            android:textColor="@color/ui_accent"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:accessibilityLiveRegion="polite" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginBottom="9dp"
+        android:background="@color/ui_line_subtle" />
+
+    <!-- Two-Column Stage -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Left: Nearby Rooms Glass Card -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.35"
+            android:background="@drawable/ui_panel"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingBottom="8dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="8dp"
+                    android:src="@drawable/ui_wifi"
+                    android:tint="@color/ui_accent"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    style="@style/Ui.Title"
+                    android:text="@string/ui_rooms"
+                    android:textSize="15.5sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ui_line_subtle" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:paddingVertical="6dp">
+
+                <ListView
+                    android:id="@+id/lan_rooms"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:divider="@android:color/transparent"
+                    android:dividerHeight="7dp"
+                    android:clipToPadding="false"
+                    android:fadeScrollbars="false" />
+
+                <TextView
+                    android:id="@+id/lan_empty"
+                    style="@style/Ui.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:padding="20dp"
+                    android:text="@string/lan_searching"
+                    android:textSize="12.5sp"
+                    android:lineSpacingExtra="3dp" />
+            </FrameLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ui_line_subtle" />
+
+            <TextView
+                style="@style/Ui.Caption"
+                android:layout_marginTop="7dp"
+                android:text="@string/lan_instructions"
+                android:textSize="10.5sp"
+                android:maxLines="2"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <!-- Right: Stacked Action Cards -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.92"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@drawable/ui_panel"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="3dp"
+                        android:layout_height="16dp"
+                        android:background="@drawable/ui_bar_amber" />
+
+                    <TextView
+                        style="@style/Ui.Title"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/lan_create_room"
+                        android:textSize="15.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Ui.Caption"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/ui_host_hint"
+                    android:textSize="11sp"
+                    android:maxLines="2"
+                    android:ellipsize="end" />
+
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Ui.Button.Primary"
+                    android:minHeight="42dp"
+                    android:text="@string/lan_create_room"
+                    android:onClick="startNewGame"
+                    app:cornerRadius="11dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/ui_panel"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <View
+                        android:layout_width="3dp"
+                        android:layout_height="15dp"
+                        android:background="@drawable/ui_bar_accent" />
+
+                    <TextView
+                        style="@style/Ui.Title"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/manual_connect"
+                        android:textSize="14.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Ui.Button"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:minHeight="38dp"
+                        android:paddingHorizontal="8dp"
+                        android:textSize="12.5sp"
+                        android:maxLines="1"
+                        android:text="@string/manual_connect"
+                        android:onClick="manualConnect"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Ui.Button"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:minHeight="38dp"
+                        android:paddingHorizontal="8dp"
+                        android:textSize="12.5sp"
+                        android:maxLines="1"
+                        android:text="@string/lan_refresh"
+                        android:onClick="refreshRooms"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Ui.Button"
+                    android:layout_marginTop="4dp"
+                    android:minHeight="36dp"
+                    android:textSize="12.5sp"
+                    android:text="@string/bt_multiplayer"
+                    android:onClick="bluetoothMenu"
+                    app:icon="@drawable/ui_bluetooth"
+                    app:iconSize="15dp"
+                    app:cornerRadius="10dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

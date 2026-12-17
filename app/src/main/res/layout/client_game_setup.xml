@@ -1,2 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/ui_root" style="@style/Ui.Root" android:fitsSystemWindows="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"><androidx.appcompat.widget.AppCompatImageButton style="@style/Ui.MapArrow" android:contentDescription="@string/ui_back" android:onClick="uiBack" android:src="@drawable/ui_back" android:layout_marginEnd="16dp"/><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical"><TextView style="@style/Ui.Title" android:text="@string/ui_client_title" /><TextView style="@style/Ui.Caption" android:text="@string/ui_wait_hint" /></LinearLayout></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" android:orientation="horizontal"><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" android:orientation="vertical" ><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="130dp" android:background="@drawable/ui_panel" android:padding="8dp"><ImageView android:id="@+id/map_imageview" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/ui_map_preview"/></FrameLayout></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:orientation="vertical" android:layout_marginStart="20dp"><ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" ><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"><TextView style="@style/Ui.Caption" android:text="@string/ui_pending" android:id="@+id/client_game_textview" android:accessibilityLiveRegion="polite" android:paddingBottom="8dp"/><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/team" android:labelFor="@id/team_textview"/><TextView android:id="@+id/team_textview" style="@style/Ui.Value" android:text="@string/ui_pending" /></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/map" android:labelFor="@id/map_textview"/><TextView android:id="@+id/map_textview" style="@style/Ui.Value" android:text="@string/ui_pending" /></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/time_limit" android:labelFor="@id/timeout_textview"/><TextView android:id="@+id/timeout_textview" style="@style/Ui.Value" android:text="@string/ui_pending" /></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/team_size" android:labelFor="@id/teamsize_textview"/><TextView android:id="@+id/teamsize_textview" style="@style/Ui.Value" android:text="@string/ui_pending" /></LinearLayout><TextView style="@style/Ui.Caption" android:text="@string/ai_client_hint" /><TextView style="@style/Ui.Caption" android:text="@string/ui_wait_hint" /></LinearLayout></ScrollView><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/ui_leave_room" android:onClick="uiBack" /></LinearLayout></LinearLayout></LinearLayout>
+<!-- Style A: Tactical Fluid Glass (2.16.1) · P06 Client Room Wait -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ui_root"
+    style="@style/Ui.Root"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            style="@style/Ui.MapArrow"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="7dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/ui_back"
+            android:onClick="uiBack"
+            android:src="@drawable/ui_back" />
+
+        <TextView
+            style="@style/Ui.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ui_client_title"
+            android:textSize="18sp" />
+
+        <TextView
+            style="@style/Ui.Caption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:text="@string/ui_wait_hint"
+            android:textSize="11.5sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginBottom="9dp"
+        android:background="@color/ui_line_subtle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.25"
+            android:background="@drawable/ui_panel"
+            android:padding="6dp">
+
+            <ImageView
+                android:id="@+id/map_imageview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#091318"
+                android:scaleType="fitCenter"
+                android:contentDescription="@string/ui_map_preview" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.95"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/ui_panel"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true"
+                android:fadeScrollbars="false">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingEnd="3dp">
+
+                    <TextView
+                        android:id="@+id/client_game_textview"
+                        style="@style/Ui.Caption"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/ui_toggle_on"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="6dp"
+                        android:text="@string/ui_pending"
+                        android:textColor="@color/ui_accent"
+                        android:textSize="11sp"
+                        android:accessibilityLiveRegion="polite" />
+
+                    <TextView style="@style/Ui.Label" android:text="@string/team" android:labelFor="@id/team_textview" />
+                    <TextView android:id="@+id/team_textview" style="@style/Ui.Value" android:minHeight="36dp" android:layout_marginBottom="6dp" android:text="@string/ui_pending" />
+
+                    <TextView style="@style/Ui.Label" android:text="@string/map" android:labelFor="@id/map_textview" />
+                    <TextView android:id="@+id/map_textview" style="@style/Ui.Value" android:minHeight="36dp" android:layout_marginBottom="6dp" android:text="@string/ui_pending" />
+
+                    <TextView style="@style/Ui.Label" android:text="@string/time_limit" android:labelFor="@id/timeout_textview" />
+                    <TextView android:id="@+id/timeout_textview" style="@style/Ui.Value" android:minHeight="36dp" android:layout_marginBottom="6dp" android:text="@string/ui_pending" />
+
+                    <TextView style="@style/Ui.Label" android:text="@string/team_size" android:labelFor="@id/teamsize_textview" />
+                    <TextView android:id="@+id/teamsize_textview" style="@style/Ui.Value" android:minHeight="36dp" android:layout_marginBottom="6dp" android:text="@string/ui_pending" />
+
+                    <TextView style="@style/Ui.Caption" android:text="@string/ai_client_hint" android:textSize="11sp" />
+                    <TextView style="@style/Ui.Caption" android:text="@string/ui_wait_hint" android:textSize="11sp" android:layout_marginTop="2dp" />
+                </LinearLayout>
+            </ScrollView>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="6dp"
+                android:background="@color/ui_line_subtle" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Ui.Button"
+                android:layout_marginVertical="0dp"
+                android:minHeight="40dp"
+                android:text="@string/ui_leave_room"
+                android:onClick="uiBack"
+                app:cornerRadius="10dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

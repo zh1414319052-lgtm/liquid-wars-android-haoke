@@ -58,7 +58,7 @@ public abstract class LocalizedActivity extends AppCompatActivity {
     @Override protected void onCreate(android.os.Bundle state) {
         installLocalCrashLog(this);
         super.onCreate(state);
-        try { getWindow().setBackgroundDrawableResource(com.xenris.liquidwarsos.R.color.ui_bg); } catch (Throwable ignored) {}
+        try { getWindow().setBackgroundDrawableResource(com.xenris.liquidwarsos.R.drawable.ui_backdrop); } catch (Throwable ignored) {}
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             try {
                 android.view.WindowManager.LayoutParams p=getWindow().getAttributes();

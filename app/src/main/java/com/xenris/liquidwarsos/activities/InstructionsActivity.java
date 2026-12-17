@@ -35,8 +35,15 @@ public class InstructionsActivity extends LocalizedActivity {
         setContentView(R.layout.instructions);
         ((android.widget.TextView)findViewById(R.id.release_attribution_text)).setText(
                 getString(R.string.release_attribution,getString(R.string.ui_version)));
+        android.widget.TextView rulesH=findViewById(R.id.instructions_rules_heading);
+        if(rulesH!=null)rulesH.setText(com.xenris.liquidwarsos.BattleText.t("真实吞噬规则与 v2.16 玩法","Core capture rules & gameplay"));
+        android.widget.TextView licH=findViewById(R.id.instructions_license_heading);
+        if(licH!=null)licH.setText(com.xenris.liquidwarsos.BattleText.t("开源许可与归属","License & attribution"));
         updates=new com.xenris.liquidwarsos.updates.MenuUpdateHost(this,false);
-        updates.addAboutControls((android.widget.LinearLayout)findViewById(R.id.release_attribution_text).getParent());
+        android.view.View checkBtn=findViewById(R.id.instructions_check_update);
+        if(checkBtn!=null)checkBtn.setOnClickListener(v->updates.checkNow());
+        android.view.View siteBtn=findViewById(R.id.instructions_website);
+        if(siteBtn!=null)siteBtn.setOnClickListener(v->updates.openWebsite());
     }
     @Override public void onResume(){super.onResume();if(updates!=null)updates.resume();}
     @Override public void onPause(){if(updates!=null)updates.pause();super.onPause();}

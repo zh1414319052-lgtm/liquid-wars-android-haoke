@@ -132,6 +132,8 @@ public final class ItemOverlay extends View {
  }
  void drawFollowTargets(Canvas c){
   if(spectator())return;MyGLSurfaceView v=surface();
+  TacticalOverlay to=((View)getParent()).findViewById(R.id.tactical_overlay);
+  if(to!=null&&to.hasFlags())return;
   int activeCount=0;for(int k=0;k<5;k++)if(visibleX[k]>=0&&visibleY[k]>=0)activeCount++;
   if(activeCount==0)return;
   int teamColor=TeamPalette.color(StaticBits.team);
@@ -165,7 +167,8 @@ public final class ItemOverlay extends View {
  private void choose(int x,int y){if(data==null)return;resetControl();int a=147+StaticBits.team*10;short[] xs=empty(),ys=empty();xs[0]=ys[0]=-2;xs[3]=(short)x;ys[3]=(short)y;xs[4]=-3;ys[4]=(short)data[a+1];send(xs,ys);}
  private float xx(int x){return left+surface().camera.screenX(x,sw);}private float yy(int y){return top+surface().camera.screenY(y,sh);}
  private void text(Canvas c,String s,float x,float y,float size,int color){p.setStyle(Paint.Style.FILL);p.setShader(null);p.setColor(color);p.setTextSize(size*dp);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,y,p);}
- private void card(Canvas c,float x,float y,float w,float h){p.setStyle(Paint.Style.FILL);p.setColor(0x70182530);c.drawRoundRect(x,y,x+w,y+h,8*dp,8*dp,p);}
+ private void card(Canvas c,float x,float y,float w,float h){cardStyled(c,x,y,w,h,0xb80e1f27,0x8c2e5a68,8*dp);}
+ private void cardStyled(Canvas c,float x,float y,float w,float h,int fill,int stroke,float r){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(fill);c.drawRoundRect(x,y,x+w,y+h,r,r,p);if(stroke!=0){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1f,dp));p.setColor(stroke);c.drawRoundRect(x,y,x+w,y+h,r,r,p);p.setStyle(Paint.Style.FILL);}}
  private void icon(Canvas c,int k,float x,float y,float radius){Drawable d=icons[k];if(d==null)return;d.setBounds(Math.round(x-radius),Math.round(y-radius),Math.round(x+radius),Math.round(y+radius));d.draw(c);}
  private com.xenris.liquidwarsos.activities.GameActivity soloActivity(){
   android.app.Activity a=DisplayFrameRate.activity(getContext());
@@ -189,7 +192,7 @@ public final class ItemOverlay extends View {
   if(k==0||k==1||k==8)return 0xff66eb9c;
   return 0xffffde73;
  }
- private int topControl(float x,float y){if(surface().camera.large())return -1;x/=dp;y/=dp;float w=getWidth()/dp;if(y<8||y>35)return -1;if(!surface().garden3D()&&soloActivity()!=null){if(x>w-327&&x<w-291)return 8;if(x>w-285&&x<w-243)return 7;}if(!surface().garden3D()&&!spectator()&&x>w-237&&x<w-191)return 6;if(x>w-185&&x<w-149)return 0;if(x>w-143&&x<w-82)return 1;if(x>w-76&&x<w-8)return 2;if(surface().camera.large()&&x>=152&&x<=200)return 3;if(surface().garden3D()&&surface().camera.width>=3264&&x>=206&&x<=254)return 4;return x>=8&&x<=146?5:-1;}
+ private int topControl(float x,float y){if(surface().camera.large())return -1;x/=dp;y/=dp;float w=getWidth()/dp;if(y<8||y>35)return -1;if(!surface().garden3D()&&soloActivity()!=null){if(x>w-343&&x<w-307)return 8;if(x>w-301&&x<w-251)return 7;}if(!surface().garden3D()&&!spectator()&&x>w-245&&x<w-191)return 6;if(x>w-185&&x<w-149)return 0;if(x>w-143&&x<w-82)return 1;if(x>w-76&&x<w-8)return 2;if(surface().camera.large()&&x>=152&&x<=200)return 3;if(surface().garden3D()&&surface().camera.width>=3264&&x>=206&&x<=254)return 4;return x>=8&&x<=146?5:-1;}
  private void audioButton(Canvas c){float x=getWidth()-167*dp,y=21*dp;card(c,x-18*dp,8*dp,36*dp,27*dp);p.setShader(null);p.setColor(surface().audio().enabled()?0xffb6dfcc:0xff8a999b);p.setStyle(Paint.Style.FILL);Path speaker=new Path();speaker.moveTo(x-12*dp,y-4*dp);speaker.lineTo(x-7*dp,y-4*dp);speaker.lineTo(x,y-10*dp);speaker.lineTo(x,y+10*dp);speaker.lineTo(x-7*dp,y+4*dp);speaker.lineTo(x-12*dp,y+4*dp);speaker.close();c.drawPath(speaker,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.8f*dp);if(surface().audio().enabled()){c.drawArc(x-4*dp,y-7*dp,x+9*dp,y+7*dp,-65,130,false,p);c.drawArc(x-6*dp,y-12*dp,x+15*dp,y+12*dp,-60,120,false,p);}else{c.drawLine(x+5*dp,y-5*dp,x+13*dp,y+5*dp,p);c.drawLine(x+5*dp,y+5*dp,x+13*dp,y-5*dp,p);}p.setStyle(Paint.Style.FILL);}
  @Override protected void onDraw(Canvas c){super.onDraw(c);if(GardenSession.expeditionSeats>0)return;if(data==null||data.length<209)return;View surface=surface();if(surface==null)return;left=surface.getLeft();top=surface.getTop();sw=surface.getWidth();sh=surface.getHeight();View intro=((View)getParent()).findViewById(R.id.match_intro);if(intro!=null&&intro.getVisibility()==VISIBLE)return;
   WorldCamera cam=surface().camera;fx.viewer=StaticBits.team;fx.all=spectator();fx.worldWidth=cam.width;fx.worldHeight=cam.height;fx.space(left-cam.left/cam.viewWidth*sw,top+(cam.bottom+cam.viewHeight-cam.height)/cam.viewHeight*sh,sw*cam.width/cam.viewWidth,sh*cam.height/cam.viewHeight,dp,visualTime);fx.viewportLeft=left;fx.viewportTop=top;fx.viewportWidth=sw;fx.viewportHeight=sh;c.save();c.clipRect(left,top,left+sw,top+sh);fx.draw(c,data);blackHole.draw(c,cam,left,top,sw,sh,dp,visualTime,slots.holeStart,slots.holeUntil,slots.holeAbsorbed,slots.lastHoleAbsorb);
@@ -221,9 +224,9 @@ public final class ItemOverlay extends View {
    if(!sandbox&&modesSnap!=null&&modesSnap.length>=12&&modesSnap[0]==TacticalModes.MAGIC&&(modesSnap[1]&TacticalModes.FLAG_TERRAIN_STORM)!=0&&modesSnap[6]>0){
     String st=modesSnap[6]==1?((zh?"风暴 ":"Storm ")+((modesSnap[11]+999)/1000)+"s"):(zh?"风暴收缩":"Storm!");
     p.setTextSize(9.5f*dp);float stw=p.measureText(st)+14*dp;
-    if(extraX+stw<getWidth()-334*dp){card(c,extraX,8*dp,stw,27*dp);text(c,st,extraX+stw/2,26*dp,9.5f,modesSnap[6]==2?0xffff7e6b:0xffffd27a);}
+    if(extraX+stw<getWidth()-334*dp){boolean shrinking=modesSnap[6]==2;cardStyled(c,extraX,8*dp,stw,27*dp,shrinking?0xb84a1e1e:0xb8382a10,shrinking?0xffe86f68:0xfff5c45e,8*dp);text(c,st,extraX+stw/2,26*dp,9.5f,shrinking?0xffffb8b0:0xfff5c45e);}
    }
-   if(sandbox){p.setStyle(Paint.Style.FILL);p.setColor(0xd02b6052);c.drawRoundRect(152*dp,8*dp,242*dp,35*dp,8*dp,8*dp,p);text(c,BattleText.t("再刷 1 个","Spawn +1"),197*dp,26*dp,10.5f,0xfff3ecc8);}
+   if(sandbox){cardStyled(c,152*dp,8*dp,90*dp,27*dp,0xc8153b32,0xff4ce0a8,8*dp);text(c,BattleText.t("再刷 1 个","Spawn +1"),197*dp,26*dp,10.5f,0xff4ce0a8);}
    else if(modesSnap!=null&&modesSnap.length>=26&&modesSnap[0]==TacticalModes.MAGIC&&(modesSnap[1]&TacticalModes.FLAG_GENE)!=0){
     int ownGene=modesSnap[20+StaticBits.team*6];
     if(ownGene>0){String gt=BattleText.t("基因 · ","Gene · ")+TacticalModes.geneName(ownGene);p.setTextSize(9.5f*dp);float gw=p.measureText(gt)+18*dp;card(c,8*dp,39*dp,gw,21*dp);text(c,gt,8*dp+gw/2,53*dp,9.5f,TacticalModes.geneColor(ownGene));}
@@ -231,10 +234,14 @@ public final class ItemOverlay extends View {
    card(c,getWidth()-76*dp,8*dp,68*dp,27*dp);text(c,surface().garden3D()?(zh?"玩法说明":"PLAY GUIDE"):(zh?"道具图鉴":"ITEM GUIDE"),getWidth()-42*dp,26*dp,10,0xffede2c7);
   }
   if(android.os.SystemClock.uptimeMillis()<kingBannerUntil&&!kingBanner.isEmpty()){
+   TacticalOverlay toK=((View)getParent()).findViewById(R.id.tactical_overlay);
+   com.xenris.liquidwarsos.activities.GameActivity gaK=soloActivity();
+   boolean hasConq=toK!=null&&toK.hasConquestBanner();
+   boolean isTp=gaK!=null&&gaK.isTacticalPaused();
+   float ky=(hasConq?(isTp?109:80):(isTp?72:44))*dp;
    p.setTextSize(13*dp);float bw=Math.min(getWidth()-40*dp,p.measureText(kingBanner)+32*dp);
-   p.setStyle(Paint.Style.FILL);p.setColor(0xec2b2110);c.drawRoundRect(getWidth()/2f-bw/2,44*dp,getWidth()/2f+bw/2,72*dp,9*dp,9*dp,p);
-   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.5f*dp);p.setColor(0xffffd85a);c.drawRoundRect(getWidth()/2f-bw/2,44*dp,getWidth()/2f+bw/2,72*dp,9*dp,9*dp,p);
-   text(c,kingBanner,getWidth()/2f,63*dp,13,0xffffe88a);
+   cardStyled(c,getWidth()/2f-bw/2,ky,bw,26*dp,0xee241c0d,0xfff5c45e,9*dp);
+   text(c,kingBanner,getWidth()/2f,ky+17.5f*dp,12.5f,0xfff7e8b5);
   }
   if(!cam.large()&&(teleportReady()||cam.classicZoomed()))drawNavigation(c,cam);
   if(data[6]>0&&data[7]>=0&&data[7]<names.length&&!fx.hidden(data,data[8])&&data[0]-data[12]<2700){int kind=data[7],team=data[8];String title=Util.teamToNameString(getContext(),team)+(zh?" · ":" · ")+names[kind];if(kind==0)title+=" +"+data[11];if(kind==23&&data[11]>0)title+=(zh?" · 削减敌军 -":" · -")+data[11]+(zh?"颗":"");if((kind==7||kind==8)&&data[208]>0){int at=209+(data[208]-1)*9,target=data[at+7];if(target>=0&&target<6)title+=(kind==7?(zh?" · 蒸发 ":" · halved "):(zh?" · 停战 ":" · ceasefire "))+Util.teamToNameString(getContext(),target)+(kind==7&&data[11]>0?" -"+data[11]:"");}if(data[11]<0){boolean retry=(kind==3||kind==7||kind==8)&&data[147+team*10]==kind;title=names[kind]+(retry?(zh?" · 目标不可用，请重选":" · TARGET UNAVAILABLE"):(zh?" · 已被克制":" · COUNTERED"));}p.setTextSize(13*dp);float w=Math.min(getWidth()-(cam.large()?499:444)*dp,p.measureText(title)+26*dp),x=cam.large()?(255*dp+getWidth()-244*dp)/2:getWidth()/2f;card(c,x-w/2,9*dp,w,32*dp);text(c,title,x,31*dp,13,TeamPalette.color(team));}
@@ -243,27 +250,28 @@ public final class ItemOverlay extends View {
    com.xenris.liquidwarsos.activities.GameActivity ga=soloActivity();
    if(!surface().garden3D()&&ga!=null){
     boolean tp=ga.isTacticalPaused();
-    float px=getWidth()-327*dp;
-    p.setStyle(Paint.Style.FILL);p.setColor(tp?0xc87a5216:0x70182530);c.drawRoundRect(px,8*dp,px+36*dp,35*dp,8*dp,8*dp,p);
-    p.setColor(tp?0xffffe484:0xffb6dfcc);
+    float px=getWidth()-343*dp;
+    cardStyled(c,px,8*dp,36*dp,27*dp,tp?0xd83b2c12:0xb80e1f27,tp?0xfff5c45e:0x8c2e5a68,8*dp);
+    p.setColor(tp?0xfff5c45e:0xffb6dfcc);
     if(tp){Path tri=new Path();tri.moveTo(px+14*dp,15*dp);tri.lineTo(px+25*dp,21.5f*dp);tri.lineTo(px+14*dp,28*dp);tri.close();c.drawPath(tri,p);}
     else{c.drawRect(px+13*dp,15*dp,px+16.5f*dp,28*dp,p);c.drawRect(px+19.5f*dp,15*dp,px+23*dp,28*dp,p);}
     float sm=ga.speedMult();
-    String sl=Math.abs(sm-Math.round(sm))<0.05f?(Math.round(sm)+"x"):(sm+"x");
-    card(c,getWidth()-285*dp,8*dp,42*dp,27*dp);
-    text(c,sl,getWidth()-264*dp,26*dp,10,Math.abs(sm-1f)>0.05f?0xffffdf8a:0xffb6dfcc);
+    String sl=(zh?"速":"")+(Math.abs(sm-Math.round(sm))<0.05f?(Math.round(sm)+"x"):(sm+"x"));
+    card(c,getWidth()-301*dp,8*dp,50*dp,27*dp);
+    text(c,sl,getWidth()-276*dp,26*dp,10,Math.abs(sm-1f)>0.05f?0xffffdf8a:0xffb6dfcc);
     if(tp){
      String pt=zh?"战术暂停 · 可落旗布阵（点继续恢复）":"TACTICAL PAUSE · Place flags (tap play to resume)";
+     TacticalOverlay to=((View)getParent()).findViewById(R.id.tactical_overlay);
+     float py=(to!=null&&to.hasConquestBanner())?80*dp:44*dp;
      p.setTextSize(11*dp);float pw=Math.min(getWidth()-40*dp,p.measureText(pt)+26*dp);
-     p.setStyle(Paint.Style.FILL);p.setColor(0xe4292112);c.drawRoundRect(getWidth()/2f-pw/2,44*dp,getWidth()/2f+pw/2,68*dp,8*dp,8*dp,p);
-     p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f*dp);p.setColor(0xffffd86a);c.drawRoundRect(getWidth()/2f-pw/2,44*dp,getWidth()/2f+pw/2,68*dp,8*dp,8*dp,p);
-     text(c,pt,getWidth()/2f,60*dp,11,0xffffeab0);
+     cardStyled(c,getWidth()/2f-pw/2,py,pw,24*dp,0xee241c0d,0xfff5c45e,8*dp);
+     text(c,pt,getWidth()/2f,py+16*dp,11,0xfff7e8b5);
     }
    }
    if(!surface().garden3D()&&!spectator()){
-    String zl=cam.classicZoom>1.55f?"1.75x":cam.classicZoom>1.15f?"1.35x":"1.0x";
-    card(c,getWidth()-237*dp,8*dp,46*dp,27*dp);
-    text(c,zl,getWidth()-214*dp,26*dp,10,cam.classicZoomed()?0xffffdf8a:0xffb6dfcc);
+    String zl=(zh?"镜":"Z")+(cam.classicZoom>1.55f?"1.75x":cam.classicZoom>1.15f?"1.35x":"1.0x");
+    card(c,getWidth()-245*dp,8*dp,54*dp,27*dp);
+    text(c,zl,getWidth()-218*dp,26*dp,10,cam.classicZoomed()?0xffffdf8a:0xffb6dfcc);
    }
    audioButton(c);card(c,getWidth()-143*dp,8*dp,61*dp,27*dp);MyGLSurfaceView gameView=surface();String rate=(DisplayFrameRate.preference(getContext())==0?(zh?"自动 ":"AUTO "):"")+Math.round(gameView.targetHz());text(c,rate,getWidth()-112.5f*dp,26*dp,10,0xffb6dfcc);
   }
@@ -376,15 +384,15 @@ public final class ItemOverlay extends View {
   TextView info=new TextView(getContext());info.setTypeface(font);info.setTextSize(12);info.setTextColor(0xffb5c9c0);float hz=view.getDisplay()==null?60:view.getDisplay().getRefreshRate();info.setText((zh?"当前屏幕 ":"Display ")+Math.round(hz)+" Hz\n"+(zh?"自动优先高刷。此处为目标上限，实际帧率由负载、温度及系统决定；降低上限可省电。对局速度不变。":"Auto prefers high refresh. This is a target limit; workload, heat and system policy control actual FPS. Lower limits save power. Game speed stays unchanged."));list.addView(info);
   AlertDialog dialog=new AlertDialog.Builder(getContext()).setView(list).setNegativeButton(zh?"返回":"Return",null).create();int pref=DisplayFrameRate.preference(getContext());
   for(int fps:DisplayFrameRate.choices(view.getDisplay())){Button button=new Button(getContext());button.setTypeface(font);button.setAllCaps(false);button.setText((pref==fps?"✓  ":"")+(fps==0?(zh?"自动 · 优先高刷":"Auto · high refresh"):fps+" FPS"));button.setTextColor(pref==fps?0xffb6dfcc:0xffd5dfda);button.setOnClickListener(v->{DisplayFrameRate.preference(getContext(),fps);view.refreshRate();invalidate();dialog.dismiss();});list.addView(button);}
-  dialog.show();dialog.getButton(-2).setTypeface(font);dialog.getButton(-2).setTextColor(0xffa9d8c5);
+  dialog.show();dialog.getButton(-2).setTypeface(font);dialog.getButton(-2).setTextColor(0xff4ce0a8);
  }
     public void showGuide(){
         if(surface().garden3D()){
             TextView info=new TextView(getContext());info.setTypeface(Typeface.createFromAsset(getContext().getAssets(),"fonts/NotoSansSC-Lobby400.ttf"));info.setTextSize(16);info.setPadding((int)(24*dp),(int)(20*dp),(int)(24*dp),(int)(20*dp));
             info.setText(zh?"3D 花园试玩 · 十倍新大陆\n\n新大陆面积为原图10倍。每局随机位置聚团出生，开局跟随己方。\n青绿为你的队伍，珊瑚橙为电脑。双方各1000颗。\n点选目的地，或长按拖动跟随；松手继续。左下切换画线，可指定绕行路线。分兵后分别选A、B、C下令。\n左上“跟随”拉近镜头，“全图”看整个战场；点击小地图查看其它位置；“近景/远景”切换观察尺度，不改变军团命令。\n圈内驻留约4秒占领，争夺时暂停收益。每2秒固定产兵，人口上限为初始的2倍；控点达到180分或歼灭对手获胜。\n本场景暂不刷随机道具。按返回键可暂停或退出，结算后可再来一局。":"3D MAINLAND · 10x AREA\n\nEach army starts as a compact cluster at a random clear location. Starts in follow view; OVERVIEW shows the mainland.\nJade is yours; coral is the computer. 1000 particles each.\nTap, hold and drag, or switch to DRAW. Orders continue after release. SPLIT enables separate A/B/C orders.\nFOLLOW zooms in; OVERVIEW shows the map. Tap the minimap to inspect. CLOSE/WIDE switches viewing scale without changing army orders.\nHold a site for 4 seconds; contests pause income. Production every 2 seconds, capped at twice the initial army. Win by 180 control points or elimination.\nRandom items are disabled. Back pauses or exits. Replay is available after the result.");
-            new AlertDialog.Builder(getContext()).setView(info).setPositiveButton(zh?"返回":"Return",null).show();return;
+            info.setTextColor(0xffe4efe9);ScrollView sc=new ScrollView(getContext());sc.setScrollbarFadingEnabled(false);sc.addView(info);AlertDialog gd=new AlertDialog.Builder(getContext()).setView(sc).setPositiveButton(zh?"返回":"Return",null).create();gd.show();if(gd.getButton(-1)!=null){gd.getButton(-1).setTypeface(font);gd.getButton(-1).setTextColor(0xff4ce0a8);}return;
         }
-        ScrollView scroll=new ScrollView(getContext());LinearLayout list=new LinearLayout(getContext());list.setOrientation(LinearLayout.VERTICAL);list.setPadding((int)(16*dp),(int)(8*dp),(int)(16*dp),(int)(12*dp));scroll.addView(list);
+        ScrollView scroll=new ScrollView(getContext());scroll.setScrollbarFadingEnabled(false);LinearLayout list=new LinearLayout(getContext());list.setOrientation(LinearLayout.VERTICAL);list.setPadding((int)(16*dp),(int)(8*dp),(int)(16*dp),(int)(12*dp));scroll.addView(list);
         TextView intro=new TextView(getContext());intro.setTypeface(font);intro.setFontVariationSettings("'wght' 500");intro.setText(zh?"每波随机1至6件，强效果与反制成对出现，单数多一件防御道具。回溯每局最多刷一次。全部吞噬后才刷下一波，残血道具不会被定时替换。道具会阻挡粒子，拥有1200血量；围住边缘持续吞噬，逐渐变小，约2.1秒以上才生效，离开后保留残血；争夺时累计吞噬最多的存活队获得。点击或拖动地图设置触摸点，粒子跟随触摸点移动；松手保留落点。地图跟随己方粒子，按住边缘可持续引导移动；松手保留落点；支持五指点按。传送可直接点小地图；朋友点击底部卡片选队伍；冻结、净化、黑洞、半数蒸发进入右下角主动槽，随时一键释放。单机暂停时冻结计时，联机图鉴不暂停房间。":"Random1–6 per wave; powers have same-wave counters, with a defensive odd extra. Rewind appears once per match. Finish every pickup before the next wave; partial pickups never time out. Items block particles with solid bodies that shrink while devoured. They have 1200 HP and require at least 2.1 simulation seconds of devouring; progress stays when you leave. The living team with most contribution receives it. Tap or drag anywhere on the map to set touch targets. Particles follow the targets, which stay on release. The camera gently follows your army with a small look-ahead. Hold near the edge to keep guiding it. Release keeps the last destination. Up to five fingers are supported. Teleport directly through the minimap; Friend selects a team through the stored card; Freeze, Cleanse, Black Hole and Half Evaporate go into the bottom-right active bar. Solo pause freezes timers; network guide does not pause the room.");intro.setTextColor(0xffdce5de);list.addView(intro);
         final AlertDialog[] guideHolder=new AlertDialog[1];
         for(int i=0;i<icons.length;i++){
@@ -395,12 +403,12 @@ public final class ItemOverlay extends View {
             if(icons[i]!=null&&icons[i].getConstantState()!=null)image.setImageDrawable(icons[i].getConstantState().newDrawable());
             row.addView(image,new LinearLayout.LayoutParams((int)(44*dp),(int)(44*dp)));
             TextView label=new TextView(getContext());label.setTypeface(font);label.setFontVariationSettings("'wght' 500");label.setTextSize(14);label.setTextColor(0xffe7eee8);label.setPadding((int)(12*dp),0,(int)(8*dp),0);label.setText(String.format(java.util.Locale.ROOT,"%02d · %s\n",i+1,names[i])+descriptions[i]);row.addView(label,new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
-            Button tryBtn=new Button(getContext());tryBtn.setAllCaps(false);tryBtn.setTypeface(font);tryBtn.setFontVariationSettings("'wght' 600");tryBtn.setTextSize(12);tryBtn.setTextColor(0xfff5e8c2);tryBtn.setText(BattleText.t("试用","Try"));tryBtn.setBackgroundColor(0xff2c5b4f);tryBtn.setPadding((int)(10*dp),(int)(4*dp),(int)(10*dp),(int)(4*dp));
+            Button tryBtn=new Button(getContext());tryBtn.setAllCaps(false);tryBtn.setTypeface(font);tryBtn.setFontVariationSettings("'wght' 600");tryBtn.setTextSize(12);tryBtn.setTextColor(0xff4ce0a8);tryBtn.setText(BattleText.t("试用","Try"));android.graphics.drawable.GradientDrawable tbg=new android.graphics.drawable.GradientDrawable();tbg.setColor(0x284ce0a8);tbg.setCornerRadius(8*dp);tbg.setStroke(Math.max(1,(int)dp),0xff4ce0a8);tryBtn.setBackground(tbg);tryBtn.setStateListAnimator(null);tryBtn.setPadding((int)(12*dp),(int)(4*dp),(int)(12*dp),(int)(4*dp));
             tryBtn.setOnClickListener(v->{if(guideHolder[0]!=null)guideHolder[0].dismiss();TacticalModes.launchSandbox(getContext(),itemKind);});
             row.addView(tryBtn,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,(int)(34*dp)));
             list.addView(row);
         }
         TextView title=new TextView(getContext());title.setTypeface(font);title.setFontVariationSettings("'wght' 600");title.setTextSize(19);title.setPadding((int)(20*dp),(int)(16*dp),0,(int)(8*dp));title.setTextColor(0xfff0e5d0);title.setText(zh?"战场道具图鉴 · 支持沙盒试用":"Battlefield item guide · Sandbox try");
-        AlertDialog d=new AlertDialog.Builder(getContext()).setCustomTitle(title).setView(scroll).setPositiveButton(zh?"返回对局":"Return",null).create();guideHolder[0]=d;d.show();d.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(0xffa9d8c5);d.getButton(AlertDialog.BUTTON_POSITIVE).setTypeface(font);d.getButton(AlertDialog.BUTTON_POSITIVE).setFontVariationSettings("'wght' 600");
+        AlertDialog d=new AlertDialog.Builder(getContext()).setCustomTitle(title).setView(scroll).setPositiveButton(zh?"返回对局":"Return",null).create();guideHolder[0]=d;d.show();d.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(0xff4ce0a8);d.getButton(AlertDialog.BUTTON_POSITIVE).setTypeface(font);d.getButton(AlertDialog.BUTTON_POSITIVE).setFontVariationSettings("'wght' 600");
     }
 }

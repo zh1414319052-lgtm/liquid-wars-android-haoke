@@ -1,31 +1,179 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.LiqurdWars" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="android:windowBackground">@color/ui_bg</item><item name="android:statusBarColor">@color/ui_bg</item><item name="android:navigationBarColor">@color/ui_bg</item>
-        <item name="android:windowLightStatusBar">false</item><item name="android:windowLightNavigationBar">false</item>
-        <item name="colorPrimary">@color/ui_accent</item><item name="colorPrimaryVariant">@color/ui_accent</item><item name="colorOnPrimary">@color/ui_onAccent</item><item name="colorSecondary">@color/ui_accent</item><item name="colorOnSecondary">@color/ui_onAccent</item>
-        <item name="colorSurface">@color/ui_surface</item><item name="colorOnSurface">@color/ui_ink</item><item name="android:colorBackground">@color/ui_bg</item><item name="android:colorAccent">@color/ui_accent</item>
-        <item name="android:textColorPrimary">@color/ui_ink</item><item name="android:textColorSecondary">@color/ui_muted</item><item name="android:fontFamily">sans-serif</item>
-        <item name="android:alertDialogTheme">@style/Ui.PlatformDialog</item><item name="alertDialogTheme">@style/Ui.AppCompatDialog</item>
-        <item name="android:windowNoTitle">true</item><item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@drawable/ui_backdrop</item>
+        <item name="android:statusBarColor">@color/ui_bg</item>
+        <item name="android:navigationBarColor">@color/ui_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="colorPrimary">@color/ui_accent</item>
+        <item name="colorPrimaryVariant">@color/ui_accent_dark</item>
+        <item name="colorOnPrimary">@color/ui_onAccent</item>
+        <item name="colorSecondary">@color/ui_accent</item>
+        <item name="colorOnSecondary">@color/ui_onAccent</item>
+        <item name="colorSurface">@color/ui_surface</item>
+        <item name="colorOnSurface">@color/ui_ink</item>
+        <item name="colorError">@color/ui_danger</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:colorBackground">@color/ui_bg</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:textColorPrimary">@color/ui_ink</item>
+        <item name="android:textColorSecondary">@color/ui_muted</item>
+        <item name="android:colorControlActivated">@color/ui_accent</item>
+        <item name="android:colorControlNormal">@color/ui_line</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:alertDialogTheme">@style/Ui.PlatformDialog</item>
+        <item name="alertDialogTheme">@style/Ui.AppCompatDialog</item>
+        <item name="materialAlertDialogTheme">@style/Ui.AppCompatDialog</item>
+        <item name="popupMenuStyle">@style/Ui.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Ui.PopupMenu</item>
+        <item name="android:dropDownListViewStyle">@style/Ui.DropDownList</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
     </style>
+
+    <style name="Ui.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/ui_accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="rippleColor">#334CE0A8</item>
+    </style>
+
+    <style name="Ui.DialogButton.Negative" parent="Ui.DialogButton">
+        <item name="android:textColor">@color/ui_muted</item>
+    </style>
+
     <style name="Ui.PlatformDialog" parent="android:style/Theme.Material.Dialog.Alert">
-        <item name="android:colorAccent">@color/ui_accent</item><item name="android:windowBackground">@drawable/ui_panel</item><item name="android:colorBackground">@color/ui_surface</item><item name="android:textColorPrimary">@color/ui_ink</item><item name="android:textColorSecondary">@color/ui_muted</item><item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:colorPrimary">@color/ui_accent</item>
+        <item name="android:windowBackground">@drawable/ui_dialog_bg</item>
+        <item name="android:colorBackground">@color/ui_surface</item>
+        <item name="android:textColorPrimary">@color/ui_ink</item>
+        <item name="android:textColorSecondary">@color/ui_muted</item>
+        <item name="android:colorControlActivated">@color/ui_accent</item>
+        <item name="android:backgroundDimAmount">0.70</item>
+        <item name="android:fontFamily">sans-serif</item>
     </style>
+
+    <!-- Never set android:background on MaterialAlertDialog overlay (causes nested borders on child panels). -->
     <style name="Ui.AppCompatDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
-        <item name="colorSurface">@color/ui_surface</item><item name="colorOnSurface">@color/ui_ink</item><item name="colorPrimary">@color/ui_accent</item><item name="android:textColorPrimary">@color/ui_ink</item><item name="android:textColorSecondary">@color/ui_muted</item><item name="android:windowBackground">@drawable/ui_panel</item>
+        <item name="colorSurface">@color/ui_surface</item>
+        <item name="colorOnSurface">@color/ui_ink</item>
+        <item name="colorPrimary">@color/ui_accent</item>
+        <item name="colorOnPrimary">@color/ui_onAccent</item>
+        <item name="colorSecondary">@color/ui_accent</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:textColorPrimary">@color/ui_ink</item>
+        <item name="android:textColorSecondary">@color/ui_muted</item>
+        <item name="android:windowBackground">@drawable/ui_dialog_bg</item>
+        <item name="android:backgroundDimAmount">0.70</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Ui.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Ui.DialogButton.Negative</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Ui.DialogButton</item>
     </style>
-    <style name="Ui"><item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item></style>
-    <style name="Ui.Root"><item name="android:layout_width">match_parent</item><item name="android:layout_height">match_parent</item><item name="android:orientation">vertical</item><item name="android:padding">16dp</item><item name="android:background">@color/ui_bg</item></style>
-    <style name="Ui.Body"><item name="android:textColor">@color/ui_ink</item><item name="android:textSize">16sp</item><item name="android:lineSpacingExtra">3dp</item></style>
-    <style name="Ui.Title" parent="Ui.Body"><item name="android:textSize">23sp</item><item name="android:textStyle">bold</item><item name="android:accessibilityHeading">true</item></style>
-    <style name="Ui.Caption" parent="Ui.Body"><item name="android:textColor">@color/ui_muted</item><item name="android:textSize">13sp</item></style>
-    <style name="Ui.Label" parent="Ui.Caption"><item name="android:paddingBottom">4dp</item></style>
-    <style name="Ui.Value" parent="Ui.Body"><item name="android:minHeight">48dp</item><item name="android:gravity">center_vertical</item><item name="android:paddingHorizontal">12dp</item><item name="android:background">@drawable/ui_field</item></style>
-    <style name="Ui.Spinner"><item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item><item name="android:minHeight">48dp</item><item name="android:background">@drawable/ui_spinner_bg</item></style>
+
+    <style name="Ui.PopupMenu" parent="Widget.MaterialComponents.PopupMenu">
+        <item name="android:popupBackground">@drawable/ui_dialog_bg</item>
+    </style>
+
+    <style name="Ui.DropDownList" parent="android:Widget.ListView.DropDown">
+        <item name="android:divider">@color/ui_line_subtle</item>
+        <item name="android:dividerHeight">1dp</item>
+        <item name="android:listSelector">@drawable/ui_pressable</item>
+    </style>
+
+    <style name="Ui">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <style name="Ui.Root">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:background">@drawable/ui_backdrop</item>
+    </style>
+
+    <style name="Ui.Body">
+        <item name="android:textColor">@color/ui_ink</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="Ui.Title" parent="Ui.Body">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="Ui.Caption" parent="Ui.Body">
+        <item name="android:textColor">@color/ui_muted</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Ui.Label" parent="Ui.Caption">
+        <item name="android:paddingBottom">2dp</item>
+    </style>
+
+    <style name="Ui.Value" parent="Ui.Body">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:background">@drawable/ui_field</item>
+    </style>
+
+    <style name="Ui.Spinner">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:background">@drawable/ui_spinner_bg</item>
+    </style>
+
     <style name="Ui.Button" parent="Widget.MaterialComponents.Button">
-        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item><item name="android:minHeight">48dp</item><item name="android:minWidth">48dp</item><item name="android:insetTop">0dp</item><item name="android:insetBottom">0dp</item><item name="android:layout_marginVertical">4dp</item><item name="android:paddingHorizontal">14dp</item><item name="android:paddingVertical">10dp</item><item name="android:textAllCaps">false</item><item name="android:textSize">16sp</item><item name="android:textColor">@color/ui_button_text</item><item name="backgroundTint">@color/ui_button_bg</item><item name="cornerRadius">@dimen/ui_radius</item><item name="strokeColor">@color/ui_line</item><item name="strokeWidth">1dp</item><item name="iconTint">@color/ui_button_text</item><item name="iconSize">22dp</item><item name="iconGravity">textStart</item><item name="iconPadding">10dp</item><item name="android:stateListAnimator">@null</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:minWidth">42dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:layout_marginVertical">3dp</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">8dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ui_button_text</item>
+        <item name="backgroundTint">@color/ui_button_bg</item>
+        <item name="cornerRadius">@dimen/ui_radius</item>
+        <item name="strokeColor">@color/ui_line</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">#384CE0A8</item>
+        <item name="iconTint">@color/ui_button_text</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
-    <style name="Ui.Button.Primary"><item name="backgroundTint">@color/ui_primary_bg</item><item name="android:textColor">@color/ui_primary_text</item><item name="iconTint">@color/ui_primary_text</item><item name="strokeWidth">0dp</item></style>
-    <style name="Ui.MapArrow"><item name="android:layout_width">48dp</item><item name="android:layout_height">48dp</item><item name="android:padding">12dp</item><item name="android:background">@drawable/ui_pressable</item><item name="tint">@color/ui_ink</item></style>
-    </resources>
+
+    <style name="Ui.Button.Primary">
+        <item name="backgroundTint">@color/ui_primary_bg</item>
+        <item name="android:textColor">@color/ui_primary_text</item>
+        <item name="iconTint">@color/ui_primary_text</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="rippleColor">#40071C15</item>
+    </style>
+
+    <style name="Ui.MapArrow">
+        <item name="android:layout_width">38dp</item>
+        <item name="android:layout_height">38dp</item>
+        <item name="android:padding">9dp</item>
+        <item name="android:background">@drawable/ui_pressable</item>
+        <item name="tint">@color/ui_ink</item>
+    </style>
+</resources>

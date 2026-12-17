@@ -1,2 +1,221 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/ui_root" style="@style/Ui.Root" android:fitsSystemWindows="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"><androidx.appcompat.widget.AppCompatImageButton style="@style/Ui.MapArrow" android:contentDescription="@string/ui_back" android:onClick="uiBack" android:src="@drawable/ui_back" android:layout_marginEnd="16dp"/><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical"><TextView style="@style/Ui.Title" android:text="@string/bt_multiplayer" /><TextView style="@style/Ui.Caption" android:text="@string/bt_instructions" /></LinearLayout></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" android:orientation="horizontal"><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" android:orientation="vertical" ><TextView style="@style/Ui.Title" android:text="@string/ui_devices" android:paddingBottom="8dp"/><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/ui_panel"><ListView android:id="@+id/bt_devices" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@color/ui_bg" android:dividerHeight="6dp" android:padding="8dp" android:clipToPadding="false"/><TextView style="@style/Ui.Caption" android:text="@string/bt_empty" android:id="@+id/bt_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="16dp"/></FrameLayout><TextView style="@style/Ui.Caption" android:text="@string/bt_permission_hint" android:id="@+id/bt_status" android:accessibilityLiveRegion="polite" android:paddingTop="6dp"/></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:orientation="vertical" android:layout_marginStart="20dp"><ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" ><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"><com.google.android.material.button.MaterialButton style="@style/Ui.Button.Primary" android:text="@string/bt_create" android:onClick="createBluetoothRoom" /><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/bt_scan" android:onClick="scanDevices" /><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/bt_refresh" android:onClick="refreshPaired" /><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/bt_settings" android:onClick="bluetoothSettings" /><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/bt_app_permissions" android:onClick="permissionSettings" /></LinearLayout></ScrollView></LinearLayout></LinearLayout></LinearLayout>
+<!-- Style A: Tactical Fluid Glass (2.16.1) · P04 Bluetooth Multiplayer Lobby -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ui_root"
+    style="@style/Ui.Root"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            style="@style/Ui.MapArrow"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="7dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/ui_back"
+            android:onClick="uiBack"
+            android:src="@drawable/ui_back" />
+
+        <TextView
+            style="@style/Ui.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/bt_multiplayer"
+            android:textSize="18sp"
+            android:maxLines="1" />
+
+        <TextView
+            style="@style/Ui.Caption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:text="@string/bt_instructions"
+            android:textSize="11sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/bt_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="220dp"
+            android:background="@drawable/ui_badge_accent"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:text="@string/bt_permission_hint"
+            android:textColor="@color/ui_accent"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:accessibilityLiveRegion="polite" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginBottom="9dp"
+        android:background="@color/ui_line_subtle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.35"
+            android:background="@drawable/ui_panel"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingBottom="8dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="8dp"
+                    android:src="@drawable/ui_bluetooth"
+                    android:tint="@color/ui_accent"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    style="@style/Ui.Title"
+                    android:text="@string/ui_devices"
+                    android:textSize="15.5sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ui_line_subtle" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:paddingVertical="6dp">
+
+                <ListView
+                    android:id="@+id/bt_devices"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:divider="@android:color/transparent"
+                    android:dividerHeight="7dp"
+                    android:clipToPadding="false"
+                    android:fadeScrollbars="false" />
+
+                <TextView
+                    android:id="@+id/bt_empty"
+                    style="@style/Ui.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:padding="20dp"
+                    android:text="@string/bt_empty"
+                    android:textSize="12.5sp"
+                    android:lineSpacingExtra="3dp" />
+            </FrameLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/ui_line_subtle" />
+
+            <TextView
+                style="@style/Ui.Caption"
+                android:layout_marginTop="7dp"
+                android:text="@string/bt_instructions"
+                android:textSize="10.5sp"
+                android:maxLines="2"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.92"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/ui_panel"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true"
+                android:fadeScrollbars="false">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Ui.Button.Primary"
+                        android:minHeight="42dp"
+                        android:text="@string/bt_create"
+                        android:onClick="createBluetoothRoom"
+                        app:cornerRadius="11dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Ui.Button"
+                        android:minHeight="38dp"
+                        android:textSize="13sp"
+                        android:text="@string/bt_scan"
+                        android:onClick="scanDevices"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Ui.Button"
+                        android:minHeight="38dp"
+                        android:textSize="13sp"
+                        android:text="@string/bt_refresh"
+                        android:onClick="refreshPaired"
+                        app:cornerRadius="10dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="6dp"
+                        android:background="@color/ui_line_subtle" />
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Ui.Button"
+                        android:minHeight="36dp"
+                        android:textSize="12.5sp"
+                        android:text="@string/bt_settings"
+                        android:onClick="bluetoothSettings"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Ui.Button"
+                        android:minHeight="36dp"
+                        android:textSize="12.5sp"
+                        android:text="@string/bt_app_permissions"
+                        android:onClick="permissionSettings"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

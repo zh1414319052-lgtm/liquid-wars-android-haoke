@@ -15,7 +15,7 @@ public final class MatchIntroView extends View {
  @Override protected void onDraw(Canvas c){super.onDraw(c);if(remaining<=0||starts==null)return;
   MyGLSurfaceView surface=((View)getParent()).findViewById(R.id.mySurfaceView);float sw=surface.getWidth(),sh=surface.getHeight(),left=surface.getLeft(),top=surface.getTop();
   if(surface.garden3D()&&!surface.godotReady){
-   paint.setStyle(Paint.Style.FILL);paint.setColor(0xff1f2629);c.drawRect(0,0,getWidth(),getHeight(),paint);
+   paint.setStyle(Paint.Style.FILL);paint.setColor(0xff0b151a);c.drawRect(0,0,getWidth(),getHeight(),paint);
    paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(20*dp);paint.setColor(0xffcce5d9);c.drawText(zh?"正在准备战场…":"Preparing battlefield…",getWidth()/2f,getHeight()/2f,paint);
    return;
   }
@@ -28,11 +28,10 @@ public final class MatchIntroView extends View {
   float x=getWidth()/2f,y=45*dp;
   if(!spectator){
    float ownX=left+surface.camera.screenX(starts[team*2],sw),ownY=top+surface.camera.screenY(starts[team*2+1],sh);
-   // Free births may sit at the upper edge. Keep the countdown card away
-   // from the human's true marker instead of hiding it behind the title.
-   if(ownY<155*dp&&Math.abs(ownX-x)<225*dp)x=ownX<getWidth()/2f?getWidth()-190*dp:190*dp;
+   // Free births or centered 3D follow cameras may sit under the upper-center card; shift sideways to keep "你在这里" visible.
+   if(ownY<202*dp&&Math.abs(ownX-x)<225*dp)x=ownX<getWidth()/2f?getWidth()-190*dp:190*dp;
   }
-  paint.setStyle(Paint.Style.FILL);paint.setColor(0xef172027);c.drawRoundRect(x-180*dp,y-28*dp,x+180*dp,y+94*dp,14*dp,14*dp,paint);paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(17*dp);paint.setColor(spectator?0xffd0ded9:TeamPalette.color(team));c.drawText(title,x,y,paint);
-  paint.setTextSize(42*dp);paint.setColor(0xffedf3ed);c.drawText(Integer.toString(MatchIntro.seconds(remaining)),x,y+54*dp,paint);paint.setTextSize(11*dp);paint.setColor(0xffc6d4cf);c.drawText(zh?"找到自己 · 可以先选择移动方向":"FIND YOUR TEAM · YOU CAN AIM NOW",x,y+78*dp,paint);
+  paint.setStyle(Paint.Style.FILL);paint.setColor(0xee0f2028);c.drawRoundRect(x-180*dp,y-28*dp,x+180*dp,y+94*dp,16*dp,16*dp,paint);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.2f*dp);paint.setColor(0xff3a6d7d);c.drawRoundRect(x-180*dp,y-28*dp,x+180*dp,y+94*dp,16*dp,16*dp,paint);paint.setStyle(Paint.Style.FILL);paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(17*dp);paint.setColor(spectator?0xffd0ded9:TeamPalette.color(team));c.drawText(title,x,y,paint);
+  paint.setTextSize(42*dp);paint.setColor(0xfff4f7f5);c.drawText(Integer.toString(MatchIntro.seconds(remaining)),x,y+54*dp,paint);paint.setTextSize(11*dp);paint.setColor(0xff4ce0a8);c.drawText(zh?"找到自己 · 可以先选择移动方向":"FIND YOUR TEAM · YOU CAN AIM NOW",x,y+78*dp,paint);
  }
 }

@@ -9,15 +9,39 @@ public final class OperationMode {
   android.content.SharedPreferences preferences=SetupPreferences.store(a);String setting=SetupPreferences.scope(a)+".mode";
   int preset=a.getIntent()!=null?a.getIntent().getIntExtra("presetOperationsMode",-1):-1;
   if(editable)StaticBits.operationsMode=preset>=0?Math.max(0,Math.min(1,preset)):Math.max(0,Math.min(1,preferences.getInt(setting,0)));
-  View sibling=a.findViewById(R.id.teamsize_spinner);if(sibling==null)return;ViewGroup parent=(ViewGroup)sibling.getParent();
-  // Existing setup uses a vertically stacked settings card. Place the mode beside its controls.
-  while(parent!=null&&!(parent instanceof LinearLayout)&&!(parent instanceof android.widget.TableLayout)){if(!(parent.getParent() instanceof ViewGroup))break;parent=(ViewGroup)parent.getParent();}
+  View sibling=a.findViewById(R.id.teamsize_spinner);if(sibling==null)return;
+  boolean inline="inline".equals(sibling.getTag());
+  ViewGroup parent=(ViewGroup)sibling.getParent();
+  // Walk up to the nearest vertical LinearLayout or TableLayout so inline horizontal field rows stay intact.
+  while(parent!=null&&!(parent instanceof android.widget.TableLayout)&&!(parent instanceof LinearLayout&&((LinearLayout)parent).getOrientation()==LinearLayout.VERTICAL)){if(!(parent.getParent() instanceof ViewGroup))break;parent=(ViewGroup)parent.getParent();}
   if(parent==null)return;
   boolean zh="zh".equals(a.getResources().getConfiguration().getLocales().get(0).getLanguage());
-  LinearLayout row=new LinearLayout(a);row.setOrientation(LinearLayout.VERTICAL);row.setPadding(0,8,0,8);
-  TextView label=new TextView(a);label.setTypeface(Typeface.createFromAsset(a.getAssets(),"fonts/NotoSansSC-Intro.ttf"));label.setTextColor(0xffcce0d8);label.setText(zh?"玩法 · 据点可产兵，控点得分180获胜":"MODE · Capture, grow, reach 180 control points");label.setTextSize(12);row.addView(label);
-  Spinner pick=new Spinner(a);pick.setBackgroundResource(R.drawable.ui_panel);pick.setContentDescription(zh?"玩法模式":"Game mode");ArrayAdapter<String> adapter=new ArrayAdapter<>(a,R.layout.ui_spinner_item,zh?new String[]{"经典吞噬","据点争夺 · 产兵与控点"}:new String[]{"Classic","Conquest · production & control"});adapter.setDropDownViewResource(R.layout.ui_spinner_dropdown_item);pick.setAdapter(adapter);pick.setSelection(StaticBits.operationsMode);pick.setEnabled(editable);row.addView(pick,new LinearLayout.LayoutParams(-1,48*(int)Math.max(1,a.getResources().getDisplayMetrics().density)));
+  float dp=a.getResources().getDisplayMetrics().density;
+  Spinner pick=new androidx.appcompat.widget.AppCompatSpinner(a,Spinner.MODE_DIALOG);
+  pick.setContentDescription(zh?"玩法模式":"Game mode");
+  pick.setPrompt(zh?"玩法模式":"Game mode");
+  ArrayAdapter<String> adapter=new ArrayAdapter<>(a,inline?R.layout.ui_spinner_item_right:R.layout.ui_spinner_item,zh?new String[]{"经典吞噬","据点争夺"}:new String[]{"Classic","Conquest"});
+  adapter.setDropDownViewResource(R.layout.ui_spinner_dropdown_item);
+  pick.setAdapter(adapter);pick.setSelection(StaticBits.operationsMode);pick.setEnabled(editable);
+  if(inline){
+   LinearLayout row=new LinearLayout(a);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+   row.setBackgroundResource(R.drawable.ui_field);row.setPadding(Math.round(11*dp),0,0,0);
+   TextView label=new TextView(a);label.setTextColor(0xff9bb5ae);label.setText(zh?"玩法：":"Mode:");label.setTextSize(11.5f);row.addView(label);
+   row.addView(new Space(a),new LinearLayout.LayoutParams(0,1,1f));
+   pick.setBackgroundResource(R.drawable.ui_spinner_inline_bg);
+   pick.setGravity(android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL);
+   pick.setMinimumWidth(Math.round(68*dp));
+   row.addView(pick,new LinearLayout.LayoutParams(-2,-1));
+   LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(-1,Math.round(30*dp));rlp.bottomMargin=Math.round(3*dp);
+   parent.addView(row,rlp);
+  }else{
+   LinearLayout row=new LinearLayout(a);row.setOrientation(LinearLayout.VERTICAL);row.setPadding(0,Math.round(4*dp),0,Math.round(6*dp));
+   TextView label=new TextView(a);label.setTextColor(0xff9bb5ae);label.setText(zh?"玩法 · 据点产兵，180 控点获胜":"Mode · Capture & reach 180 pts");label.setTextSize(12);row.addView(label);
+   pick.setBackgroundResource(R.drawable.ui_spinner_bg);
+   row.addView(pick,new LinearLayout.LayoutParams(-1,Math.round(40*dp)));
+   parent.addView(row);
+  }
   final boolean[] skipInitial={preset>=0};
-  pick.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onNothingSelected(AdapterView<?> p){}public void onItemSelected(AdapterView<?> p,View v,int position,long id){StaticBits.operationsMode=position;if(skipInitial[0]){skipInitial[0]=false;return;}if(editable)preferences.edit().putInt(setting,position).apply();if(changed!=null)changed.run();}});parent.addView(row);
+  pick.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onNothingSelected(AdapterView<?> p){}public void onItemSelected(AdapterView<?> p,View v,int position,long id){StaticBits.operationsMode=position;if(skipInitial[0]){skipInitial[0]=false;return;}if(editable)preferences.edit().putInt(setting,position).apply();if(changed!=null)changed.run();}});
  }
 }

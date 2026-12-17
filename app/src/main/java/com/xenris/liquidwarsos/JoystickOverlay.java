@@ -131,11 +131,12 @@ public final class JoystickOverlay extends View {
     private int itemAt(float x,float y){float u=(GardenSession.expeditionSeats>0||surface().camera.large())?BattleHudLayout.unit(getWidth(),getHeight()):dp;return ActiveSlots.hit(x/u,y/u,getWidth()/u,getHeight()/u);}
     void useItem(int slot){if(GardenSession.expeditionSeats>0)((ExpeditionOverlay)root().findViewById(R.id.expedition_overlay)).joystickItem(slot);else orders().activeItem(slot);}
     private void text(Canvas c,String value,float x,float y,float size,int color){paint.setStyle(Paint.Style.FILL);paint.setColor(color);paint.setTextSize(size);paint.setTextAlign(Paint.Align.CENTER);c.drawText(value,x,y,paint);}
-    private void button(Canvas c,RectF box,String label){paint.setStyle(Paint.Style.FILL);paint.setColor(0xb31b3439);c.drawRoundRect(box,8*dp,8*dp,paint);text(c,label,box.centerX(),box.centerY()+4*dp,11*dp,0xffe0eee6);}
+    private void button(Canvas c,RectF box,String label){button(c,box,label,false);}
+    private void button(Canvas c,RectF box,String label,boolean primary){paint.setStyle(Paint.Style.FILL);paint.setColor(primary?0xff4ce0a8:0xdc182e38);c.drawRoundRect(box,9*dp,9*dp,paint);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1f,dp));paint.setColor(primary?0x88b8ffe3:0xff2e5a68);c.drawRoundRect(box,9*dp,9*dp,paint);paint.setStyle(Paint.Style.FILL);text(c,label,box.centerX(),box.centerY()+4*dp,11*dp,primary?0xff071c15:0xfff4f7f5);}
     private void slider(Canvas c,int kind,float value){
         RectF track=settingTrack(kind);float thumb=track.left+value*track.width();
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(4*dp);paint.setColor(0xff526b6d);c.drawLine(track.left,track.centerY(),track.right,track.centerY(),paint);
-        paint.setColor(0xffa1cbbb);c.drawLine(track.left,track.centerY(),thumb,track.centerY(),paint);paint.setStyle(Paint.Style.FILL);c.drawCircle(thumb,track.centerY(),9*dp,paint);
+        paint.setColor(0xff4ce0a8);c.drawLine(track.left,track.centerY(),thumb,track.centerY(),paint);paint.setStyle(Paint.Style.FILL);c.drawCircle(thumb,track.centerY(),9*dp,paint);
     }
     @Override protected void onDraw(Canvas c){
         if(!visible())return;
@@ -150,10 +151,13 @@ public final class JoystickOverlay extends View {
             c.drawCircle(x+sticks.x(i)*r*.66f,y+sticks.y(i)*r*.66f,r*.39f,paint);
         }
         if(editing){
-            paint.setStyle(Paint.Style.FILL);paint.setColor(0xfa1b3439);
+            paint.setStyle(Paint.Style.FILL);paint.setColor(0xf412242c);
             float half=Math.min(180*dp,getWidth()/2f-12*dp);
-            c.drawRoundRect(getWidth()/2f-half,6*dp,getWidth()/2f+half,280*dp,10*dp,10*dp,paint);
-            button(c,editButton(0),BattleText.t("恢复默认","Reset"));button(c,editButton(1),BattleText.t("取消","Cancel"));button(c,editButton(2),BattleText.t("保存","Save"));
+            c.drawRoundRect(getWidth()/2f-half,6*dp,getWidth()/2f+half,280*dp,14*dp,14*dp,paint);
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(1f,dp));paint.setColor(0xff3b6e7e);
+            c.drawRoundRect(getWidth()/2f-half,6*dp,getWidth()/2f+half,280*dp,14*dp,14*dp,paint);
+            paint.setStyle(Paint.Style.FILL);
+            button(c,editButton(0),BattleText.t("恢复默认","Reset"));button(c,editButton(1),BattleText.t("取消","Cancel"));button(c,editButton(2),BattleText.t("保存","Save"),true);
             text(c,BattleText.t("摇杆大小 ","Stick size ")+Math.round(placement.size()*200)+"%",getWidth()/2f,68*dp,12*dp,0xffe7eee1);
             slider(c,0,(placement.size()-JoystickPlacement.MIN_SCALE)/(JoystickPlacement.MAX_SCALE-JoystickPlacement.MIN_SCALE));
             text(c,BattleText.t("摇杆灵敏度 ","Stick sensitivity ")+Math.round(placement.sensitivity()*100)+"%",getWidth()/2f,128*dp,12*dp,0xffe7eee1);

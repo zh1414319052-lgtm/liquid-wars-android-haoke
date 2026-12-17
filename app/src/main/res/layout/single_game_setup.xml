@@ -1,2 +1,403 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/ui_root" style="@style/Ui.Root" android:fitsSystemWindows="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"><androidx.appcompat.widget.AppCompatImageButton style="@style/Ui.MapArrow" android:contentDescription="@string/ui_back" android:onClick="uiBack" android:src="@drawable/ui_back" android:layout_marginEnd="16dp"/><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical"><TextView android:id="@+id/setup_title" style="@style/Ui.Title" android:text="@string/single_player_game" /><TextView android:id="@+id/setup_hint" style="@style/Ui.Caption" android:text="@string/ui_setup_hint" /></LinearLayout></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" android:orientation="horizontal"><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" android:orientation="vertical" ><ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" ><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"><FrameLayout android:layout_width="match_parent" android:layout_height="176dp" android:minHeight="130dp" android:background="@drawable/ui_panel" android:padding="8dp"><ImageView android:id="@+id/map_imageview" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/ui_map_preview"/></FrameLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp"><androidx.appcompat.widget.AppCompatImageButton style="@style/Ui.MapArrow" android:id="@+id/previous_button" android:contentDescription="@string/previous_map" android:onClick="previousMap" android:src="@drawable/ui_back"/><TextView style="@style/Ui.Caption" android:id="@+id/map_count_hint" android:text="@string/ui_maps_hint" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/><androidx.appcompat.widget.AppCompatImageButton style="@style/Ui.MapArrow" android:id="@+id/next_button" android:contentDescription="@string/next_map" android:onClick="nextMap" android:src="@drawable/ui_next"/></LinearLayout></LinearLayout></ScrollView></LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:orientation="vertical" android:layout_marginStart="20dp"><ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" ><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/team" android:labelFor="@id/team_spinner"/><Spinner android:id="@+id/team_spinner" style="@style/Ui.Spinner" android:spinnerMode="dialog" android:prompt="@string/team"/></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/map" android:labelFor="@id/map_spinner"/><Spinner android:id="@+id/map_spinner" style="@style/Ui.Spinner" android:spinnerMode="dialog" android:prompt="@string/map"/></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/time_limit" android:labelFor="@id/timeout_spinner"/><Spinner android:id="@+id/timeout_spinner" style="@style/Ui.Spinner" android:spinnerMode="dialog" android:prompt="@string/time_limit"/></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/team_size" android:labelFor="@id/teamsize_spinner"/><Spinner android:id="@+id/teamsize_spinner" style="@style/Ui.Spinner" android:spinnerMode="dialog" android:prompt="@string/team_size"/></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="10dp"><TextView style="@style/Ui.Label" android:text="@string/ai_difficulty" android:labelFor="@id/difficulty_spinner"/><Spinner android:id="@+id/difficulty_spinner" style="@style/Ui.Spinner" android:spinnerMode="dialog" android:prompt="@string/ai_difficulty"/></LinearLayout><TextView style="@style/Ui.Caption" android:text="@string/ai_classic_description" android:id="@+id/difficulty_description" android:paddingBottom="10dp"/><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/model_settings" android:onClick="modelSettings" /></LinearLayout></ScrollView><com.google.android.material.button.MaterialButton style="@style/Ui.Button.Primary" android:text="@string/start" android:onClick="start" android:id="@+id/start_button" app:icon="@drawable/ui_play" /><com.google.android.material.button.MaterialButton style="@style/Ui.Button" android:text="@string/model_spectate" android:onClick="spectate" /></LinearLayout></LinearLayout></LinearLayout>
+<!-- Style A: Tactical Fluid Glass (2.16.1) · P02 Single/Conquest/Large Setup -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ui_root"
+    style="@style/Ui.Root"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:fitsSystemWindows="true">
+
+    <!-- Compact Top Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            style="@style/Ui.MapArrow"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="7dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/ui_back"
+            android:onClick="uiBack"
+            android:src="@drawable/ui_back" />
+
+        <TextView
+            android:id="@+id/setup_title"
+            style="@style/Ui.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/single_player_game"
+            android:textSize="18sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/setup_hint"
+            style="@style/Ui.Caption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="10dp"
+            android:text="@string/ui_setup_hint"
+            android:textSize="11.5sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/map_count_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/ui_badge_muted"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:text="@string/ui_maps_hint"
+            android:textColor="@color/ui_ink"
+            android:textSize="11.5sp"
+            android:maxLines="1" />
+    </LinearLayout>
+
+    <!-- Hairline Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginBottom="9dp"
+        android:background="@color/ui_line_subtle" />
+
+    <!-- Two-Column Main Stage -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Left Column: Map Preview + 2x2 Tactical Toggles + 3-Segment Item Mode -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.08"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/map_preview_card"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="112dp"
+                android:background="#091318">
+
+                <ImageView
+                    android:id="@+id/map_imageview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#091318"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/ui_map_preview" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/previous_button"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/ui_circle_btn"
+                    android:padding="8dp"
+                    android:tint="@color/ui_ink"
+                    android:contentDescription="@string/previous_map"
+                    android:onClick="previousMap"
+                    android:src="@drawable/ui_back" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/next_button"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/ui_circle_btn"
+                    android:padding="8dp"
+                    android:tint="@color/ui_ink"
+                    android:contentDescription="@string/next_map"
+                    android:onClick="nextMap"
+                    android:src="@drawable/ui_next" />
+
+                <!-- Hidden backing Spinner for SetupPreferences + dialog map picker -->
+                <Spinner
+                    android:id="@+id/map_spinner"
+                    android:layout_width="1dp"
+                    android:layout_height="1dp"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:visibility="invisible"
+                    android:spinnerMode="dialog"
+                    android:prompt="@string/map" />
+
+                <TextView
+                    android:id="@+id/map_name_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginBottom="7dp"
+                    android:background="@drawable/ui_map_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:maxWidth="240dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="4dp"
+                    android:textColor="@color/ui_ink"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:id="@+id/map_preview_border"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <!-- Tactical toggles (2x2) + 3-segment item mode bar injected here -->
+            <LinearLayout
+                android:id="@+id/tactical_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Right Column: Glass Form Card + Side-by-Side CTAs -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/ui_panel"
+            android:orientation="vertical"
+            android:paddingHorizontal="10dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true"
+                android:fadeScrollbars="false">
+
+                <LinearLayout
+                    android:id="@+id/setup_form_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingEnd="3dp">
+
+                    <!-- Team -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="30dp"
+                        android:layout_marginBottom="3dp"
+                        android:background="@drawable/ui_field"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="11dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/team"
+                            android:textColor="@color/ui_muted"
+                            android:textSize="11.5sp"
+                            android:labelFor="@id/team_spinner" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <View
+                            android:id="@+id/team_color_dot"
+                            android:layout_width="9dp"
+                            android:layout_height="9dp"
+                            android:layout_marginEnd="0dp" />
+
+                        <Spinner
+                            android:id="@+id/team_spinner"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:minWidth="64dp"
+                            android:background="@drawable/ui_spinner_inline_bg"
+                            android:gravity="end|center_vertical"
+                            android:spinnerMode="dialog"
+                            android:prompt="@string/team" />
+                    </LinearLayout>
+
+                    <!-- Time Limit -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="30dp"
+                        android:layout_marginBottom="3dp"
+                        android:background="@drawable/ui_field"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="11dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/time_limit"
+                            android:textColor="@color/ui_muted"
+                            android:textSize="11.5sp"
+                            android:labelFor="@id/timeout_spinner" />
+
+                        <Spinner
+                            android:id="@+id/timeout_spinner"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@drawable/ui_spinner_inline_bg"
+                            android:gravity="end|center_vertical"
+                            android:spinnerMode="dialog"
+                            android:prompt="@string/time_limit" />
+                    </LinearLayout>
+
+                    <!-- Team Size (OperationMode.bind walks to enclosing vertical LinearLayout) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="30dp"
+                            android:layout_marginBottom="3dp"
+                            android:background="@drawable/ui_field"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="11dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/team_size"
+                                android:textColor="@color/ui_muted"
+                                android:textSize="11.5sp"
+                                android:labelFor="@id/teamsize_spinner" />
+
+                            <Spinner
+                                android:id="@+id/teamsize_spinner"
+                                android:tag="inline"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@drawable/ui_spinner_inline_bg"
+                                android:gravity="end|center_vertical"
+                                android:spinnerMode="dialog"
+                                android:prompt="@string/team_size" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- AI Difficulty -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="30dp"
+                        android:layout_marginBottom="1.5dp"
+                        android:background="@drawable/ui_field"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="11dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ai_difficulty"
+                            android:textColor="@color/ui_muted"
+                            android:textSize="11.5sp"
+                            android:labelFor="@id/difficulty_spinner" />
+
+                        <Spinner
+                            android:id="@+id/difficulty_spinner"
+                            android:tag="inline"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@drawable/ui_spinner_inline_bg"
+                            android:gravity="end|center_vertical"
+                            android:spinnerMode="dialog"
+                            android:prompt="@string/ai_difficulty" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/difficulty_description"
+                        style="@style/Ui.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="3dp"
+                        android:paddingBottom="2dp"
+                        android:text="@string/ai_classic_description"
+                        android:textSize="9.8sp"
+                        android:lineSpacingExtra="0dp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Ui.Button"
+                        android:layout_marginVertical="0dp"
+                        android:minHeight="29dp"
+                        android:paddingVertical="1dp"
+                        android:textSize="11.8sp"
+                        android:text="@string/model_settings"
+                        android:onClick="modelSettings"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+            </ScrollView>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="5dp"
+                android:background="@color/ui_line_subtle" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/start_button"
+                    style="@style/Ui.Button.Primary"
+                    android:layout_width="0dp"
+                    android:layout_weight="1.15"
+                    android:layout_marginVertical="0dp"
+                    android:layout_marginEnd="6dp"
+                    android:minHeight="37dp"
+                    android:paddingVertical="4dp"
+                    android:textSize="13.5sp"
+                    android:text="@string/start"
+                    android:onClick="start"
+                    app:icon="@drawable/ui_play"
+                    app:iconSize="15dp"
+                    app:iconPadding="6dp"
+                    app:cornerRadius="10dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/spectate_button"
+                    style="@style/Ui.Button"
+                    android:layout_width="0dp"
+                    android:layout_weight="0.85"
+                    android:layout_marginVertical="0dp"
+                    android:minHeight="37dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:textSize="12.5sp"
+                    android:text="@string/model_spectate"
+                    android:maxLines="1"
+                    android:onClick="spectate"
+                    app:cornerRadius="10dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

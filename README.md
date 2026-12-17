@@ -1,8 +1,19 @@
 # 液态战争重制版 · Haoke Liquid Wars OS
 
-**Android & Windows x64 2.16 / versionCode 89**，GNU GPL-3.0-or-later（非上游官方发布，基于 [xenris/liquid-wars-android](https://github.com/xenris/liquid-wars-android) `v1.43` 二次优化）。
+**Android `2.16.1 / versionCode 90` · Windows x64 `2.16 / versionCode 89`**，GNU GPL-3.0-or-later（非上游官方发布，基于 [xenris/liquid-wars-android](https://github.com/xenris/liquid-wars-android) `v1.43` 二次优化）。
 
 [下载详情（浩科工具站）](https://www.haoke.org/software/f2a585b84fbf5b85) · [Windows 详情](https://www.haoke.org/software/f2a585b84fbf5b85?platform=windows) · [Android 详情](https://www.haoke.org/software/f2a585b84fbf5b85?platform=android) · [构建](BUILDING.md) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
+
+## 2.16.1 Android 正式版（2026-12-18）
+
+本次 `2.16.1 / versionCode 90` 仅更新 **Android 端**（Windows x64 保持已验证的 `2.16 / versionCode 89`），**按要求不做瘦身**：
+- **「深海液态战术台」（Style A）全量 UI 焕新与新图标**：重做自适应液滴应用图标（含单色主题图标）、主菜单（顶栏 + 流体漩涡主视觉卡 + 2+3 玻璃模式矩阵 + 本地联机横条）、开局设置页（悬浮切图箭头 + 地图名胶囊 + 2×2 发光战术开关 + 三段式道具模式条 + 右侧紧凑玻璃表单）、玩法说明、Wi-Fi/蓝牙大厅、房间设置、支持页、AI 指挥室、全量弹窗与 2D 战场 HUD 统一玻璃指挥坞；设计工作台 v2 五画板规范已归档于 [`docs/game/ui-2.16.1/`](docs/game/ui-2.16.1/)。
+- **实体真机实测与全部已知 UI 问题修复**：在 `OnePlus PKG110`（Android 17，`2376×1080` 横屏）完成同签名覆盖安装与全量界面/2D/3D 战场实测（`APP_BAD_COUNT=0`），修复 `360dp` 横屏主菜单联机栏裁切、阵型弹窗第 4 按钮被压扁、暂停/擒王横幅与控点栏重叠、插旗重影与切离残留、暂停态下返回键先解暂停而非先关设置、3D 倒计时卡遮挡「你在这里」及多处弹窗按钮对比度偏暗。
+- **Android 2.16.1 产物信息**：`液态战争重制版_2.16.1_Android.apk`
+  - 大小：`622,113,131` 字节（约 `593.29 MiB`）
+  - SHA-256：`dadd922c884c2aeb292794e680f4804ea94116b2a332fa9071dd25e37d6a29ef`
+  - 包名：`com.xenris.liquidwarsos.haoke`，正式证书 SHA-256：`4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede`（**请直接覆盖安装原正式版，勿先卸载或清数据**）
+  - 验证：`Noto Sans SC` 3 套子集重生成（各 `1,325` 字形、`0` 缺字）；`:app:testReleaseUnitTest` **`90/90` 全部通过**、`:app:lintVitalRelease` 0 错误、16KiB `zipalign` 与 APK v2/v3 验签通过、`MAP_PNG_COUNT=160`、`LEAK_SCAN_HITS=0`；**实体真机测试 `DEVICE TESTED — PASS`**（`OnePlus PKG110`，终版回归 `APP_BAD_COUNT=0`）。
 
 ## 2.16 双端正式版（2026-12-17）
 
@@ -43,14 +54,21 @@
 ### 下载与大体积资产恢复
 - 安装包通过[浩科工具站软件详情页](https://www.haoke.org/software/f2a585b84fbf5b85)提供的网盘入口发布（GitHub 仓库与 Release 不托管已签名 APK/EXE 安装包）；**2.16 正式包待作者上传网盘后，再同步官网目录与客户端签名更新通知**。
 - **Windows 从源码构建**：`windows/pc_maps/` 与 `2.15` 完全一致未改动，请从 Release [`v2.15-windows`](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.15-windows) 下载 `liquidwars-2.15-windows-pc-maps.zip`（`416,757,240` 字节，SHA-256 `97fcc5b4954991c982c2fa9d24ea0ee5089c90cf54b3e9fa579339cca13c362f`）解压至仓库根目录（或运行 `python windows/generate_pc_2k_maps.py` 重新生成），安装 MSVC x64、Godot 4.7.2 与 Inno Setup 6 后执行 `powershell -NoProfile -ExecutionPolicy Bypass -File windows/build_formal_win64.ps1`。
-- **Android 离线原件**：`art/` 与 `v2.14` 完全一致未改动，可从 Release [`v2.14`](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.14) 解压 `liquidwars-2.14-resources.zip`（SHA-256 `4fe7df99995a4f6605c13da49041dd7d3391a41a8ed8c0ba0779912eae36f84e`）恢复 `art/`；历史已停用的用户音轨 `audio-2.07` 不是构建依赖，未随公开资源包分发。
+- **Android 离线原件**：历史 `art/` 可从 Release [`v2.14`](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.14) 解压 `liquidwars-2.14-resources.zip`（SHA-256 `4fe7df99995a4f6605c13da49041dd7d3391a41a8ed8c0ba0779912eae36f84e`）恢复；`2.16.1` 新增运行时图标与 Hero 底图已直接位于 `app/src/main/res/drawable-nodpi/`（可直接从仓库重建），设计工作台五画板规范位于 `docs/game/ui-2.16.1/`；历史已停用的用户音轨 `audio-2.07` 不是构建依赖，未随公开资源包分发。
 - **隐私与联机**：公网账号与公网匹配已移除，无广告、无遥测、无崩溃自动上报（Android 本地崩溃日志仅存本机，仅用户手动点击复制）；经典模式保留 Wi-Fi 局域网（Android 另保留蓝牙），3D 远征与可选外接模型 API 仅在本地/用户自备 Key 下使用；仅在前台执行 Ed25519 签名更新元数据检查。
 
 ---
 
 ## English
 
-**Android & Windows x64 2.16 / versionCode 89** (GNU GPL-3.0-or-later; unofficial modified edition based on [xenris/liquid-wars-android](https://github.com/xenris/liquid-wars-android) `v1.43`). Download page: [haoke.org/software/f2a585b84fbf5b85](https://www.haoke.org/software/f2a585b84fbf5b85).
+**Android `2.16.1 / versionCode 90` · Windows x64 `2.16 / versionCode 89`** (GNU GPL-3.0-or-later; unofficial modified edition based on [xenris/liquid-wars-android](https://github.com/xenris/liquid-wars-android) `v1.43`). Download page: [haoke.org/software/f2a585b84fbf5b85](https://www.haoke.org/software/f2a585b84fbf5b85).
+
+### Android 2.16.1 (`versionCode 90` · 2026-12-18)
+Android-only full UI redesign and physical-device polish release (Windows x64 stays on verified `2.16 / versionCode 89`; **no asset shrinking**):
+- **“Tactical Fluid Glass” (Style A) Redesign & Icon**: New adaptive droplet launcher icon (foreground, radial-gradient background, monochrome themed icon, and legacy mipmaps); redesigned main menu (top bar, fluid vortex hero card, 2+3 glass mode matrix, local-link bar fitting `792×360 dp` without clipping), setup screen (floating map arrows, clickable map-name pill, 2×2 glowing tactical toggles, 3-segment item mode selector, compact glass form card with side-by-side start actions), How-To-Play, Wi-Fi/Bluetooth lobbies, host/client rooms, Support, AI Command Room, all dialogs, and unified bottom command dock in the 2D battle HUD. Design Workbench v2 5-board spec archived in [`docs/game/ui-2.16.1/`](docs/game/ui-2.16.1/).
+- **Physical-Device Fixes (`OnePlus PKG110`, Android 17)**: Fixed `360dp` landscape main-menu clipping, squished 4th Formation button (now 2×2 grid), Tactical Pause & King Capture banner overlap against the Conquest bar, flag digit/pole ghosting & lingering flags on mode switch, Back-key priority while paused with settings open, 3D countdown card touching the “You are here” badge, and dim dialog button contrast.
+- **Artifact**: `液态战争重制版_2.16.1_Android.apk` (`622,113,131` bytes / ~`593.29 MiB`, SHA-256 `dadd922c884c2aeb292794e680f4804ea94116b2a332fa9071dd25e37d6a29ef`), package `com.xenris.liquidwarsos.haoke`, release cert SHA-256 `4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede`. Install over existing official builds without uninstalling or clearing data.
+- **Verification**: 3 `Noto Sans SC` subsets rebuilt (`1,325` glyphs each, `0` missing); `:app:testReleaseUnitTest` **`90/90` passed**; `:app:lintVitalRelease` clean; 16KiB `zipalign` & APK v2/v3 verified; `MAP_PNG_COUNT=160`, `LEAK_SCAN_HITS=0`; **Physical Android device testing: `DEVICE TESTED — PASS`** (`OnePlus PKG110`, final regression `APP_BAD_COUNT=0`).
 
 No asset shrinking was performed in `2.16`: all 4 Android ABIs, all 160 PNG maps, all 59 Windows 2K/4K maps, and `Noto Sans SC` (SIL OFL 1.1) are retained intact.
 

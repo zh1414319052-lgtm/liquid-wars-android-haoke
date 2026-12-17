@@ -1,0 +1,230 @@
+{
+  "project": "a24b4d43-5eea-4dd3-8983-259e702573bf",
+  "revision": 2,
+  "source_sha256": "1e6d00f1bdf562dc993dc922111c535af2e50b3aa737231612cc47898951b60a",
+  "scale": 1.0,
+  "files": [
+    {
+      "board": "home",
+      "format": "png",
+      "file": "home.png",
+      "bytes": 20456,
+      "sha256": "3a786e9a5ba59793473aea08f35b4e6280e2cb9d3acb8ecda8550872fe4902b7",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/home.png",
+        "format": "png",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "home",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": false
+      }
+    },
+    {
+      "board": "home",
+      "format": "svg",
+      "file": "home.svg",
+      "bytes": 74700,
+      "sha256": "9e5b38840be108c79640c22ff3beb34d40c91f8f5fae26ab08d7669a41663dd9",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/home.svg",
+        "format": "svg",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "home",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": true
+      }
+    },
+    {
+      "board": "setup",
+      "format": "png",
+      "file": "setup.png",
+      "bytes": 7691,
+      "sha256": "d7f7f6293d15592347594f182d1f395bec70778f99d63e99929d5a433ba1b3fd",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/setup.png",
+        "format": "png",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "setup",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": false
+      }
+    },
+    {
+      "board": "setup",
+      "format": "svg",
+      "file": "setup.svg",
+      "bytes": 19930,
+      "sha256": "27c1555252ee11c8b22f2610311f3fe6c28e87b2801b9a1952a8613837625ef1",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/setup.svg",
+        "format": "svg",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "setup",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": true
+      }
+    },
+    {
+      "board": "wifi",
+      "format": "png",
+      "file": "wifi.png",
+      "bytes": 4046,
+      "sha256": "3e8faa679d99ff00483752c0f7ae844cc124cb4f5f2948115d57fda89a00a736",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/wifi.png",
+        "format": "png",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "wifi",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": false
+      }
+    },
+    {
+      "board": "wifi",
+      "format": "svg",
+      "file": "wifi.svg",
+      "bytes": 8111,
+      "sha256": "fb1efad10e5b4f0c5f47ff8fb3db7f3e5292a6f8fad84efd17d5b4e644270ca7",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/wifi.svg",
+        "format": "svg",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "wifi",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": true
+      }
+    },
+    {
+      "board": "guide",
+      "format": "png",
+      "file": "guide.png",
+      "bytes": 4328,
+      "sha256": "d30d4e943f3a402372cf048543039fa3a31fa722d54e4b5b761acccb4597dc35",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/guide.png",
+        "format": "png",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "guide",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": false
+      }
+    },
+    {
+      "board": "guide",
+      "format": "svg",
+      "file": "guide.svg",
+      "bytes": 12191,
+      "sha256": "1eb134f4f7fe3c685871f4081ebdc58da81d78d5914abe6e1962407a14829a71",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/guide.svg",
+        "format": "svg",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "guide",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": true
+      }
+    },
+    {
+      "board": "battle_hud",
+      "format": "png",
+      "file": "battle_hud.png",
+      "bytes": 5584,
+      "sha256": "37d726cda5e62a72bb4248c2baecc56bb721debd2eb25ec4a8e64e121da25e85",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/battle_hud.png",
+        "format": "png",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "battle_hud",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": false
+      }
+    },
+    {
+      "board": "battle_hud",
+      "format": "svg",
+      "file": "battle_hud.svg",
+      "bytes": 13812,
+      "sha256": "ac976a14fbae307b9194072a34d852479f6e439077e7a05c9218d57bdada39eb",
+      "render": {
+        "path": "docs/game/ui-2.16.1/export/battle_hud.svg",
+        "format": "svg",
+        "width": 792,
+        "height": 360,
+        "scale": 1.0,
+        "board": "battle_hud",
+        "font": {
+          "family": "Noto Sans SC",
+          "path": "bundled://ui-design-prompts/NotoSansSC",
+          "license": "SIL OFL 1.1; commercial use allowed",
+          "licensePath": "bundled://ui-design-prompts/NotoSansSC"
+        },
+        "textAsPaths": true
+      }
+    }
+  ],
+  "handoff": "handoff.json",
+  "note": "SVG/PNG 是实际渲染；可编辑源是 .haoke-ui.json。目标程序仍需独立运行验证。"
+}

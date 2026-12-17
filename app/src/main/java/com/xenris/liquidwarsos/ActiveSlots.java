@@ -101,8 +101,14 @@ final class ActiveSlots {
             boolean evap = k == EVAPORATE;
             boolean ready = count[k] > 0 && cooldown[k] == 0 && (k == 1 || frozen == 0);
             float xx = x + k * SLOT_STEP;
-            paint.setColor(ready ? (hole ? 0xbd503570 : evap ? 0xbd732e39 : 0xa83b6c60) : 0x88172b32);
-            canvas.drawRoundRect(xx, y, xx + SLOT_W, y + 60, 9, 9, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(ready ? (hole ? 0xcc3e275c : evap ? 0xcc59222c : 0xc41a4a3f) : 0xb80e1f27);
+            canvas.drawRoundRect(xx, y, xx + SLOT_W, y + 60, 10, 10, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1.1f);
+            paint.setColor(ready ? (hole ? 0xffc68cff : evap ? 0xffe86f68 : 0xff4ce0a8) : 0x8c2e5a68);
+            canvas.drawRoundRect(xx, y, xx + SLOT_W, y + 60, 10, 10, paint);
+            paint.setStyle(Paint.Style.FILL);
             paint.setAlpha(ready ? 255 : 140);
             paint.setFilterBitmap(!hole);
             bounds.set(xx + 4, y + 5, xx + 38, y + 39);
