@@ -1,0 +1,80 @@
+{
+  "id": 5,
+  "key": 5,
+  "title": "Salt Flats",
+  "name": "盐晶浅滩",
+  "landmark": "geode",
+  "monument": [
+    280,
+    9.08,
+    550
+  ],
+  "axis": 1,
+  "pivots": {
+    "AxleX": {
+      "position": [
+        280.0,
+        42.4,
+        552.38
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        380,
+        6.8,
+        360
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        820,
+        6.8,
+        360
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 104759,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleX",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "5a54353e5d664680b9529a314d2829e717b322563f5bc79395966be84b5f28fa",
+  "collision_sha256": "52f9e97de34b6097bd6bfc1090ef801ca5666189feacae3cbf7db736c79fa58f",
+  "terrain_sha256": "fff51d71762ec37a7154664d6b68bdda4d5e0d3aec0e0b5e513a9a0b630a4b09",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

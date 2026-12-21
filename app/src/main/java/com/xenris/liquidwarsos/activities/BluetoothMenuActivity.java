@@ -64,12 +64,13 @@ public final class BluetoothMenuActivity extends LocalizedActivity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        setContentView(R.layout.bluetooth_menu);
+        final AtlasLobby skin=new AtlasLobby(this);
+        skin.browser(true);
         status = findViewById(R.id.bt_status);
         bluetooth = BluetoothAccess.adapter(this);
         adapter = new ArrayAdapter<BluetoothPeers.Peer>(this, R.layout.lan_room_row, android.R.id.text1, peers) {
             @Override public View getView(int position, View reusable, ViewGroup parent) {
-                View row = super.getView(position, reusable, parent);
+                View row = reusable!=null?reusable:skin.entry(true);
                 BluetoothPeers.Peer peer = getItem(position);
                 ((TextView)row.findViewById(android.R.id.text1)).setText(peer.name);
                 ((TextView)row.findViewById(android.R.id.text2)).setText(getString(
@@ -168,12 +169,14 @@ public final class BluetoothMenuActivity extends LocalizedActivity {
             else if (action == Action.HOST) {
                 joining = true;
                 stopScan();
+                if(FleetRoomActivity.enabled(this)){FleetRoomActivity.open(this,true,null);return;}
                 Intent host = new Intent(this, MultiplayerGameSetupActivity.class);
                 host.putExtra(BluetoothTransport.EXTRA_MODE, true);
                 startActivity(host);
             } else if (action == Action.JOIN && pendingPeer != null) {
                 joining = true;
                 stopScan();
+                if(FleetRoomActivity.enabled(this)){FleetRoomActivity.open(this,true,pendingPeer.address);return;}
                 Intent client = new Intent(this, ClientGameSetupActivity.class);
                 client.putExtra(BluetoothTransport.EXTRA_MODE, true);
                 client.putExtra("ip", pendingPeer.address);

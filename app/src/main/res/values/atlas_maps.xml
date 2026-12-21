@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="atlas_maps">
+        <item>Windcut Gorge</item>
+        <item>Icebreak Fjord</item>
+        <item>Lava Rift</item>
+        <item>Buttress Jungle</item>
+        <item>Salt Flats</item>
+        <item>Mangrove Bay</item>
+        <item>Limestone Maze</item>
+        <item>Fallen Pines</item>
+        <item>Tidepools</item>
+        <item>Glowcap Caves</item>
+        <item>Ochre Crater</item>
+        <item>Coral Atoll</item>
+        <item>Obsidian Spine</item>
+        <item>Petrified Grove</item>
+        <item>Paddy Steps</item>
+        <item>Chalk Headland</item>
+        <item>Autumn Wood</item>
+        <item>Bamboo Walk</item>
+        <item>Glacial Moraine</item>
+        <item>Iron Mesa</item>
+        <item>Dripstone Hall</item>
+        <item>Sulfur Springs</item>
+        <item>Jade Seams</item>
+        <item>Heather Moor</item>
+        <item>Sea Caves</item>
+        <item>Gypsum Rosette</item>
+        <item>Frozen Lake</item>
+        <item>River Delta</item>
+        <item>Stack Inlet</item>
+        <item>Mist Fen</item>
+        <item>Oasis</item>
+        <item>Antler Reef</item>
+        <item>Verdigris</item>
+        <item>Drifting Ice</item>
+        <item>Cinder Forest</item>
+        <item>Serpentine Gorge</item>
+        <item>Amethyst Hollow</item>
+        <item>Ribbed Riverbed</item>
+        <item>Shattered Sound</item>
+        <item>Painted Canyon</item>
+        <item>Red Wind Pass</item>
+        <item>Basalt Plains</item>
+        <item>Shattered Salt</item>
+        <item>Wreck Shoals</item>
+        <item>Root Web</item>
+        <item>Broken Orbit</item>
+        <item>Prism Rift</item>
+        <item>The Last Citadel</item>
+        <item>Tidewheel Atoll</item>
+        <item>Neon Circuit</item>
+    </string-array>
+</resources>

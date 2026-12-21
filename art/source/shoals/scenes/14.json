@@ -1,0 +1,80 @@
+{
+  "id": 14,
+  "key": 16,
+  "title": "Petrified Grove",
+  "name": "硅木林地",
+  "landmark": "sunwheel",
+  "monument": [
+    610,
+    9.08,
+    130
+  ],
+  "axis": 3,
+  "pivots": {
+    "AxleZ": {
+      "position": [
+        610.0,
+        50.73,
+        170.46
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        360,
+        6.8,
+        160
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        840,
+        6.8,
+        560
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 114517,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleZ",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "6d658aa4a3f91f4a08cce5fd163f3cfe34ee6f5bccccc9da56c0bdba2d590793",
+  "collision_sha256": "8574105579ca525e47d0d29151cbef7cf505d1bbb575445d0a87c9604007e4c5",
+  "terrain_sha256": "b4933fb5b0744803442160dda0b33539ac541ba7b433be608ebc538ab8332632",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

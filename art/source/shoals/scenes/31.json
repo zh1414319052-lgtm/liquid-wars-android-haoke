@@ -1,0 +1,71 @@
+{
+  "id": 31,
+  "key": 39,
+  "title": "Oasis",
+  "name": "沙海绿洲",
+  "landmark": "minaret",
+  "monument": [
+    600,
+    9.08,
+    210
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        430,
+        6.8,
+        510
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        770,
+        6.8,
+        210
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 115233,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "169798d76c6257b3bfac3a45ac5411ea439c3713a3bf30f86d1a12c1ff64cd00",
+  "collision_sha256": "e2b5660676bc6267319e9533c565d34d6fa65dc850599c88e996b99c94bd4f16",
+  "terrain_sha256": "ea054daf86cabf1469d3dd46b88db84e7557fbfb9542f37dd6901cc6ab77ec48",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

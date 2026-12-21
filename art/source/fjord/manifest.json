@@ -1,0 +1,75 @@
+{
+  "title": "Fjord / 冰裂峡湾",
+  "coordinate": "position in cells [X, height, Z], origin NW",
+  "axes": "Blender X,-Z,Y",
+  "license": "New content GPL-3.0-or-later. Original procedural meshes, audio & textures. No stock assets.",
+  "camera": [
+    600,
+    360,
+    648,
+    62,
+    2.2222222222222223
+  ],
+  "sun": [
+    -0.82,
+    1.29,
+    -0.57
+  ],
+  "pivots": {
+    "Slab00": [
+      458.625,
+      0,
+      242
+    ],
+    "Slab01": [
+      481.875,
+      0,
+      242
+    ],
+    "Slab02": [
+      505.125,
+      0,
+      242
+    ],
+    "Slab03": [
+      528.375,
+      0,
+      242
+    ],
+    "Slab04": [
+      551.625,
+      0,
+      242
+    ],
+    "Slab05": [
+      574.875,
+      0,
+      242
+    ],
+    "Slab06": [
+      598.125,
+      0,
+      242
+    ],
+    "Slab07": [
+      621.375,
+      0,
+      242
+    ],
+    "EastLantern": [
+      968,
+      0,
+      337
+    ],
+    "IceAnchor": [
+      357,
+      12,
+      245
+    ],
+    "Surge": [
+      478,
+      12,
+      481
+    ]
+  }
+}

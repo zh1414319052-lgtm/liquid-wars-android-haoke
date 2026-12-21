@@ -11,21 +11,21 @@
     <string name="menu_conquest_desc">Capture sites &amp; produce</string>
     <string name="menu_sandbox_title">Item sandbox</string>
     <string name="menu_sandbox_desc">Test all 23 items</string>
-    <string name="menu_garden_title">3D mode</string>
+    <string name="menu_garden_title">Expedition</string>
     <string name="menu_garden_desc">Still being improved</string>
     <string name="menu_large_desc">A larger battlefield</string>
     <string name="menu_spectate_desc">Watch AI armies compete</string>
-    <string name="menu_local_version">Local play · %1$s</string>
+    <string name="menu_local_version">Version %1$s</string>
     <string name="notes_entry">What’s new</string>
-    <string name="notes_title">What’s new · %1$s</string>
+    <string name="notes_title">Atlas · %1$s</string>
     <string name="notes_close">Close</string>
-    <string name="notes_first_only">Shown once for this version. Reopen from “What’s new”.</string>
-    <string name="notes_changes">This update</string>
-    <string name="notes_changes_body" formatted="false">• [2.16.2 Compact, Translucent Battle HUD] Shrunk and tucked all in-battle buttons closer to the edges (top bar 27→20dp, bottom command dock 30→22dp and ~30% narrower, active item slots 52×60→34×38dp, cutting HUD footprint by 50–60%); merged the Conquest score bar inline into the top row when space permits; slimmer site badges, flags and countdown card.\n• [2.16.2 Auto-fade &amp; Touch Pass-through] Replaced heavy opaque slabs with whisper-thin translucent glass and subtle text shadows; holding/dragging on the battlefield now fades the entire HUD together (top bar, command dock, active slots, banners, and 3D/large-map HUD); display-only status pills, empty ×0 active slots and button gaps pass touches straight through (No-Items mode hides all 4 empty slots); sliding off top-right buttons cleanly cancels.\n• [2.16.1 Full UI Redesign &amp; Icon] Redesigned all Android screens in the “Tactical Fluid Glass” style with a matching adaptive droplet icon (including monochrome themed icon): main menu with compact top bar, fluid hero card, 2+3 mode matrix and local-link bar fitting 360dp landscape without clipping; setup screen with floating map arrows, 2×2 glowing tactical toggles, 3-segment item mode pill, glass form card and side-by-side start buttons (Fog/Storm visible without scrolling); unified glass styling across How-To-Play, Wi-Fi/Bluetooth lobbies, host/client rooms, Support, AI Command Room and all dialogs.\n• [2.16.1 Device-test fixes] Switched Formation dialog to a 2×2 grid so Clear Flags stays visible; shifted the Tactical Pause banner below the Conquest score bar; clarified Conquest team separators and speed/zoom chips (1x vs Z1.0x); moved flag poles above the badge &amp; cleared flags when switching modes; brightened in-battle Help/3D Guide/API dialog buttons; equalized How-To-Play card heights and added visible scrollbars.\n• Fixed the 100%-reproducible crash when opening “How To Play” (replaced removed view with vector schematics) and rewrote the rules to explain real capture &amp; healing mechanics (4 hits = 3 HP, concave arcs win outnumbered).\n• Startup &amp; GL compatibility hardening (vivo / HarmonyOS 4.2): expanded configChanges, preserved base Configuration, guarded insets &amp; lifecycle ordering, automatic MSAA=0 fallback if prior EGL init crashes, frame-pending watchdog, and a local-only crash-log copy dialog (never uploaded).\n• 2D Fog of War, Shrinking Storm Ring &amp; Item Modes: toggle Fog/Storm in 2D setup, switch Standard / Balanced (no Evaporate or Rewind) / No Items, and read ground pickups faster with category halos &amp; short labels.\n• Prominent Conquest &amp; Sandbox cards on the main menu, one-hand FLAG mode (up to 5 persistent anchors) + preset formations (Merge / Pincer / Concave Arc), solo 0.5x–2x speed &amp; tactical pause with flag placement.\n• Endgame fairness &amp; combat feel: tiny stragglers (&lt;5%) cannot steal high-swing ultimates, &lt;3% stragglers show radar rings, &lt;1.5% (&lt;=40 dots) auto-rout after 10s, plus flank/crush callouts and rolling 3s net delta. Same-signature overwrite keeps local settings.</string>
-    <string name="notes_tips">Item tips · classic and 3D</string>
-    <string name="notes_freeze">Freeze — tap to freeze every enemy for 10 seconds. No target selection needed.</string>
-    <string name="notes_cleanse">Cleanse — works even while frozen. Immediately unfreezes your army and removes black hole attraction.</string>
-    <string name="notes_blackhole">Black hole — appears at the map center for 10 seconds and attracts everyone, including you. Nearby units are pulled faster; obstacles still block them. Use Cleanse to escape the pull.</string>
-    <string name="notes_evaporate">Half Evaporate — tap to instantly remove 50% of every non-invincible enemy army (preserving Kings), 45s cooldown. Death Ward blocks once.</string>
-    <string name="notes_stock">Each active item stacks up to 10. Each use consumes one. Collect them before you need them.</string>
+    <string name="notes_first_only">This local playtest installs alongside the main game.</string>
+    <string name="notes_changes">59 3D battlefields</string>
+    <string name="notes_changes_body" formatted="false">Play eight objectives on expanded maps. Pin favorites, clear three daily stages and earn up to 177 stars. Classic modes and local multiplayer remain available.</string>
+    <string name="notes_tips">Your first crossing</string>
+    <string name="notes_freeze">Tap or drag on the water to move. Tap Split and select a numbered squad to command up to five groups.</string>
+    <string name="notes_cleanse">Choose A or B and use the map tool. Refill at a gold item. On Icebreak Fjord, anchor the bridge when it cracks.</string>
+    <string name="notes_blackhole">Orange indicates a hazard. Blue chevrons give a speed boost. Plan routes before the clock starts.</string>
+    <string name="notes_evaporate">The field guide covers the current objective, hazards and tactics. Keep the last replay per map and take control to practice.</string>
+    <string name="notes_stock">Change colors, sound and camera motion in Pause. Badges and match records stay on this device.</string>
 </resources>

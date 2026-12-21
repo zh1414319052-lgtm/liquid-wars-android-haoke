@@ -11,12 +11,17 @@ class Items {
 public:
  enum Kind { DOUBLE, QUARRY, FREEZE, TELEPORT, RESET, PHASE, INVINCIBLE, DEATH, FRIEND, ANTIGROW, ROCKSEAL, THAW, ANCHOR, CAUSAL, PHASENAIL, SHATTER, WARD, LIBERTY, INVISIBLE, REVEAL, COUNT };
  static constexpr int ACTIVE_FREEZE=20,ACTIVE_CLEANSE=21,ACTIVE_BLACK_HOLE=22,ACTIVE_EVAPORATE=23,ACTIVE_COUNT=4,STOCK_CAP=10;
- static constexpr int BLACK_HOLE_SLOT=2,EVAPORATE_SLOT=3,BLACK_HOLE_MS=10000,BLACK_HOLE_RADIUS=6;
+ // Simulation time. Equipment, ceilings on passive buffs, and active
+ // effects share a duration. Recovery and spawn clocks are independent.
+ static constexpr int EFFECT_MS=5000;
+ static constexpr int BLACK_HOLE_SLOT=2,EVAPORATE_SLOT=3,BLACK_HOLE_MS=EFFECT_MS,BLACK_HOLE_RADIUS=6;
  static constexpr int BLACK_HOLE_WARNING_MS=1500,BLACK_HOLE_RAMP_MS=1000;
  static constexpr int BLACK_HOLE_FACTS=0x4c574248,EVAP_FACTS=0x4c574556;
- static constexpr int FREEZE_MS=10000,FREEZE_COOLDOWN=30000,CLEANSE_MS=6000,CLEANSE_COOLDOWN=8000,THAW_GRACE=5000,EVAPORATE_COOLDOWN=45000;
+ static constexpr int FREEZE_MS=EFFECT_MS,FREEZE_COOLDOWN=30000,CLEANSE_MS=EFFECT_MS,CLEANSE_COOLDOWN=8000,THAW_GRACE=EFFECT_MS,EVAPORATE_COOLDOWN=45000;
  std::array<std::array<int,ACTIVE_COUNT>,MAX_TEAMS> stock{},ready{};
  int holeStart=0,holeUntil=0,holeAbsorbed=0,lastHoleAbsorb=-1;
+ int holeX=0,holeY=0;
+ bool canPlaceHole(const State&,int x,int y)const;
  std::array<bool,MAX_TEAMS> holeExempt{};
  // Read-only presentation counters. Never used by rules or simulation RNG.
  std::array<int,MAX_TEAMS> audioCaptures{};
@@ -29,11 +34,10 @@ public:
  std::array<std::deque<int>,MAX_TEAMS> activeSeen;
  bool rewindPending=false;
  bool pickupAllowed(int team,int kind)const{return kind>=0&&(kind==DEATH?stock[team][EVAPORATE_SLOT]<STOCK_CAP:kind<COUNT||(kind<COUNT+ACTIVE_COUNT&&stock[team][kind-COUNT]<STOCK_CAP));}
- int activate(State&,int team,int serial,int kind);
+ int activate(State&,int team,int serial,int kind,int X=-1,int Y=-1);
  void freezeEnemies(State&,int team,int duration);
  void thaw(State&,int team,int duration);
  std::vector<int> activeSnapshot(const State&,int viewer=-1)const;
- static constexpr int EFFECT_MS=10000;
  static constexpr int STEP_MS=7,MAX_PARTICLES=108000,BUFF_STRIDE=20;
  static constexpr int PICKUP_RADIUS=8;
  static int radiusForHp(int hp){if(hp<=0)return 0;for(int r=2;r<PICKUP_RADIUS;r++)if(hp*PICKUP_RADIUS*PICKUP_RADIUS<=PICKUP_HP*r*r)return r;return PICKUP_RADIUS;}
@@ -45,6 +49,12 @@ public:
  uint32_t randomState;bool enabled=true,resetSpawned=false;
  static constexpr int MAX_PICKUPS=6;
  Pickup pickups[MAX_PICKUPS];
+ std::array<int,MAX_PICKUPS> spawned{};
+ // Two extra, physical map-specific objects. They use the very same contact
+ // contest as classic loot, but do not occupy a position in its 23-item pool.
+ bool shore=false;
+ int rewindAfter=0;
+ Pickup charms[2];
  int truceA=-1,truceB=-1,truceUntil=0;std::array<int,MAX_TEAMS> quarryBudget{},deathOwner{};
  std::array<std::array<int,COUNT>,MAX_TEAMS> until{};
  std::array<int,MAX_TEAMS> pending{},nonce{},attempt{};
@@ -66,6 +76,7 @@ public:
  bool protectedBy(const State&,int team,int effect)const;
  bool command(State&,int team,int token,int x,int y);
  void capture(State&);void rewind(State&);
+ void repatriate(State& s,int t){exitPhase(s,t);}
  uint32_t next();unsigned bounded(unsigned);
 private:
  std::vector<Dot> boot;std::array<Player,MAX_TEAMS> bootPlayers;std::array<int,MAX_TEAMS> bootAlliances{};std::array<bool,COUNT> previousKinds{};

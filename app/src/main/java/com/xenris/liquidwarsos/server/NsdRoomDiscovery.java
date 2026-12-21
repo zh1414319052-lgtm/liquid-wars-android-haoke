@@ -25,6 +25,7 @@ import java.util.function.Consumer;
 /** Android's DNS-SD implementation. No third-party runtime or extra permissions. */
 public final class NsdRoomDiscovery {
     public static final String TYPE = "_liquidwars._tcp.";
+    private static final String ATLAS = "_liquid3d._tcp.";
     private static final String TAG = "LiquidWarsLAN";
     private NsdRoomDiscovery() {}
 
@@ -47,13 +48,16 @@ public final class NsdRoomDiscovery {
         };
 
         public Publisher(Context context, int gamePort, String name) {
+            this(context,gamePort,name,false);
+        }
+        public Publisher(Context context, int gamePort, String name, boolean atlas) {
             manager = (NsdManager) context.getApplicationContext().getSystemService(Context.NSD_SERVICE);
             if (manager == null) return;
             NsdServiceInfo service = new NsdServiceInfo();
             service.setServiceName(LanRoom.cleanName(name));
-            service.setServiceType(TYPE);
+            service.setServiceType(atlas ? ATLAS : TYPE);
             service.setPort(gamePort);
-            service.setAttribute("app", "liquidwarsos");
+            service.setAttribute("app", atlas ? "liquidwars3d" : "liquidwarsos");
             service.setAttribute("v", Integer.toString(StaticBits.VERSION_CODE));
             try {
                 requested = true;
@@ -136,13 +140,18 @@ public final class NsdRoomDiscovery {
             }
         };
 
+        private final String protocol;
         public Browser(Context context, Consumer<List<LanRoom>> callback) {
+            this(context,callback,false);
+        }
+        public Browser(Context context, Consumer<List<LanRoom>> callback, boolean atlas) {
+            protocol=atlas ? ATLAS : TYPE;
             this.callback = callback;
             manager = (NsdManager) context.getApplicationContext().getSystemService(Context.NSD_SERVICE);
             if (manager != null) {
                 try {
                     requested = true;
-                    manager.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, listener);
+                    manager.discoverServices(protocol, NsdManager.PROTOCOL_DNS_SD, listener);
                 } catch (RuntimeException unavailable) {
                     requested = false;
                     Log.w(TAG, "NSD discovery unavailable", unavailable);
@@ -151,8 +160,8 @@ public final class NsdRoomDiscovery {
             handler.post(tick);
         }
 
-        private static boolean isType(String type) {
-            return TYPE.equals(type) || "_liquidwars._tcp".equals(type);
+        private boolean isType(String type) {
+            return protocol.equals(type) || protocol.equals(type+".");
         }
 
         private void resolveNext() {
@@ -187,7 +196,7 @@ public final class NsdRoomDiscovery {
                 String version = value(attributes.get("v"));
                 if (host != null && !host.isAnyLocalAddress() && !host.isLoopbackAddress()
                         && !host.isMulticastAddress() && info.getPort() > 0 && info.getPort() <= 65535
-                        && "liquidwarsos".equals(app)
+                        && (ATLAS.equals(protocol)?"liquidwars3d":"liquidwarsos").equals(app)
                         && Integer.toString(StaticBits.VERSION_CODE).equals(version)) {
                     directory.foundNsd(candidate.getServiceName(), new LanRoom(info.getServiceName(),
                             host.getHostAddress(), info.getPort()));

@@ -1,0 +1,71 @@
+{
+  "id": 13,
+  "key": 15,
+  "title": "Obsidian Spine",
+  "name": "黑曜断脊",
+  "landmark": "needle",
+  "monument": [
+    670,
+    9.08,
+    480
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        280,
+        6.8,
+        470
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        920,
+        6.8,
+        250
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 101327,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "0e0821e76a8f3e21fe8fc46337e9cc708af7335c4729fd77b97cabccb0641f7b",
+  "collision_sha256": "27d0da600e864df53fab6523daf63ad9bf52d211bf7ae5a474cfb56b5402d93b",
+  "terrain_sha256": "a11bb3cc133c1b22ddb2dd5b74b5b19e34e0d461e010b3af10acedef2b781aff",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

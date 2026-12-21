@@ -128,6 +128,12 @@ int Expedition::command(State& s,int t,int serial,int kind,int g,int x,int y){
  if(t<0||t>=s.teamCount)return INVALID;auto& seat=seats[t];
  if(serial<=seat.lastCommand)return STALE;seat.lastCommand=serial;
  if(kind==101){bool ok=s.items->command(s,t,g,x,y);return seat.lastResult=ok?OK:INVALID;}
+ // 102 is the local aimed cast. Replays and computer orders keep the
+ // original no-coordinate command. The aimed command accepts zero axes.
+ if(kind==102){
+  if(x<0||y<0)return seat.lastResult=INVALID;
+  return seat.lastResult=s.items->activate(s,t,serial,BLACK_HOLE,x,y);
+ }
  return seat.lastResult=s.items->activate(s,t,serial,kind);
 }
 int Expedition::purchase(State& s,int t,int serial,int equipment){
@@ -296,9 +302,9 @@ void Expedition::bots(State& s){
   }
 
   // 3) Black-hole evasion when pulled without Cleanse.
-  if(s.items->blackHoleActive()&&s.items->pulling(t)&&!cleanseReady&&dist(own.x,own.y,mapCx,mapCy)<sq(540)){
-   float d=std::max(1.f,std::sqrt(float(dist(own.x,own.y,mapCx,mapCy))));
-   int gx=own.x+int((own.x-mapCx)*250.f/d),gy=own.y+int((own.y-mapCy)*250.f/d);
+  if(s.items->blackHoleActive()&&s.items->pulling(t)&&!cleanseReady&&dist(own.x,own.y,s.items->holeX,s.items->holeY)<sq(540)){
+   float d=std::max(1.f,std::sqrt(float(dist(own.x,own.y,s.items->holeX,s.items->holeY))));
+   int gx=own.x+int((own.x-s.items->holeX)*250.f/d),gy=own.y+int((own.y-s.items->holeY)*250.f/d);
    int fx=own.x,fy=own.y;
    if(snapFloor(gx,gy,fx,fy))consider(fx,fy,540.f);
   }

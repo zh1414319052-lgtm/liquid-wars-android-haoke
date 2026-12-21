@@ -62,3 +62,11 @@ windows/pc_maps/
 *.pfx
 *.cer
 ._*
+
+# Android consumes both packaged scenes. Keep editor and backup files local.
+/app/src/main/assets/fjord.pck
+!app/src/main/assets/battle.pck
+.godot/
+*.blend1
+*.jks
+*.keystore

@@ -1,3 +1,46 @@
+# 液态战争 3D · 2.18.2 构建
+
+## 从标签构建 Android / Build from the tag
+
+使用 Python 3.9 或更高版本，无需安装第三方包。在操作系统的本地磁盘执行以下命令。GitHub 自动生成的源码包和 Git 仓库均需补齐大型资源。下载与手动解压时使用同一版本的 [Release 附件](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.18.2)。
+
+```sh
+git clone --branch v2.18.2 --depth 1 https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke.git
+cd liquid-wars-android-haoke
+python3 tools/restore_android.py
+bash gradlew :fjordLite:assembleRelease --no-daemon
+```
+
+| 需要的内容 | 执行命令 | 附件下载量 |
+| --- | --- | --- |
+| 安卓编译所需场景包 | `python3 tools/restore_android.py` | 127 MiB |
+| 以上内容及 Godot 工程资源、Blender 场景与贴图 | `python3 tools/restore_android.py --editor` | 639 MiB |
+| 全部内容，包含逐图生成数据与参考图 | `python3 tools/restore_android.py --all` | 1.81 GiB |
+
+已下载附件时，在相应命令末尾加 `--from-dir /path/to/assets`，指定保存原始文件的目录即可离线恢复。也可手动将 `fjord.pck` 放在 `app/src/main/assets/`，将其余 ZIP 解压至项目根目录。核对 [附件和逐个文件的 SHA-256 清单](tools/android-2.18.2-assets.json)。已有本地修改时建议在全新目录恢复，避免混合不同版本。
+
+The Git tag and its matching Release assets together provide the corresponding source. The commands above restore the runtime pack and build an unsigned APK. To edit the levels, run `python3 tools/restore_android.py --all`. Use `--from-dir PATH` with a folder of downloaded assets for offline restoration. The helper verifies both archives and individual files. Modified Blender references use project-relative paths.
+
+## 工具链与项目结构
+
+本版的 Android 编译、Godot 预览、Blender 源件与 MuMu 复测步骤见 [制作指南](docs/game/shoals/制作.md)。从源码根目录运行 `bash gradlew :fjordLite:assembleRelease --no-daemon` 会使用已恢复的场景包生成未签名 APK。修改 Godot 后需重新导出相应场景包。3D 混战使用 `app/fjord` 和 `fjord.pck`，原版远征使用 `app/godot` 和 `battle.pck`。
+
+对应版本需安装 JDK 21、SDK 35、NDK 28.2.13676358。包名 com.xenris.liquidwarsos.haoke。发行模块使用外部签名，私钥不随源码分发。回归测试可运行 `bash gradlew :app:testReleaseUnitTest :fjordLite:lintVitalRelease -I tools/fjord/jvm-test.gradle`。主机测试沿用 :app 模块，安装包始终从 :fjordLite 构建。
+
+联机界面代码位于 `activities/AtlasLobby.java` 和 `activities/AtlasArt.java`，房间生命周期由 `FleetRoomActivity` 管理。`fjordLite` 从 `app/fjord/shoals/cards` 和 `app/fjord/fonts` 取地图预览与字体。局域网和蓝牙共用 `net/FleetSession.java`，战局由各端的 C++ 模拟执行。经典联机继续使用原有 Client、Server 和 GameWire。
+
+桌面端的传输测试工具是 `tools/shoals/check_fleet.py`。在安装 JDK 21、C++ 编译器和 Python 3 后，先执行 `bash tools/fjord/build-native.sh`。工具使用项目内的蓝牙接口替身。真机配对、权限弹窗与无线连接质量须由设备实际操作确认。
+
+以下为旧版存档。旧构建任务和签名示例仅适用于对应历史版本。
+
+---
+
+# 冰裂峡湾 3D · 2.17.0 构建入口
+
+本目录以 Android 试玩为目标，另提供 Mac 端 Godot 联调入口。请优先阅读 [峡湾构建指南](docs/game/fjord/BUILD.md)，其中列出两个模块、场景打包、地图生成、触控和持续对局测试的命令。下方原文仅对应上游历史版本。
+
+---
+
 # 构建 / Build 2.14 (87)
 
 JDK 21、Android SDK 35 / build-tools 35.0.1、NDK 28.2.13676358、项目自带 Gradle wrapper。Godot Android 依赖为 4.7.2.stable；minSdk 26、targetSdk 34。仅设置本进程 JAVA_HOME / ANDROID_HOME，或使用不提交的 local.properties。

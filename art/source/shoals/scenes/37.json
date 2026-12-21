@@ -1,0 +1,71 @@
+{
+  "id": 37,
+  "key": 48,
+  "title": "Amethyst Hollow",
+  "name": "紫晶洞盆",
+  "landmark": "choir",
+  "monument": [
+    600,
+    9.08,
+    580
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        300,
+        6.8,
+        410
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        900,
+        6.8,
+        410
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 111590,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "83e1f1c58a66d0062347d679e6aa91938cb8654d6cf3f90e3f6ca86485636380",
+  "collision_sha256": "7d8cd3291bc5b30c14f923b30af300283962fc09306eacfacc4d6f4c1aec9de6",
+  "terrain_sha256": "c7cf78e224fa0e81fd791289e53484ee6f75f3fc2668dafe9bd69f658b94d40e",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

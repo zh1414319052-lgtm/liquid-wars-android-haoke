@@ -18,6 +18,15 @@ extern "C" jintArray Java_com_xenris_liquidwarsos_NativeInterface_itemSnapshot(J
 extern "C" jint Java_com_xenris_liquidwarsos_NativeInterface_totalParticles(JNIEnv*,jclass){
     std::lock_guard<std::mutex> guard(nativeStateMutex);return state?int(state->dots.size()):0;
 }
+extern "C" jboolean Java_com_xenris_liquidwarsos_NativeInterface_canPlaceBlackHole(JNIEnv*,jclass,jint x,jint y){
+    std::lock_guard<std::mutex> guard(nativeStateMutex);
+    return state&&state->items&&!state->items->blackHoleActive()&&state->items->canPlaceHole(*state,x,y);
+}
+extern "C" jint Java_com_xenris_liquidwarsos_NativeInterface_blackHolePoint(JNIEnv*,jclass,jint start){
+    std::lock_guard<std::mutex> guard(nativeStateMutex);
+    if(!state||!state->items||!state->items->blackHoleActive()||state->items->holeStart!=start)return -1;
+    return (state->items->holeX<<16)|state->items->holeY;
+}
 extern "C" jboolean Java_com_xenris_liquidwarsos_NativeInterface_blackHoleActive(JNIEnv*,jclass){
     std::lock_guard<std::mutex> guard(nativeStateMutex);return state&&state->items->blackHoleActive();
 }

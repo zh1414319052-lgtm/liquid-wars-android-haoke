@@ -7,7 +7,7 @@ import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.SystemClock;
 
-/** Main-thread streamed cue: 10 s of attraction + 0.5 s decay, aligned to game time.
+/** Main-thread streamed cue: follow the simulated vortex and its half-second release, aligned to game time.
  * SoundPool has a decoded-size limit, so it must not hold this long stereo asset. */
 final class BlackHoleAudio {
  private final Context context;
@@ -28,7 +28,7 @@ final class BlackHoleAudio {
   if(facts[3]>time){
    if(start!=facts[2]||deadline!=facts[3]){pause();start=facts[2];deadline=facts[3];}
   }else if(start<0||time<deadline||time>=deadline+500){pause();start=-1;deadline=0;return;}
-  position=Math.max(0,Math.min(10499,time-start));
+  position=Math.max(0,Math.min(deadline-start+499,time-start));
   // Covers a paused simulation even if its Activity still owns audio focus.
   if(wall-changedAt>250){pause();return;}
   wanted=true;

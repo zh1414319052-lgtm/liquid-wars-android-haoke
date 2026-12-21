@@ -1,0 +1,80 @@
+{
+  "id": 2,
+  "key": 2,
+  "title": "Icebreak Fjord",
+  "name": "冰裂峡湾",
+  "landmark": "lighthouse",
+  "monument": [
+    930,
+    9.08,
+    200
+  ],
+  "axis": 3,
+  "pivots": {
+    "AxleZ": {
+      "position": [
+        930.0,
+        76.16,
+        200.0
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        370,
+        6.8,
+        510
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        830,
+        6.8,
+        210
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 120437,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleZ",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "e031d2c4d9df8d312445b77be4521c2a14632933ee9525cb9287664b2d8e228a",
+  "collision_sha256": "83622b1c95ead870072b90043b3ed687179239ead6ee3aea17ce743328d793f3",
+  "terrain_sha256": "f1b5ee24195f8dc09ec87be001615c75b0a87333f931a33f5d4d0b5242a16585",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

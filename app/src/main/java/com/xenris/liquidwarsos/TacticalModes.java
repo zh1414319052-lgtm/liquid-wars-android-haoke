@@ -15,6 +15,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.xenris.liquidwarsos.activities.GameActivity;
+import com.xenris.liquidwarsos.activities.ClassicSandboxActivity;
 
 /** Shared mode flags, gene definitions, 3-pick-1 gene dialog and sandbox launcher. Noto Sans SC / OFL. */
 public final class TacticalModes {
@@ -60,11 +61,15 @@ public final class TacticalModes {
     }
 
     public static int loadClassicFlags(Context c) {
-        return c.getSharedPreferences(PREFS, 0).getInt(KEY_CLASSIC, DEFAULT_CLASSIC_FLAGS) & CLASSIC_MASK;
+        boolean pair=c instanceof Activity && ClassicPair.active((Activity)c);
+        return c.getSharedPreferences(PREFS, 0).getInt(pair?KEY_CLASSIC+"-pair":KEY_CLASSIC,
+            pair?0:DEFAULT_CLASSIC_FLAGS) & CLASSIC_MASK;
     }
 
     public static void saveClassicFlags(Context c, int flags) {
-        c.getSharedPreferences(PREFS, 0).edit().putInt(KEY_CLASSIC, flags & CLASSIC_MASK).apply();
+        boolean pair=c instanceof Activity && ClassicPair.active((Activity)c);
+        c.getSharedPreferences(PREFS, 0).edit().putInt(pair?KEY_CLASSIC+"-pair":KEY_CLASSIC,
+            flags & CLASSIC_MASK).apply();
     }
 
     public static String geneName(int geneId) {
@@ -215,15 +220,17 @@ public final class TacticalModes {
     }
 
     public static void launchSandbox(Context context, int itemKind) {
-        StaticBits.init();
-        StaticBits.team = 0;
-        StaticBits.map = 1; // Open arena ideal for testing all 23 classic & active items
-        StaticBits.dotsPerTeam = 350;
-        StaticBits.timeLimit = 10 * 60;
-        StaticBits.operationsMode = 0;
-        StaticBits.aiDifficulty = AiDifficulty.RELAXED;
-        StaticBits.alliances = AllianceRules.solo();
-        Intent intent = new Intent(context, GameActivity.class);
+        Activity a=DisplayFrameRate.activity(context);
+        if(a instanceof ClassicSandboxActivity) {
+            if(!((ClassicSandboxActivity)a).trySandboxItem(itemKind))
+                android.widget.Toast.makeText(context,BattleText.t("暂时没有空地，请稍后重试","No space right now. Try again shortly."),android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(context, ClassicSandboxActivity.class);
+        if(a instanceof GameActivity && ClassicPair.active(a)){
+            intent.putExtra(ClassicSandboxActivity.ARENA,StaticBits.map);
+            intent.putExtra(ClassicPair.FLIP,ClassicPair.orientation(a,StaticBits.map));
+        }
         intent.putExtra(EXTRA_MODE_FLAGS, FLAG_SANDBOX);
         intent.putExtra(EXTRA_SANDBOX_ITEM, itemKind);
         context.startActivity(intent);

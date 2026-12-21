@@ -1,0 +1,80 @@
+{
+  "id": 34,
+  "key": 43,
+  "title": "Drifting Ice",
+  "name": "浮冰裂海",
+  "landmark": "floe",
+  "monument": [
+    780,
+    9.08,
+    140
+  ],
+  "axis": 1,
+  "pivots": {
+    "AxleX": {
+      "position": [
+        804.99,
+        52.6935,
+        138.81
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        510,
+        6.8,
+        170
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        690,
+        6.8,
+        550
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 114393,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleX",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "34b855482c27179d37fe67f6d7d3d9a776fc73d617fd65000419d0f58ab93dc9",
+  "collision_sha256": "30534eb5fdeb878f75320cbeb24bb45394b57f1a7ed4ed0938e2f12b4d50e376",
+  "terrain_sha256": "3b91c7376fc9824027693797e9e8cfe19711dc88c78a7252bbb307c1f0df0a40",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

@@ -19,6 +19,7 @@
 #include "visual_texture.hpp"
 #include "visual_palette.hpp"
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cmath>
 #include <cstring>
@@ -45,12 +46,64 @@ std::vector<GLfloat> gravityLines;
 std::vector<GLubyte> gravityColours;
 size_t capacity = 0;
 
+// Certain GLES 1.1 translation layers accept colour pointers but reject the
+// draw with GL_INVALID_OPERATION. Probe the normal path once per context.
+// On failure bake the exact existing modulation into sprite tiles. Positions,
+// vertex order, team colours, health, visibility and combat all stay intact.
+struct ParticleTintAtlas {
+    static constexpr unsigned GRID=16;
+    static constexpr unsigned CELLS=GRID*GRID;
+    unsigned size=0,used=0;
+    bool tested=false,baked=false;
+    visual::Texture base{};
+    std::array<uint64_t,CELLS> keys{};
+    std::vector<GLubyte> tile;
+    void reset(){
+        tested=baked=false;used=0;
+    }
+    bool start(){
+        GLint limit=0;glGetIntegerv(GL_MAX_TEXTURE_SIZE,&limit);
+        size=64;
+        while(size>=8&&size*GRID>unsigned(std::max(0,limit)))size/=2;
+        while(size>=8){
+            glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,size*GRID,size*GRID,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
+            if(glGetError()==GL_NO_ERROR)break;
+            size/=2;
+        }
+        if(size<8)return false;
+        base=visual::porcelainParticles(size,pointPixels);
+        tile.assign(size_t(size)*size*4,0);
+        // Tile zero is entirely transparent. Fog never reuses a visible tile.
+        glTexSubImage2D(GL_TEXTURE_2D,0,0,0,size,size,GL_RGBA,GL_UNSIGNED_BYTE,tile.data());
+        used=1;
+        return baked=glGetError()==GL_NO_ERROR;
+    }
+    unsigned index(int team,const GLubyte* rgba){
+        if(!rgba[3])return 0;
+        uint32_t multiply=0;std::memcpy(&multiply,rgba,4);
+        uint64_t key=(uint64_t(team)<<32)|multiply;
+        for(unsigned j=1;j<used;++j)if(keys[j]==key)return j;
+        // At most 6 teams * (11 natural levels + 4 overrides) * 2 alphas.
+        if(used==CELLS)return 0;
+        unsigned j=used;
+        for(unsigned y=0;y<size;++y){
+            const auto* row=&base.rgba[((team/4*size+y)*base.width+team%4*size)*4];
+            auto* dst=&tile[y*size*4];
+            for(unsigned x=0;x<size*4;++x)dst[x]=GLubyte((row[x]*rgba[x%4]+127)/255);
+        }
+        glTexSubImage2D(GL_TEXTURE_2D,0,(j%GRID)*size,(j/GRID)*size,size,size,GL_RGBA,GL_UNSIGNED_BYTE,tile.data());
+        if(glGetError()!=GL_NO_ERROR)return 0;
+        keys[used++]=key;
+        return j;
+    }
+} tints;
+
 // One batched short strand per visible affected particle. Never reveals hidden armies.
 void drawGravity(){
     if(!state->items->blackHoleActive())return;
     gravityLines.clear();gravityColours.clear();
     gravityLines.reserve(state->dots.size()*4);gravityColours.reserve(state->dots.size()*8);
-    const float cx=state->map->width*.5f,cy=state->map->height*.5f;
+    const float cx=float(state->items->holeX),cy=float(state->items->holeY);
     const int age=state->items->elapsed-state->items->holeStart;
     const float intensity=.65f+.35f*std::clamp((age-Items::BLACK_HOLE_WARNING_MS)/float(Items::BLACK_HOLE_RAMP_MS),0.f,1.f);
     const bool fogActive=!drawSpectator&&state->modes&&(state->modes->flags&ModesExt::FLAG_FOG)!=0;
@@ -64,9 +117,15 @@ void drawGravity(){
         gravityColours.insert(gravityColours.end(),{196,175,235,GLubyte(72*a),196,175,235,GLubyte(8*a)});
     }
     if(gravityLines.empty())return;
-    glDisable(GL_TEXTURE_2D);glEnableClientState(GL_VERTEX_ARRAY);glEnableClientState(GL_COLOR_ARRAY);
-    glLineWidth(1.f);glVertexPointer(2,GL_FLOAT,0,gravityLines.data());glColorPointer(4,GL_UNSIGNED_BYTE,0,gravityColours.data());
+    glDisable(GL_TEXTURE_2D);glEnableClientState(GL_VERTEX_ARRAY);
+    glLineWidth(1.f);glVertexPointer(2,GL_FLOAT,0,gravityLines.data());
+    if(tints.baked){
+        glDisableClientState(GL_COLOR_ARRAY);glColor4f(.77f,.686f,.922f,.119f);
+    }else{
+        glEnableClientState(GL_COLOR_ARRAY);glColorPointer(4,GL_UNSIGNED_BYTE,0,gravityColours.data());
+    }
     glDrawArrays(GL_LINES,0,GLsizei(gravityLines.size()/2));
+    glColor4f(1,1,1,1);
     glDisableClientState(GL_VERTEX_ARRAY);glDisableClientState(GL_COLOR_ARRAY);
 }
 
@@ -96,7 +155,8 @@ void legacyPoints() {
 }
 void drawParticles() {
     if(state->dots.empty())return;
-    glEnableClientState(GL_VERTEX_ARRAY);glEnableClientState(GL_COLOR_ARRAY);
+    glEnableClientState(GL_VERTEX_ARRAY);
+    if(!tints.baked)glEnableClientState(GL_COLOR_ARRAY);
     bool round = particleTexture != 0;
     if(round) allocateBatch(std::min(state->dots.size(),BATCH_CAPACITY));
     if(!round)legacyPoints();
@@ -104,7 +164,7 @@ void drawParticles() {
         glEnable(GL_TEXTURE_2D);glBindTexture(GL_TEXTURE_2D,particleTexture);
         glEnableClientState(GL_TEXTURE_COORD_ARRAY);
         glTexCoordPointer(2,GL_FLOAT,0,quadUVs.data());glVertexPointer(2,GL_FLOAT,0,quadPositions.data());
-        glColorPointer(4,GL_UNSIGNED_BYTE,0,quadColours.data());
+        if(!tints.baked)glColorPointer(4,GL_UNSIGNED_BYTE,0,quadColours.data());
         // Each team/health/effect combination is identical across thousands of droplets.
         // Compute it once per frame; preserve the previous byte rounding and effect order.
         GLubyte colours[6][MAX_HEALTH+1][4];
@@ -122,6 +182,22 @@ void drawParticles() {
         }
         const bool fogActive=!drawSpectator&&state->modes&&(state->modes->flags&ModesExt::FLAG_FOG)!=0;
         const GLubyte hiddenRgba[4]={0,0,0,0};
+        auto drawTinted=[&](size_t base,size_t count){
+            glDisableClientState(GL_COLOR_ARRAY);
+            glColor4f(1,1,1,1);
+            unsigned cells[6][MAX_HEALTH+1];
+            for(int team=0;team<6;team++)for(int hp=0;hp<=MAX_HEALTH;hp++)
+                cells[team][hp]=tints.index(team,colours[team][hp]);
+            for(size_t i=0;i<count;i++){
+                const int team=quadTeams[i];
+                const unsigned j=quadColours[16*i+3]?cells[team][std::min(MAX_HEALTH,int(state->dots[base+i]->health))]:0;
+                constexpr GLfloat unit=1.f/ParticleTintAtlas::GRID;
+                GLfloat u=(j%ParticleTintAtlas::GRID)*unit,v=(j/ParticleTintAtlas::GRID)*unit;
+                const GLfloat uv[]={u,v,u+unit,v,u+unit,v+unit,u,v+unit};
+                std::memcpy(quadUVs.data()+i*8,uv,sizeof(uv));
+            }
+            glDrawElements(GL_TRIANGLES,GLsizei(count*6),GL_UNSIGNED_SHORT,quadIndices.data());
+        };
         for(size_t base=0;base<state->dots.size();base+=BATCH_CAPACITY) {
             size_t count=std::min(BATCH_CAPACITY,state->dots.size()-base);
             for(size_t i=0;i<count;i++) {
@@ -138,7 +214,21 @@ void drawParticles() {
                 const GLubyte* rgba=fogHidden?hiddenRgba:colours[team][std::min(MAX_HEALTH,int(dot->health))];
                 for(int v=0;v<4;v++)std::memcpy(quadColours.data()+i*16+v*4,rgba,4);
             }
-            glDrawElements(GL_TRIANGLES,GLsizei(count*6),GL_UNSIGNED_SHORT,quadIndices.data());
+            if(tints.baked){
+                drawTinted(base,count);
+            }else{
+                if(!tints.tested)glGetError();
+                glDrawElements(GL_TRIANGLES,GLsizei(count*6),GL_UNSIGNED_SHORT,quadIndices.data());
+                if(!tints.tested){
+                    tints.tested=true;
+                    const GLenum err=glGetError();
+                    if(err==GL_INVALID_OPERATION && tints.start()){
+                        drawTinted(base,count);
+                        __android_log_print(ANDROID_LOG_INFO,"LWGraphics","GLES1 colour array rejected; baked modulation %ux%u draw=0x%x",
+                            tints.size*16,tints.size*16,glGetError());
+                    }
+                }
+            }
         }
         glDisableClientState(GL_TEXTURE_COORD_ARRAY);glDisable(GL_TEXTURE_2D);
     }
@@ -195,6 +285,7 @@ void onSurfaceCreated() {
 
     // onSurfaceCreated belongs to a fresh EGL context; old names were released with it.
     particleTexture = 0;
+    tints.reset();
     capacity = 0;
     quadTeams.clear();
 
@@ -292,5 +383,7 @@ void onSurfaceChanged(int width, int height) {
     halfHeight = baseHalfHeight * particleScaleSetting;
     // Clear earlier GL errors so a failed map upload cannot disable particle fallback.
     glGetError();
+    tints.reset();
+    quadTeams.clear();capacity=0;
     uploadParticle(particleTexture);
 }

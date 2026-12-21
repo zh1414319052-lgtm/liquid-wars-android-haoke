@@ -1,0 +1,80 @@
+{
+  "id": 33,
+  "key": 41,
+  "title": "Verdigris",
+  "name": "铜绿蚀地",
+  "landmark": "dynamo",
+  "monument": [
+    590,
+    9.08,
+    200
+  ],
+  "axis": 1,
+  "pivots": {
+    "AxleX": {
+      "position": [
+        590.0,
+        86.43,
+        200.0
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        360,
+        6.8,
+        380
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        840,
+        6.8,
+        340
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 118296,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleX",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "f52b7bd35bfb3954ebe5f9fa527966da6771c9a0c9facc4d0f1d1f138e0574cc",
+  "collision_sha256": "25248252903ba807eedfc49fa768d998f70cdc1688b5bc3e9602b1e8a05acc7e",
+  "terrain_sha256": "dcada8267a4a8f25be41aed6ab53f5f98b66dfaba0af683fe9215b5a09e26dcd",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

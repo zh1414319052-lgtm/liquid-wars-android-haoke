@@ -10,6 +10,7 @@ public final class SetupPreferences {
     private SetupPreferences(){}
     public static SharedPreferences store(Activity a){return a.getSharedPreferences("match-setup",0);}
     public static String scope(Activity a){
+        if(ClassicPair.active(a))return "featured";
         if(a instanceof com.xenris.liquidwarsos.activities.MultiplayerGameSetupActivity)return "room";
         return a.getIntent().getBooleanExtra("largeMode",false)?"large":"classic";
     }
@@ -18,7 +19,7 @@ public final class SetupPreferences {
         Spinner map=a.findViewById(R.id.map_spinner),time=a.findViewById(R.id.timeout_spinner),size=a.findViewById(R.id.teamsize_spinner),team=a.findViewById(R.id.team_spinner);
         if(p.contains(s+"map")){
             int wanted=p.getInt(s+"map",-1);
-            for(int i=0;i<map.getCount();i++)if((large?MapCatalog.largeIdAt(i):MapCatalog.mapIdForSelection(i))==wanted){map.setSelection(i);break;}
+            for(int i=0;i<map.getCount();i++)if((ClassicPair.active(a)?ClassicPair.map(i):large?MapCatalog.largeIdAt(i):MapCatalog.mapIdForSelection(i))==wanted){map.setSelection(i);break;}
         }
         if(p.contains(s+"time")){int wanted=p.getInt(s+"time",120);for(int i=0;i<time.getCount();i++)if(Util.intToTime(i)==wanted){time.setSelection(i);break;}}
         if(p.contains(s+"population")){int wanted=p.getInt(s+"population",400);for(int i=0;i<size.getCount();i++)if(String.valueOf(size.getItemAtPosition(i)).equals(String.valueOf(wanted))){size.setSelection(i);break;}}

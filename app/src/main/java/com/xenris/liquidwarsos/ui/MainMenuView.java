@@ -106,7 +106,7 @@ public final class MainMenuView extends LinearLayout {
         LinearLayout row2 = s.row();
         addModeCard(row2, R.id.garden_trial, R.string.menu_garden_title, 0,
             1, MenuSkin.MUTED, BattleText.t("优化中", "BETA"), false, v -> host.garden3DMenu(v),
-            BattleText.t("本地远征", "Local 3D"));
+            BattleText.t("经典 3D 地图", "Original 3D map"));
         addModeCard(row2, R.id.menu_spectate, 0, R.string.menu_spectate_desc,
             3, MenuSkin.MUTED, null, false, v -> host.spectatorMenu(v),
             null, BattleText.t("观战 AI", "Spectate AI"));
@@ -163,7 +163,7 @@ public final class MainMenuView extends LinearLayout {
         card.setBackgroundColor(MenuSkin.BG_DEEP);
 
         ImageView bg = new ImageView(activity);
-        bg.setImageResource(R.drawable.hero_fluid_bg);
+        bg.setImageResource(R.drawable.fjord_hero);
         bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         bg.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(bg, new FrameLayout.LayoutParams(-1, -1));
@@ -171,7 +171,7 @@ public final class MainMenuView extends LinearLayout {
         // Subtle top/bottom vignette scrim for crisp typography contrast
         View scrim = new View(activity);
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{0xaa071116, 0x26071116, 0x22071116, 0xcc071116}));
+            new int[]{0xbe071d2f,0x39071d2f,0x00021723,0xc0061d28}));
         card.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
 
         if (ValueAnimator.areAnimatorsEnabled()) {
@@ -185,57 +185,58 @@ public final class MainMenuView extends LinearLayout {
 
         LinearLayout content = s.column();
         content.setGravity(Gravity.CENTER_HORIZONTAL);
-        content.setPadding(s.dp(20), s.dp(22), s.dp(20), s.dp(14));
+        content.setPadding(s.dp(16), s.dp(14), s.dp(16), s.dp(10));
 
-        TextView title = s.text(activity.getString(R.string.ui_game_title), 36f, MenuSkin.INK, true);
+        TextView title = s.text(BattleText.t("全境战役", "Atlas"), 29f, MenuSkin.INK, true);
         title.setGravity(Gravity.CENTER);
+        title.setSingleLine();
+        title.setAutoSizeTextTypeUniformWithConfiguration(s.dp(18),s.dp(30),1,android.util.TypedValue.COMPLEX_UNIT_PX);
         title.setLetterSpacing(0.04f);
         title.setAccessibilityHeading(true);
-        content.addView(title, new LayoutParams(-2, -2));
+        content.addView(title, new LayoutParams(-1,s.dp(43)));
 
-        TextView edition = s.text(activity.getString(R.string.ui_edition), 18.5f, MenuSkin.INK, true);
+        TextView edition = s.text(BattleText.t("3D  ·  50 张战场", "3D  /  50 Maps"), 14.5f, MenuSkin.INK, true);
         edition.setGravity(Gravity.CENTER);
         edition.setLetterSpacing(0.10f);
         LayoutParams elp = new LayoutParams(-2, -2);
-        elp.topMargin = s.dp(4);
+        elp.topMargin = s.dp(1);
         content.addView(edition, elp);
-
-        TextView tag = s.text(BattleText.t("指尖引流，包围对手", "Guide the flow. Surround rivals."), 12.2f, 0xffd5e3de, false);
-        tag.setGravity(Gravity.CENTER);
-        LayoutParams tlp = new LayoutParams(-2, -2);
-        tlp.topMargin = s.dp(12);
-        content.addView(tag, tlp);
 
         content.addView(new Space(activity), new LayoutParams(1, 0, 1));
 
-        // Primary CTA button (R.id.menu_single)
-        LinearLayout cta = s.row();
-        cta.setId(R.id.menu_single);
-        cta.setGravity(Gravity.CENTER);
-        cta.setBackground(s.primaryFill(11));
-        cta.setPadding(s.dp(20), s.dp(9), s.dp(22), s.dp(9));
-        cta.setClickable(true);
-        cta.setFocusable(true);
-        cta.setContentDescription(activity.getString(R.string.single_player_game) + "，" + activity.getString(R.string.menu_classic_desc));
-        markAsButton(cta);
-        Icon playIcon = new Icon(activity, 6, MenuSkin.ON_ACCENT, true);
-        cta.addView(playIcon, new LayoutParams(s.dp(14), s.dp(14)));
-        TextView ctaText = s.text(BattleText.t("开始单人对战", "Play Single"), 15f, MenuSkin.ON_ACCENT, true);
-        LayoutParams clp = new LayoutParams(-2, -2);
-        clp.leftMargin = s.dp(7);
-        cta.addView(ctaText, clp);
-        cta.setOnClickListener(v -> host.singlePlayerMenu(v));
-        s.attachPressScale(cta);
-        LayoutParams ctaLp = new LayoutParams(-1, s.dp(42));
-        ctaLp.leftMargin = s.dp(14);
-        ctaLp.rightMargin = s.dp(14);
-        content.addView(cta, ctaLp);
-
-        TextView sub = s.text(activity.getString(R.string.menu_classic_desc), 11f, MenuSkin.MUTED, false);
-        sub.setGravity(Gravity.CENTER);
-        LayoutParams slp = new LayoutParams(-2, -2);
-        slp.topMargin = s.dp(6);
-        content.addView(sub, slp);
+        Button ice = s.button(BattleText.t("进入全境战役", "Enter Atlas"), () -> host.fjord(null));
+        ice.setId(R.id.menu_fjord);
+        ice.setTextSize(16f);
+        ice.setMinHeight(0);
+        ice.setMinimumHeight(0);
+        ice.setPadding(0,0,0,0);
+        ice.setTextColor(0xff042331);
+        ice.setBackground(s.primaryFill(12));
+        LayoutParams ia = new LayoutParams(-1,s.dp(48));
+        ia.leftMargin=ia.rightMargin=s.dp(7);
+        ia.bottomMargin=s.dp(7);
+        content.addView(ice,ia);
+        LinearLayout shortcuts=s.row();
+        Button featured=s.button(BattleText.t("经典 2D","Classic 2D"),
+            ()->host.startActivity(com.xenris.liquidwarsos.ClassicPair.setup(host)));
+        Button all=s.button(BattleText.t("全部旧图","All 2D"),()->host.singlePlayerMenu(null));
+        all.setId(R.id.menu_single);
+        featured.setId(R.id.menu_classics);
+        for(Button b:new Button[]{featured,all}){
+            b.setSingleLine();
+            b.setPadding(s.dp(4),0,s.dp(4),0);
+            b.setAutoSizeTextTypeUniformWithConfiguration(9,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            LayoutParams half=new LayoutParams(0,-1,1);
+            if(b==featured)half.rightMargin=s.dp(6);
+            shortcuts.addView(b,half);
+        }
+        featured.setTextColor(0xffffdda0);
+        featured.setBackground(s.surface(0xe43b3224,11,0xf0ce9d4c));
+        all.setBackground(s.surface(0xc40a2431,11,0x997cb5bf));
+        all.setContentDescription(BattleText.t("全部 59 张旧版地图","All 59 classic maps"));
+        LayoutParams ctaLp=new LayoutParams(-1,s.dp(42));
+        ctaLp.leftMargin=ctaLp.rightMargin=s.dp(7);
+        content.addView(shortcuts,ctaLp);
 
         card.addView(content, new FrameLayout.LayoutParams(-1, -1));
 

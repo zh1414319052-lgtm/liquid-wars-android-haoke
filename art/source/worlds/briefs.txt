@@ -1,0 +1,60 @@
+# id|机关实际行为|Hazard|Field advice
+01|横风把部队推向谷壁，兵群越密偏移越大|The crosswind pushes dense groups farther off line.|Reverse on a crowded bend, then outflank in the lee.
+02|桥上超过 1,380 人持续 2 秒会断桥 8 秒|Overload for 2s shuts the bridge for 8s.|Split to cross, or save the anchor for the retreat.
+03|熔沟封路，喷发前半段把附近部队弹开|The first eruption wave flings units off both lips.|Quench a cut behind the enemy. Cover the return.
+04|预警时根门分两步收窄，随后完全闭合|Each arch narrows twice, then seals completely.|Guard the arch with a scout. Watch who follows.
+05|墙外的盐壳在退潮后结硬，靠近就会减速|Crust slows movement around a salt wall at low tide.|Leave a way home or use the crust to slow pursuit.
+06|泥洪沿支沟前冲，将两侧的队伍冲散|A flash flood pushes outward as it rushes ahead.|Hold the banks, then divert the flood into a chase.
+07|退潮会让两条支流先后减速，B 区更慢|The channels fall in sequence. B slows the most.|Send scouts to the delta and cover their return.
+08|岩门逐渐合拢，石楔也可能把门卡在关闭状态|A chock can trap a moving gate fully shut.|Hold a narrow gap and keep their reserves outside.
+09|滚石顺坡扫过，把前方队伍推向两边|A moving boulder spreads troops to both sides.|Send scouts first. Cover the main force with a strut.
+10|倒木横扫林道，一扇门打开时另一扇会关上|A trunk swings across one of two linked lanes.|Seize the inner route. Watch for pursuers.
+11|漫堤时顺流大幅加速，逆行速度减半|Overflow speeds the current and halves upstream pace.|Ride the flood. Leave a squad to block the outlet.
+12|亮环里聚集 18 人就会暴露全队约 4 秒|A cluster of 18 reveals your force for 4.2s.|Light the spores when the other side disappears.
+13|坑底吸流把人卷向中心，坑沿可以落脚|The crater pulls troops toward its centre.|Keep the line for reinforcements across the rim.
+14|旋涡把队伍卷向内湾，移动速度也会降低|A whirlpool twists and slows both sides.|Still a pool or let pursuers drift into a trap.
+15|镜面保留行进惯性，急转时会冲过头|Smooth glass keeps momentum after a sharp turn.|Grip a bend early, then intercept their drifting tail.
+16|木墙破开时震波沿木列依次推开队伍|A line shock travels along the broken trunks.|Clear the shock path or use it to divide a crowd.
+17|上游满水后 2.8 秒轮到下游，逆行会减速|The second field floods 2.8s later. Avoid upstream.|Flood a chase and retreat along the other terrace.
+18|岔流沿河床向前，到出口时向侧面分流|The torrent turns sideways toward the outlet.|Feint upstream and ride a fork into their flank.
+19|落土暂时封路，没撤走的队伍被挤到两侧|Debris blocks a lane and ejects anyone left inside.|Send scouts by the cliff. Hold the beach in reserve.
+20|叶径聚集 242 人便惊鸟，行迹暴露约 5 秒|A flock sounds at 242 units. Trails show for 5.1s.|Use Star route to sneak in a 7% scout squad.
+21|弹竹把队伍打向侧巷，两区弹射方向相反|The two bamboo lanes spring in opposite directions.|Snap a scout into a side path or split a pursuit.
+22|陷入流泥后减速，人越多越难走出来|Uncovered mud slows crowds more than scouts.|Use small groups first. Save the mat for the main line.
+23|给一侧挡雪会让另一侧山口同时封闭|Shielding one pass seals its neighbour with snow.|Force reinforcements onto a long detour.
+24|矿车沿一条轨道前进，经过时会把两军向前推|A passing cart pushes both sides along its rail.|Ride uphill or shove their guard away from the core.
+25|石柱坠下时挡路 5 秒，离柱太近会被挤开|A stalactite falls and blocks the passage for 5s.|Block pursuit or arrive just after the pillar breaks.
+26|热泉从池心向四周喷发，两军都会被弹开|A vent pushes both armies away from the centre.|Draw them to a vent, then clear a path with the valve.
+27|逆风行军减速，反转后敌军也能借风|Headwinds slow both sides. A reversal helps both.|Gather behind a dune and turn the sail to rush out.
+28|漫流沿堤横扫，驻守队伍会被带入下池|The sideways spill sweeps troops into the lower pool.|Keep a retreat path or surf into the lower pool.
+29|凿开后前 4 秒碎晶减速，随后缺口可以自由通行|Fresh grit slows both sides for the first 4s.|Bait a chase into the alley. Cut through to regroup.
+30|花粉飘起时，区内达到 39 人会暴露约 5 秒|Pollen marks groups of 39 or more for 5.4s.|Lead with a false trail and move while unmarked.
+31|裂缝张开时把兵群推向己方一端|The split sends stranded troops back toward home.|Let them commit to the bridge, then cut behind.
+32|洞口关闭会把人送回入口，注意橙色倒计时|A closing cave returns troops to their entrance.|Leave before closure. Concentrate on gold if needed.
+33|断枝封住邻道，散开后已锯开的路永久保留|Debris seals a neighbour. Your cut stays open.|Give up an outer route to rush the inner circle.
+34|急转时石子向侧面滑落，兵群会被拖进侧湾|A sharp turn sends troops sliding into the side bay.|Pack a bend or let the slide deliver an ambush.
+35|浮台离岸时可载 720 人，两军均可搭乘|A raft carries up to 720 passengers of either side.|Delay a raft to board first or deny the crossing.
+36|涨潮沿支流加速，水流把两侧队伍卷向中线|The tide draws both sides into the faster centre.|Race ahead and send scouts across the shallows.
+37|逆着潮流的部队会被推回，注意箭头方向|The one-way current pushes against an upstream order.|Let their front pass. Reverse to split the formation.
+38|浓雾中远方敌军会隐去，贴近才能重新发现|The fog hides distant units until you approach.|Feint with the lamp and flank along the far bank.
+39|水干后变成软沙，路过时速度只剩约四成|Dry sand cuts speed to about two fifths.|Wet a line home or lure pursuers into an ambush.
+40|缺口会提前收窄，长回时把后队送回入口|The gap narrows and ejects stragglers toward home.|Send the front through. Keep reserves on the long path.
+41|区内双方合计超过 190 人会被脉冲扫散|A pulse hits crowds over 190, counting both sides.|Insulate your route. Leave the other circuit live.
+42|塌坡使可走范围缩窄，坡边还会减速|A landslip leaves a pinch point with slower edges.|Take the heights, then counter from a braced ramp.
+43|冰压合拢窄口，同时把附近兵群向两侧挤开|Pack ice closes a gap and squeezes both banks.|Break the ice for scouts. Move the main body outside.
+44|火线从一端向前移动，将经过的兵群推回|A moving front of flame repels both armies.|Wait for the flame to pass them and dart across.
+45|绳梯最后 2.4 秒会打滑，队伍被送向坡底|The ladder slips downhill in its final 2.4s.|Take the shelf early and cover the top of the ladder.
+46|冻土地表逐渐融化，越晚通过越慢|Thaw weakens the ground. Late arrivals slow most.|Force a split on firm land, then refreeze a shortcut.
+47|两门周期换位，后队可能被关在另一侧|Both linked gates trade places, splitting long lines.|Feint in the pass and loop outside after the switch.
+48|扩散波面把兵群向外推，波过后中心安全|The ring pushes outward and leaves a calm centre.|Launch scouts forward or force rivals away from gold.
+49|拱骨倒下时截断河道，只能从外侧绕行|A falling rib briefly blocks a stretch of river.|Brace your return arch and turn back on a pursuer.
+50|浮冰脱离渡口时带走两军，每次最多 720 人|A drifting floe carries up to 720 from either side.|Send a raiding party over ice or take their crossing.
+51|沙幕藏住远方敌军，未插旗的通道还会减速|Dust conceals distant units and slows movement.|Mark one corridor and meet beyond the dust cloud.
+52|风向一正一反，转舵会同时改变两处通道|The helm sets opposite winds on the two lanes.|Send a scout ahead, then turn to aid the main force.
+53|熔桥到时会断开，留在上面的队伍被送回近岸|Hot tiles melt. Stragglers return to the near bank.|Cross late with a small force and cut off pursuit.
+54|光冰上的兵群会沿原方向直滑，转向更难|Bare ice preserves momentum through a turn.|Salt the bend and double back on a sliding pursuer.
+55|锚链横扫两边，拖走一处船闸时另一处会关闭|The chain sweeps both lanes as the wreck moves.|Use the new cut. Guard the winch against pursuit.
+56|落地后减速 2.4 秒，留出接应兵力|A heavy landing slows your vanguard for 2.4s.|Scout the landing. Bring support under the roots.
+57|光圈收紧会弹出两军，腾空时不能改道|The ring launches both sides. Orders wait for landing.|Aim for the far relay or divert their front line.
+58|折跃门启动前显示出口，两军都可以通过|Bright routes reveal where both sides will land.|Show a scout at one gate, then warp into their flank.
+59|一门抬起，另一处落闸。关门会切断后队|One gate drops as its twin rises, cutting off reserves.|Trap the vanguard in the court and guard the alleys.

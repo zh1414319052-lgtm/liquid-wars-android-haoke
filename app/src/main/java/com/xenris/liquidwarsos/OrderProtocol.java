@@ -5,6 +5,10 @@ import java.util.*;
 public final class OrderProtocol {
  public static final int BEGIN=1,APPEND=2,COMMIT=3,STOP=4,SPLIT=5,MERGE=6,FOLLOW=7,ACTIVE=8,ALL=3,MAX_POINTS=24;
  private int serial;
+ public short[][] placeHole(int epoch,int x,int y){
+  if(x<0||y<0||x>Short.MAX_VALUE||y>Short.MAX_VALUE)throw new IllegalArgumentException("Invalid vortex target");
+  return packet(ACTIVE,ALL,epoch,Arrays.asList(new int[]{2,1},new int[]{x,y}),0);
+ }
  public short[][] packet(int op,int group,int epoch,List<int[]> points,int from){
   short[] x=new short[5],y=new short[5];Arrays.fill(x,(short)-1);Arrays.fill(y,(short)-1);
   x[0]=-5;y[0]=(short)(op*4+group);serial=serial%32767+1;x[1]=(short)serial;y[1]=(short)epoch;

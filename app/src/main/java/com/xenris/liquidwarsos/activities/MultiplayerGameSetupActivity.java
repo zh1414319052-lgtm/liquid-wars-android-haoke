@@ -80,7 +80,7 @@ public class MultiplayerGameSetupActivity extends LocalizedActivity implements O
         StaticBits.multiplayerGameSetupActivity = this;
         StaticBits.clientGameSetupActivity = null;
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        setContentView(R.layout.multi_game_setup);
+        new AtlasLobby(this).original(true);
         StaticBits.init();
         StaticBits.publicName=com.xenris.liquidwarsos.SetupPreferences.store(this).getString("room.name",StaticBits.publicName);
         refreshMapImage();

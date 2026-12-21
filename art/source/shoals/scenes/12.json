@@ -1,0 +1,71 @@
+{
+  "id": 12,
+  "key": 14,
+  "title": "Coral Atoll",
+  "name": "珊瑚环礁",
+  "landmark": "pearl",
+  "monument": [
+    420,
+    9.08,
+    290
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        250,
+        6.8,
+        550
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        950,
+        6.8,
+        170
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 127860,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "e2c134bc95abcad06dbc5f8f59c46e37443bd2a212ed5a0b7746997b90698396",
+  "collision_sha256": "67586ab8aaab2e9d95a2c8d635e2e4cf29375da8811182ed2c363da27fda95d6",
+  "terrain_sha256": "2a89640a1b5c1f919f3a6c862e7333b945d83298beba4774214dec9d3ca0d764",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

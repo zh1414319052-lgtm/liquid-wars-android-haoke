@@ -21,6 +21,21 @@
 #include "expedition_jni.hpp"
 #include "../application/garden3d.hpp"
 #include "../application/state.hpp"
+#include "../application/free_spawn.hpp"
+
+// Keep the six-way engine's normal PRNG, but choose a terrain orientation
+// that matches the original map preview. Does not inspect spawns or outcomes.
+extern "C" JNIEXPORT jint JNICALL Java_com_xenris_liquidwarsos_NativeInterface_classicSeed(
+        JNIEnv*, jclass, jint seed, jint map, jint orientation) {
+    if (map == 48 || map == 40) {
+        for (uint32_t delta = 0; delta < 128; ++delta) {
+            int candidate = int((uint32_t(seed) + delta) & 0x7fffffffu);
+            if (spawn::mapFlip(candidate, map) == (orientation & 3)) return candidate;
+        }
+    }
+    return seed;
+}
+
 
 extern "C" void Java_com_xenris_liquidwarsos_NativeInterface_init(JNIEnv* env, jclass jobj, jobject am) {
     std::lock_guard<std::mutex> guard(nativeStateMutex);

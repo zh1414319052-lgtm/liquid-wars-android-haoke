@@ -1,0 +1,71 @@
+{
+  "id": 32,
+  "key": 40,
+  "title": "Antler Reef",
+  "name": "枝珊瑚海",
+  "landmark": "fan",
+  "monument": [
+    600,
+    9.08,
+    560
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        360,
+        6.8,
+        190
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        840,
+        6.8,
+        190
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 129228,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "3ba47aac0bcc9fcc20c5425f2fba5746d559fd9b5aadd11001d79a5b790b7b74",
+  "collision_sha256": "1b529b30fc0189b7b8bd41d87bad3d13428962be466f14fafe5f891e6d6f306d",
+  "terrain_sha256": "5cc805aca2a87c4134f5db2f79f403b5f35323149d87b1187f12141c3d1e4058",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

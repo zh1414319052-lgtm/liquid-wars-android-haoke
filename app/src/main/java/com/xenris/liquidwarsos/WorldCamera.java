@@ -117,6 +117,12 @@ public final class WorldCamera {
  /** Manual viewing scale only; default scales and authoritative coordinates stay unchanged. */
  public void detailToggle(){if(!large()||(id==1001&&width<3264))return;endTouch();float x=left+viewWidth/2,y=bottom+viewHeight/2;detail=!detail;overview=false;focus(x,y);}
  public void toggle(float x,float y){endTouch();if(overview||!following){overview=false;following=true;}else overview=true;hasTarget=false;focus(x,y);}
+ /** Exclude the two margins of a fitted overview before mapX/mapY clamp. */
+ public boolean onGround(float px,float py,float w,float h){
+  if(!(px>=0&&py>=0&&px<w&&py<h))return false;
+  float x=left+px*viewWidth/w,y=bottom+viewHeight-py*viewHeight/h;
+  return x>=0&&x<width&&y>0&&y<=height;
+ }
  public short mapX(float px,float pixels){return (short)clamp((int)(left+px*viewWidth/Math.max(1,pixels)),0,width-1);}
  public short mapY(float py,float pixels){return (short)clamp((int)Math.ceil(bottom+viewHeight-1-py*viewHeight/Math.max(1,pixels)),0,height-1);}
  public float screenX(float x,float pixels){return (x+.5f-left)/viewWidth*pixels;}

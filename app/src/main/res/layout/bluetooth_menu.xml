@@ -25,6 +25,7 @@
             android:src="@drawable/ui_back" />
 
         <TextView
+            android:id="@+id/wire_title"
             style="@style/Ui.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -33,6 +34,7 @@
             android:maxLines="1" />
 
         <TextView
+            android:id="@+id/wire_hint"
             style="@style/Ui.Caption"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -43,6 +45,18 @@
             android:textSize="11sp"
             android:maxLines="1"
             android:ellipsize="end" />
+
+        <Button
+            android:id="@+id/wire_classic"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/ui_badge_accent"
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/ui_accent"
+            android:textSize="13sp"
+            android:textAllCaps="false"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/bt_status"
@@ -171,6 +185,7 @@
                     android:orientation="vertical">
 
                     <com.google.android.material.button.MaterialButton
+            android:id="@+id/wire_make"
                         style="@style/Ui.Button.Primary"
                         android:minHeight="42dp"
                         android:text="@string/bt_create"

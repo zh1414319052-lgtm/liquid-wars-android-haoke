@@ -17,7 +17,7 @@
 
 package com.xenris.liquidwarsos.activities;
 
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -47,17 +47,19 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
     private boolean joining;
     private int scanGeneration;
     private long scanStarted;
-    private AlertDialog manualDialog;
+    private Dialog manualDialog;
+    private AtlasLobby skin;
     private String lastManualIp = "";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        setContentView(R.layout.multiplayer_menu);
+        skin=new AtlasLobby(this);
+        skin.browser(false);
         status = findViewById(R.id.lan_status);
         adapter = new ArrayAdapter<LanRoom>(this, R.layout.lan_room_row, android.R.id.text1, rooms) {
             @Override public View getView(int position, View reusable, ViewGroup parent) {
-                View row = super.getView(position, reusable, parent);
+                View row = reusable!=null?reusable:skin.entry(false);
                 LanRoom room = getItem(position);
                 ((TextView)row.findViewById(android.R.id.text1)).setText(room.name);
                 ((TextView)row.findViewById(android.R.id.text2)).setText(getString(R.string.lan_room_address, room.ip));
@@ -87,7 +89,7 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
     }
 
     @Override public void onDestroy() {
-        stopScan();
+        if(active)stopScan();
         super.onDestroy();
     }
 
@@ -103,7 +105,6 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
         rooms.clear();
         adapter.notifyDataSetChanged();
         status.setText(R.string.lan_searching);
-        ((TextView)findViewById(R.id.lan_empty)).setText(R.string.lan_searching);
         scanStarted = SystemClock.elapsedRealtime();
         final int generation = scanGeneration;
         ServerFinder.search(this, discovered -> {
@@ -112,7 +113,7 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
             rooms.addAll(discovered);
             adapter.notifyDataSetChanged();
             updateStatus();
-        });
+        },FleetRoomActivity.enabled(this));
         handler.postDelayed(() -> {
             if (active && generation == scanGeneration) updateStatus();
         }, 8000);
@@ -124,7 +125,6 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
             int message = SystemClock.elapsedRealtime() - scanStarted >= 8000
                     ? R.string.lan_no_rooms : R.string.lan_searching;
             status.setText(message);
-            ((TextView)findViewById(R.id.lan_empty)).setText(message);
         }
     }
 
@@ -133,13 +133,14 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
         if (!active || joining) return;
         joining = true;
         stopScan();
-        startActivity(new Intent(this, BluetoothMenuActivity.class));
+        startActivity(FleetRoomActivity.pass(this,new Intent(this, BluetoothMenuActivity.class)));
     }
 
     private void join(LanRoom room) {
         if (!active || joining) return;
         joining = true;
         stopScan();
+        if(FleetRoomActivity.enabled(this)){FleetRoomActivity.open(this,false,room.ip);return;}
         Intent intent = new Intent(this, ClientGameSetupActivity.class);
         intent.putExtra("ip", room.ip);
         intent.putExtra("port", room.port);
@@ -154,10 +155,7 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
         input.setInputType(InputType.TYPE_CLASS_PHONE);
         input.setHint("192.168.1.10");
         input.setText(lastManualIp);
-        manualDialog = new AlertDialog.Builder(this).setTitle(R.string.enter_ip)
-                .setView(input).setPositiveButton(R.string.connect, null)
-                .setNegativeButton(R.string.cancel, null).show();
-        manualDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+        manualDialog = skin.address(input,()->{
             String ip = input.getText().toString().trim();
             if (!validIpv4(ip)) { input.setError(getString(R.string.lan_invalid_ip)); return; }
             try {
@@ -171,8 +169,10 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
             }
             lastManualIp = ip;
             manualDialog.dismiss();
-            join(new LanRoom(ip, ip, StaticBits.PORT_NUMBER));
+            join(new LanRoom(ip, ip, FleetRoomActivity.enabled(this) ? com.xenris.liquidwarsos.net.FleetSession.PORT : StaticBits.PORT_NUMBER));
         });
+        manualDialog.show();
+        input.requestFocus();
     }
 
     private static boolean validIpv4(String ip) {
@@ -189,6 +189,7 @@ public class MultiplayerMenuActivity extends LocalizedActivity {
         if (!active || joining) return;
         joining = true;
         stopScan();
+        if(FleetRoomActivity.enabled(this)){FleetRoomActivity.open(this,false,null);return;}
         startActivity(new Intent(this, MultiplayerGameSetupActivity.class));
     }
 }

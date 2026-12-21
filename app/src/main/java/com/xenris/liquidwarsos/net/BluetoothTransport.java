@@ -11,6 +11,7 @@ import java.util.UUID;
 
 public final class BluetoothTransport {
     public static final UUID SERVICE_UUID = UUID.fromString("c83b0510-5655-4b9c-94d8-9b13808340a0");
+    private static final UUID ATLAS_UUID = UUID.fromString("bac7c0d1-8ef5-45c2-92cb-be6b481bd59a");
     public static final String EXTRA_MODE = "bluetooth";
     private BluetoothTransport() {}
 
@@ -25,12 +26,15 @@ public final class BluetoothTransport {
     }
 
     public static GameTransport.ListenerFactory listen(BluetoothAdapter adapter) {
+        return listen(adapter,false);
+    }
+    public static GameTransport.ListenerFactory listen(BluetoothAdapter adapter,boolean atlas) {
         return new GameTransport.ListenerFactory() {
-            @Override public int clientLimit() { return 1; }
+            @Override public int clientLimit() { return atlas ? 5 : 1; }
             @Override public GameTransport.Listener open() throws IOException {
                 try {
                     if (adapter == null || !adapter.isEnabled()) throw new IOException("Bluetooth disabled");
-                    BluetoothServerSocket server = adapter.listenUsingRfcommWithServiceRecord("Liquid Wars OS", SERVICE_UUID);
+                    BluetoothServerSocket server = adapter.listenUsingRfcommWithServiceRecord(atlas ? "Liquid Wars 3D" : "Liquid Wars OS", atlas ? ATLAS_UUID : SERVICE_UUID);
                     return new GameTransport.Listener() {
                         @Override public GameTransport.Connection accept() throws IOException {
                             BluetoothSocket socket = server.accept();
@@ -49,12 +53,16 @@ public final class BluetoothTransport {
         private final String address;
         private BluetoothSocket socket;
         private boolean closed;
-        public Connector(BluetoothAdapter adapter, String address) { this.adapter = adapter; this.address = address; }
+        private final UUID uuid;
+        public Connector(BluetoothAdapter adapter, String address) { this(adapter,address,false); }
+        public Connector(BluetoothAdapter adapter, String address,boolean atlas) {
+            this.adapter=adapter; this.address=address; uuid=atlas ? ATLAS_UUID : SERVICE_UUID;
+        }
         @Override public long timeoutMillis() { return 30000; }
         @Override public GameTransport.Connection connect() throws IOException {
             try {
                 if (adapter == null || !adapter.isEnabled()) throw new IOException("Bluetooth disabled");
-                BluetoothSocket pending = adapter.getRemoteDevice(address).createRfcommSocketToServiceRecord(SERVICE_UUID);
+                BluetoothSocket pending = adapter.getRemoteDevice(address).createRfcommSocketToServiceRecord(uuid);
                 synchronized (this) {
                     if (closed) { pending.close(); throw new IOException("Connection cancelled"); }
                     socket = pending;

@@ -40,6 +40,7 @@ import com.xenris.liquidwarsos.TouchTargets;
 import com.xenris.liquidwarsos.NativeInterface;
 import com.xenris.liquidwarsos.R;
 import com.xenris.liquidwarsos.StaticBits;
+import com.xenris.liquidwarsos.ClassicPair;
 import com.xenris.liquidwarsos.Util;
 
 public class GameActivity extends LocalizedActivity implements Runnable, MyGLSurfaceView.SurfaceCallbacks {
@@ -69,6 +70,14 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     private com.xenris.liquidwarsos.GardenSession gardenSession;
     private int modeFlags;
     private int sandboxItem = -1;
+    public boolean trySandboxItem(int kind) {
+        if(!(this instanceof ClassicSandboxActivity) || !running || gameFinished) return false;
+        if(!NativeInterface.spawnSandboxItem(kind))return false;
+        sandboxItem=kind;
+        getIntent().putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_SANDBOX_ITEM,kind);
+        android.util.Log.i("Classic2D","sandbox test kind="+kind);
+        return true;
+    }
     private volatile boolean genePromptShown;
     private static final float[] SPEED_STEPS = {0.5f, 1.0f, 1.5f, 2.0f};
     private volatile float speedMult = 1.0f;
@@ -98,6 +107,8 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     public void onCreate(Bundle savedInstanceState) {
         try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Throwable ignored) {}
         super.onCreate(savedInstanceState);
+        ClassicPair.prepare(this);
+        if(this instanceof ClassicSandboxActivity)((ClassicSandboxActivity)this).prepareSandbox();
         try {
             Window window = getWindow();
             WindowInsetsControllerCompat windowInsetsController =
@@ -149,7 +160,13 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         if(modeFlags!=0)NativeInterface.configureModes(modeFlags,sandboxItem);
         genePromptShown=false;
 
-        if(!expedition())models=new com.xenris.liquidwarsos.cloud.ModelGameSupport(this,spectator,spectator?0x3f:(0x3f & ~(1<<StaticBits.team)));
+        if(ClassicPair.active(this)||this instanceof ClassicSandboxActivity) {
+            android.util.Log.i("Classic2D","match map="+StaticBits.map+" per="+StaticBits.dotsPerTeam+
+                " total="+(6*StaticBits.dotsPerTeam)+" team="+StaticBits.team+" time="+StaticBits.timeLimit+
+                " mode="+StaticBits.operationsMode+" ai="+StaticBits.aiDifficulty+" flags="+modeFlags+
+                " watch="+spectator+" sandbox="+sandboxItem+" flip="+ClassicPair.orientation(this,StaticBits.map)+" seed="+StaticBits.seed);
+        }
+        if(!expedition() && !ClassicPair.active(this) && !(this instanceof ClassicSandboxActivity))models=new com.xenris.liquidwarsos.cloud.ModelGameSupport(this,spectator,spectator?0x3f:(0x3f & ~(1<<StaticBits.team)));
         intro=findViewById(R.id.match_intro);
         intro.bind(StaticBits.team,spectator,NativeInterface.initialPositions());
         running = true;
@@ -167,7 +184,7 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     @Override
     public void onPause() {
         super.onPause();
-        com.xenris.liquidwarsos.ItemOverlay controls=findViewById(R.id.item_overlay);if(controls!=null)controls.releasePointerGesture();
+        com.xenris.liquidwarsos.ItemOverlay controls=findViewById(R.id.item_overlay);if(controls!=null){controls.cancelHole();controls.releasePointerGesture();}
         resumed = false;
         if(models!=null)models.pause(true);
         updatePauseState();
@@ -260,7 +277,7 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
                 checkTimeout(timeDiff);
                 checkForWinner();
                 checkIfLost();
-                if(gameFinished)models.close();
+                if(gameFinished && models!=null)models.close();
                 if (NativeInterface.playTimeMillis()>0 && aiStartDelay-- < 0)
                     updateAI();
             } else {
@@ -316,6 +333,7 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     }
 
     private void showResult(final CharSequence message, final boolean spectating) {
+        if (ClassicPair.active(this)) android.util.Log.i("Classic2D","end map="+StaticBits.map+" "+message);
         runOnUiThread(() -> {
             if (!running || isFinishing() || isDestroyed() || leavingMatch
                     || (spectating && gameFinished)) return;
@@ -337,7 +355,10 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
         if (myGLSurfaceView != null) myGLSurfaceView.onPause();
         stopMatch();
         StaticBits.newSeed();
-        Intent next = new Intent(this, GameActivity.class);
+        Intent next = new Intent(this, getClass());
+        ClassicPair.attach(this,next);
+        if(this instanceof ClassicSandboxActivity)next.putExtra(ClassicSandboxActivity.ARENA,StaticBits.map)
+            .putExtra(ClassicPair.FLIP,ClassicPair.orientation(this,StaticBits.map));
         next.putExtra("spectator",spectator);
         next.putExtra(com.xenris.liquidwarsos.GardenSession.EXTRA,gardenSession!=null);
         next.putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS,modeFlags);
@@ -379,7 +400,7 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
     }
 
     private void updateAI() {
-        if(gameFinished){models.close();return;}
+        if(gameFinished){if(models!=null)models.close();return;}
         int mask=spectator?0x3f:(0x3f & ~(1<<StaticBits.team));
         aiController.update(xs, ys, mask);
     }
@@ -435,6 +456,8 @@ public class GameActivity extends LocalizedActivity implements Runnable, MyGLSur
 
     /** Shared pause/leave action, including embedded renderers that consume keys. */
     public void requestLeaveMatch() {
+        com.xenris.liquidwarsos.ItemOverlay picker=findViewById(R.id.item_overlay);
+        if(picker!=null&&picker.cancelHole())return;
         com.xenris.liquidwarsos.JoystickOverlay stick=findViewById(R.id.joystick_overlay);if(stick!=null&&stick.back())return;
             com.xenris.liquidwarsos.ExpeditionOverlay expeditionUi=findViewById(R.id.expedition_overlay);
             if(expeditionUi!=null&&expeditionUi.back())return;

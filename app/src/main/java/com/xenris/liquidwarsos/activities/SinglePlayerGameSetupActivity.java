@@ -35,6 +35,8 @@ import androidx.appcompat.widget.AppCompatImageButton;
 
 import com.xenris.liquidwarsos.R;
 import com.xenris.liquidwarsos.StaticBits;
+import com.xenris.liquidwarsos.ClassicPair;
+import com.xenris.liquidwarsos.BattleText;
 import com.xenris.liquidwarsos.MapCatalog;
 import com.xenris.liquidwarsos.activities.GameActivity;
 
@@ -43,6 +45,9 @@ import java.io.IOException;
 
 public class SinglePlayerGameSetupActivity extends LocalizedActivity implements OnItemSelectedListener, OnLongClickListener {
     private boolean startingMatch;
+    private boolean featured(){return ClassicPair.active(this);}
+    private ClassicPair.Tabs tabs;
+    private int displayedMap=Integer.MIN_VALUE;
     private boolean settingsRestored;
     private boolean largeMode(){return getIntent().getBooleanExtra("largeMode",false);}
 
@@ -56,23 +61,36 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
         super.onCreate(savedInstanceState);
         try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Throwable ignored) {}
         setContentView(R.layout.single_game_setup);
+        if(featured())findViewById(R.id.setup_models).setVisibility(View.GONE);
         StaticBits.init();
-        if(largeMode()){StaticBits.map=50;((TextView)findViewById(R.id.setup_title)).setText(R.string.large_map_mode);((TextView)findViewById(R.id.setup_hint)).setText(R.string.large_map_hint);}
+        if(featured()){
+            StaticBits.map=ClassicPair.CAVERN;
+            ((TextView)findViewById(R.id.setup_title)).setText(BattleText.t("经典 2D","Classic 2D"));
+            ((TextView)findViewById(R.id.setup_hint)).setText(BattleText.t("六方混战　拖动集结，分兵包抄","Drag to rally. Split to flank."));
+        } else if(largeMode()){StaticBits.map=50;((TextView)findViewById(R.id.setup_title)).setText(R.string.large_map_mode);((TextView)findViewById(R.id.setup_hint)).setText(R.string.large_map_hint);}
         else if(getIntent().getIntExtra("presetOperationsMode",-1)==1){((TextView)findViewById(R.id.setup_title)).setText(R.string.menu_conquest_title);((TextView)findViewById(R.id.setup_hint)).setText(com.xenris.liquidwarsos.BattleText.t("占领据点持续产兵，控点达 180 分或歼灭获胜","Hold sites to grow troops; 180 control points or elimination wins"));}
         TextView countHint = findViewById(R.id.map_count_hint);
-        if (countHint != null) {
+        if (featured() && countHint!=null) {
+            countHint.setText(BattleText.t("2 张原图","2 originals"));
+            countHint.setContentDescription(BattleText.t("紫晶洞盆与枝珊瑚海","Amethyst Basin and Branching Coral"));
+        } else if (countHint != null) {
             countHint.setText(largeMode() ? com.xenris.liquidwarsos.BattleText.t("10 张大地图", "10 maps") : com.xenris.liquidwarsos.BattleText.t("59 张地图", "59 maps"));
             countHint.setContentDescription(getString(largeMode() ? R.string.large_map_hint : R.string.ui_maps_hint));
         }
         setupMapCardOutline();
-        refreshMapImage();
+        if(!featured())refreshMapImage();
         initSpinners();
         com.xenris.liquidwarsos.SetupPreferences.restore(this,largeMode());
+        if(featured()){
+            StaticBits.map=ClassicPair.map(mapSpinner.getSelectedItemPosition());
+            refreshMapImage();
+        }
         settingsRestored=true;
         updateMapBadge();
         updateTeamDot();
         initButtons();
         com.xenris.liquidwarsos.OperationMode.bind(this,true,null);
+        if(featured())tabs=new ClassicPair.Tabs(this,mapSpinner);
         com.xenris.liquidwarsos.ui.DifficultyPicker.bind(this, false, null);
         initTacticalChecks();
         TextView specBtn = findViewById(R.id.spectate_button);
@@ -285,11 +303,12 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
         teamSpinner.setOnItemSelectedListener(this);
 
         mapSpinner = (Spinner)findViewById(R.id.map_spinner);
-        adapter = largeMode()?new ArrayAdapter<CharSequence>(this,simpleSpinnerItem,largeNames()):ArrayAdapter.createFromResource(this, R.array.maps_array, simpleSpinnerItem);
+        adapter = featured()?new ArrayAdapter<CharSequence>(this,simpleSpinnerItem,ClassicPair.labels(this)):
+            largeMode()?new ArrayAdapter<CharSequence>(this,simpleSpinnerItem,largeNames()):ArrayAdapter.createFromResource(this, R.array.maps_array, simpleSpinnerItem);
         adapter.setDropDownViewResource(R.layout.ui_spinner_dropdown_item);
         mapSpinner.setAdapter(adapter);
         mapSpinner.setOnItemSelectedListener(this);
-        mapSpinner.setSelection(largeMode()?0:MapCatalog.selectionForMapId(1));
+        mapSpinner.setSelection(largeMode()||featured()?0:MapCatalog.selectionForMapId(1));
 
         timeoutSpinner = (Spinner)findViewById(R.id.timeout_spinner);
         adapter = ArrayAdapter.createFromResource(this, R.array.timeout_array, simpleSpinnerItem);
@@ -303,7 +322,7 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
         adapter.setDropDownViewResource(R.layout.ui_spinner_dropdown_item);
         teamSizeSpinner.setAdapter(adapter);
         teamSizeSpinner.setOnItemSelectedListener(this);
-        teamSizeSpinner.setSelection(2);
+        teamSizeSpinner.setSelection(featured()?4:2);
     }
 
     private void initButtons() {
@@ -319,21 +338,24 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
             return;
         }
         startingMatch = true;
-        StaticBits.alliances=com.xenris.liquidwarsos.AllianceSettings.load(this);
+        StaticBits.alliances=featured()?com.xenris.liquidwarsos.AllianceRules.solo():com.xenris.liquidwarsos.AllianceSettings.load(this);
         Intent intent = new Intent(this, GameActivity.class);
         intent.putExtra(com.xenris.liquidwarsos.TacticalModes.EXTRA_MODE_FLAGS, classicModeFlags);
+        ClassicPair.attach(this,intent);
         startActivity(intent);
     }
 
     public void spectate(View view) {
         if(startingMatch)return;startingMatch=true;
-        StaticBits.alliances=com.xenris.liquidwarsos.AllianceSettings.load(this);
+        StaticBits.alliances=featured()?com.xenris.liquidwarsos.AllianceRules.solo():com.xenris.liquidwarsos.AllianceSettings.load(this);
         Intent intent=new Intent(this,GameActivity.class).putExtra("spectator",true);
+        ClassicPair.attach(this,intent);
         startActivity(intent);
     }
 
     @Override
     public boolean onLongClick(View view) {
+        if(featured()){mapSpinner.setSelection(1-mapSpinner.getSelectedItemPosition());return true;}
         final int id = view.getId();
         if(id == R.id.next_button) {
             int pos = mapSpinner.getSelectedItemPosition();
@@ -352,6 +374,7 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
     }
 
     public void nextMap(View view) {
+        if(featured()){mapSpinner.setSelection(1-mapSpinner.getSelectedItemPosition());return;}
         int pos = mapSpinner.getSelectedItemPosition();
         pos++;
         if(pos > mapSpinner.getCount()-1)
@@ -360,6 +383,7 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
     }
 
     public void previousMap(View view) {
+        if(featured()){mapSpinner.setSelection(1-mapSpinner.getSelectedItemPosition());return;}
         int pos = mapSpinner.getSelectedItemPosition();
         pos--;
         if(pos < 0)
@@ -371,7 +395,8 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
     public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
         final int spinnerId = parent.getId();
         if(spinnerId == R.id.map_spinner) {
-            StaticBits.map = largeMode()?MapCatalog.largeIdAt(pos):MapCatalog.mapIdForSelection(pos);
+            if(tabs!=null)tabs.select(pos);
+            StaticBits.map = featured()?ClassicPair.map(pos):largeMode()?MapCatalog.largeIdAt(pos):MapCatalog.mapIdForSelection(pos);
             refreshMapImage();
             updateMapBadge();
         } else if(spinnerId == R.id.team_spinner) {
@@ -401,20 +426,22 @@ public class SinglePlayerGameSetupActivity extends LocalizedActivity implements 
     @Override
     public void onNothingSelected(AdapterView<?> parent) { }
 
+    private Drawable readMap(String file) {
+        try(InputStream is=getAssets().open("maps/"+file)){
+            return Drawable.createFromStream(is,null);
+        } catch(IOException missing){return null;}
+    }
+
     private void refreshMapImage() {
-        InputStream is = null;
-        try {
-            if(StaticBits.map == -1)
-                is = getAssets().open("maps/random-map.png");
-            else
-                is = getAssets().open("maps/" + StaticBits.map +"-image.png");
-        } catch(IOException e) {
-            try {
-                is = getAssets().open("maps/" + StaticBits.map +"-map.png");
-            } catch(IOException ex) { }
-        }
-        Drawable d = Drawable.createFromStream(is, null);
-        ImageView iv = (ImageView)findViewById(R.id.map_imageview);
+        int id=StaticBits.map;
+        if(id==displayedMap)return;
+        ImageView iv=findViewById(R.id.map_imageview);
+        Drawable d=readMap(id==-1?"random-map.png":id+"-image.png");
+        if(d==null && id!=-1)d=readMap(id+"-map.png");
+        if(d!=null)displayedMap=id;
         iv.setImageDrawable(d);
+        if(featured()){
+            iv.setContentDescription(ClassicPair.labels(this)[ClassicPair.slot(id)]);
+        }
     }
 }

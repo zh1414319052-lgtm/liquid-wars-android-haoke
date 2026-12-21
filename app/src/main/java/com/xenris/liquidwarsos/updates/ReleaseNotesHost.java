@@ -19,12 +19,19 @@ public final class ReleaseNotesHost {
     private final Activity activity;
     private final SharedPreferences prefs;
     private final String seenKey;
+    private final boolean automatic;
     private final Consumer<Boolean> blockUpdates;
     private boolean resumed, closed;
     private AlertDialog dialog;
-    public ReleaseNotesHost(Activity a,Consumer<Boolean> block){this(a,block,a.getSharedPreferences(PREFERENCES,0),BuildConfig.VERSION_CODE);}
-    ReleaseNotesHost(Activity a,Consumer<Boolean> block,SharedPreferences p,int version){activity=a;blockUpdates=block;prefs=p;seenKey="shown_"+version;publishBlock();}
-    boolean pending(){return !prefs.getBoolean(seenKey,false);}
+    public ReleaseNotesHost(Activity a,Consumer<Boolean> block){this(a,block,true);}
+    public ReleaseNotesHost(Activity a,Consumer<Boolean> block,boolean auto){
+        this(a,block,a.getSharedPreferences(PREFERENCES,0),BuildConfig.VERSION_CODE,auto);
+    }
+    ReleaseNotesHost(Activity a,Consumer<Boolean> block,SharedPreferences p,int version){this(a,block,p,version,true);}
+    private ReleaseNotesHost(Activity a,Consumer<Boolean> block,SharedPreferences p,int version,boolean auto){
+        automatic=auto;
+        activity=a;blockUpdates=block;prefs=p;seenKey="shown_"+version;publishBlock();}
+    boolean pending(){return automatic&&!prefs.getBoolean(seenKey,false);}
     public void resume(){resumed=true;refresh();}
     public void focus(boolean focused){if(focused)refresh();}
     public void pause(){resumed=false;if(dialog!=null)dialog.dismiss();}

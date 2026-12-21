@@ -19,6 +19,7 @@ public final class BattleTouchLayout extends FrameLayout {
     private final short[] peakY = {-1, -1, -1, -1, -1};
     private int peakCount;
     private boolean battleHolding;
+    private boolean choosingHole;
 
     public BattleTouchLayout(Context context) {
         super(context);
@@ -129,6 +130,20 @@ public final class BattleTouchLayout extends FrameLayout {
     public boolean dispatchTouchEvent(MotionEvent ev) {
         if (ev == null) return false;
         int masked = ev.getActionMasked();
+        // Keep the complete placement gesture in one owner. Never let
+        // pointer-up turn into a movement, a split, or a second item.
+        ItemOverlay picker=items();
+        if(masked==MotionEvent.ACTION_DOWN)choosingHole=picker!=null&&picker.placingHole();
+        if(choosingHole){
+            if(picker!=null&&picker.placingHole())picker.holeTouch(ev);
+            if(masked==MotionEvent.ACTION_UP||masked==MotionEvent.ACTION_CANCEL){
+                choosingHole=false;
+                split.reset();
+                setBattleHolding(false);
+                clearPeak();
+            }
+            return true;
+        }
         int index = ev.getActionIndex();
         int pointerId = index >= 0 && index < ev.getPointerCount() ? ev.getPointerId(index) : -1;
         float ax = index >= 0 && index < ev.getPointerCount() ? ev.getX(index) : 0f;

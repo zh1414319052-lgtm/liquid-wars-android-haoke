@@ -32,9 +32,25 @@
 class Expedition;
 class ModesExt;
 
+// Per-match optional steering; classic, LAN and expedition leave this null.
+struct LocalFlow {
+    // Optional contact pace for standalone missions. Other modes use 3.
+    int impactQuarters=3;
+    virtual int speed(Dot& dot) const = 0;
+    virtual void recordCapture(int,int,int) {}
+    virtual bool advanceHex(Dot&,bool){return false;}
+    virtual bool recoverPhasing(int) {return false;}
+    virtual void particleLost(const Dot&,int) {}
+    virtual void guide(const Dot& dot, int& x, int& y) const = 0;
+protected:
+    ~LocalFlow() = default;
+};
+
 class State {
     public:
         int me;
+        LocalFlow* localFlow=nullptr;
+        State(int seed, Map* arena, int count, LocalFlow* flow, int sides=2);
         const bool garden3D;
         const int teamCount;
         const bool expeditionMode;

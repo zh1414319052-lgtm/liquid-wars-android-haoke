@@ -20,7 +20,7 @@ struct Point {float x=0,y=0;int at=0;};
 struct Track {std::array<Point,12> p{};int size=0,seen=0,team=-1;};
 struct PresentedDot {Point a,b;std::array<Point,11> path{};float r=0,jx=0,jy=0,color[3]{},code=0;bool concealed=false;};
 struct PresentedHud {int clock=0;std::array<std::vector<int>,6> facts;};
-struct PresentedState {std::vector<PresentedDot> dots;std::vector<float> sites,props;std::shared_ptr<const PresentedHud> hud;std::vector<uint8_t> fogGrid;int fogVersion=0,stormStage=0,stormX=1632,stormY=1024,stormRadius=1950,stormTarget=220;int clock=0,epoch=0,own=0,viewer=0,seats=0,birthX=0,birthY=0,total=0,gravityMask=0;double sampled=0;bool warmup=false,remote=false;};
+struct PresentedState {std::vector<PresentedDot> dots;std::vector<float> sites,props;std::shared_ptr<const PresentedHud> hud;std::vector<uint8_t> fogGrid;int fogVersion=0,stormStage=0,stormX=1632,stormY=1024,stormRadius=1950,stormTarget=220;int clock=0,epoch=0,own=0,viewer=0,seats=0,birthX=0,birthY=0,total=0,gravityMask=0,holeX=1632,holeY=1024;double sampled=0;bool warmup=false,remote=false;};
 struct ArmyVfx {double x=0,y=0;int count=0,mask=0;float minx=1e9f,miny=1e9f,maxx=-1e9f,maxy=-1e9f;
  void add(float px,float py,int effects){x+=px;y+=py;count++;mask|=effects;minx=std::min(minx,px);miny=std::min(miny,py);maxx=std::max(maxx,px);maxy=std::max(maxy,py);}};
 void appendArmyVfx(PresentedState& frame,const std::array<ArmyVfx,MAX_TEAMS>& armies,const std::vector<int>& exp){
@@ -90,6 +90,7 @@ void sampleStep(){
  // the simulation mutex, navigation rebuild or AI.
  auto frame=std::make_shared<PresentedState>();frame->clock=time;frame->epoch=epoch;frame->sampled=sampledAt;frame->warmup=state->items->warmup>0;frame->own=state->players[state->me].score;
  for(int team=0;team<state->teamCount;team++)if(state->items->pulling(team))frame->gravityMask|=1<<team;
+ if(frame->gravityMask){frame->holeX=state->items->holeX;frame->holeY=state->items->holeY;}
  {std::lock_guard<std::mutex> lock(presentationMutex);if(presentation)frame->hud=presentation->hud;}
  if(!frame->hud||time-frame->hud->clock>=70||time<frame->hud->clock){
   auto hud=std::make_shared<PresentedHud>();hud->clock=time;
@@ -162,6 +163,11 @@ std::vector<float> godotFrame(float x,float y,float w,float h,bool spectator){
   out.insert(out.end(),record,record+8);
  }
  for(size_t i=0;i<frame->props.size();i+=8){const float* p=frame->props.data()+i;const float record[]={p[0],p[1],p[2],elevation(p[2],p[3]),-p[3],p[4],p[5],p[6],p[7],0};out.insert(out.end(),record,record+10);}
+ // Local gravity effects share the simulation point. The optional tail
+ // leaves all existing particle, site and prop offsets unchanged.
+ if(frame->gravityMask){
+  out.push_back(float(frame->holeX));out.push_back(elevation(frame->holeX,frame->holeY));out.push_back(-float(frame->holeY));
+ }
  ready=1;frameCpu=now()-start;draws++;totalCpu+=frameCpu;maxCpu=std::max(maxCpu,frameCpu);out[12]=float(frameCpu);
  return out;
 }

@@ -1,3 +1,19 @@
+# 液态战争 3D · 2.18.2 新增内容
+
+新增的单机与联机模拟、原生联机界面、安卓入口、Godot 场景与着色器、地图设计、Blender 源场景与生成脚本、程序合成音频和测试代码随项目按 GPL-3.0-or-later 提供。原 Liquid Wars OS、移植代码和素材保留原作者署名和许可。两张经典 2D 取自原项目的 40 和 48 号地图。3D 远征、据点争夺、59 张据点图和应用图标沿用 2.16.2 分支的原件。远征的 Godot 引力特效与小地图已接入选点坐标。
+
+Godot 4.7.2 使用 MIT 许可。字体子集来自 Noto Sans SC，保留 SIL OFL 1.1。游戏内置许可文本位于 `app/src/main/assets/licenses`。工程还包括 `third_party` 及下方原有来源说明。运行时依赖从 Gradle 指定的制品仓库解析。Blender、Godot 编辑器、Android 工具链、MuMu 和签名私钥均独立安装。源文件中的历史说明仅适用于所标版本。
+
+---
+
+# 2.17.0 独立试玩 · 新增内容与归档范围
+
+峡湾的地形生成、Blender 模型、关卡、材质、UI、原创合成音频、C++ 逻辑和测试代码随本分支按 GPL-3.0-or-later 提供。原项目标注及原有依赖的单独许可保留。新增字体子集由 Noto Sans SC 可变字体生成，按 SIL OFL 1.1 提供。详情见 [资源说明](docs/game/fjord/ASSETS.md)。
+
+工程包含 Android 模块、第三方署名与许可文本。仓库中单独归档的上游引擎完整源码、第三方源码压缩包、历史过程档案和 Windows、HarmonyOS 子工程留在原工程。可在共享盘本试玩目录的上一级 `源码/third_party/` 查阅。Gradle 依赖按版本获取。安装包内的声明在 `assets/licenses/`。下面保留原项目的来源记录，其中路径以历史完整仓库为基准。
+
+---
+
 # 来源、许可与对应源码 / Provenance
 
 - Liquid Wars OS：Henry Shepperd 等原作者，源自 https://github.com/xenris/liquid-wars-android 。保留原作者版权和历史；游戏核心、界面及本项目改动按 GPL-3.0-or-later 发布。当前根 LICENSE 为 GPLv3 全文。源文件中更具体的第三方许可保持有效。

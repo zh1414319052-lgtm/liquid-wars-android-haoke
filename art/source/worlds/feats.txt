@@ -1,0 +1,60 @@
+# id|战术星|满足条件|Tactical star|Condition
+01|逆风集结|让 180 人同时进入我方反吹的弯道|Wind rider|Bring 180 units into your reversed gust.
+02|稳渡薄冰|使用一次冰锚并赢得本局|Safe crossing|Win after using an ice anchor.
+03|踏火归来|让 100 人进入冷却口，趁路还通撤至不足 20 人|Hotfoot|Send 100 in and leave under 20 before your rift shuts.
+04|双根牵制|分兵后用树脂撑门，收根期间护住 90 人|Root guard|Split and shelter 90 in a braced gate as roots close.
+05|盐路奇袭|我方化盐时，缺口和己方营地各留 80 人|Brine raid|Keep 80 at home and 80 in your breach together.
+06|引洪冲锋|挡水板引洪时，送 60 人到泥沟箭头前半段|Mud rush|Move 60 past mid-channel during your surge.
+07|深水航道|用浮标保住水道，让 150 人在退潮时留在深水区|High tide|Keep 150 inside your buoy lane during low tide.
+08|卡住岩门|预警时打入石楔，留 60 人在半开门内|Tight fit|Wedge a narrowing gate and put 60 in its gap.
+09|稳如磐石|用支撑桩拦石，并让 120 人在受保护的坡上|Rock solid|Shield 120 on the slope during a boulder run.
+10|扫尾进军|用撬杆换道，旋木扫完后集结 100 人走新路|Aftershock|Bring 100 onto your route after the sweep ends.
+11|顺流出池|开闸后让 100 人顺着箭头越过池心|Downstream|Get 100 past the centre in the flow you released.
+12|菌光索敌|点亮孢子灯，分兵逼近敌方主队 150 格内|Spore hunt|Split and get within 150 of their main squad while lit.
+13|一索脱险|用牵引索把 360 名前锋送到坑沿|Lifeline|Land 360 vanguard units on a crater rim by tether.
+14|无浪泊地|吹停旋涡后让 120 人连续驻留 1.6 秒|Still water|Hold 120 in your calmed pool for 1.6s.
+15|镜面折返|钉住镜面，80 人入区后向外下达新指令|Turn on glass|Order a turn out once 80 stand on your gritted glass.
+16|破木后援|砸开木墙后，让 60 人进缺口，60 人留守家营|Pincer|Break a wall. Keep 60 there and 60 at home.
+17|两级灌溉|用钥匙放水，在两级同时有水时各留 40 人|Cascade|After opening, keep 40 in each flooded field at once.
+18|辫河摆渡|分水后让 80 人顺岔流抵达箭头所在半段|At the fork|Send 80 downstream of centre in your chosen current.
+19|白线疏散|用白垩粉一次疏散至少 90 人|Fall line|Use chalk to evacuate 90 of your troops at once.
+20|悄过秋林|开路时保持 45 至 241 人穿行，连续 0.3 秒不惊鸟|Soft feet|Keep 45–241 in your cut for 0.3s without a flock alarm.
+21|听哨起跳|至少 130 人进入竹林后再吹响该处竹哨|Bamboo snap|Trigger the bamboo with 130 already inside.
+22|千军渡苇|让 700 人同时踏上你铺的苇席|Reed road|Fit 700 troops on your reed mat together.
+23|雪隘前哨|雪栅封住另一侧时，守住开放山口 1.2 秒，至少 90 人|Snow watch|Hold your protected pass with 90 for 1.2s.
+24|赶上末车|拨道岔后让 65 人同时赶上移动的矿车|Last train|Switch the rail and catch its moving cart with 65.
+25|柱碎先锋|用回声石落柱，柱碎后 4 秒内派 100 人进场|First through|Send 100 through within 4s of your pillar breaking.
+26|热泉弹跳|在有 200 名友军的热泉拉动泄压阀|Boil over|Vent a spring with 200 of your own units inside.
+27|借帆逆行|翻帆后让 80 人朝逆箭头方向穿行|Upwind|After reversing, direct 80 against the original arrow.
+28|堤上筑营|垫高堤口，让 100 人在漫流期间稳守 0.8 秒|High ground|Hold 100 on your raised dike for 0.8s of the spill.
+29|碎晶过后|打通一面晶墙，首轮碎晶散尽后再驻入 140 人|Dust settles|Hold 140 in your cut after the first grit wave.
+30|声东击西|用诱饵引来敌军，另一侧保持 90 人且未被标记|False trail|Draw pursuit. Hold 90 unmarked troops on the other lane.
+31|裂地不退|用黏土补路，让 100 人在地裂时驻留 1 秒|Stand firm|Patch the split and hold 100 there for 1s during a crack.
+32|赶在回浪前|退水后让 120 人入洞，洞口封闭前撤至不足 20 人|Outrun tide|Drain a cave, get 120 in, then leave under 20 before closure.
+33|锯开归途|锯开晶枝，待邻道的断枝散尽后在锯口驻留 120 人|Plaster cut|Keep 120 in your cut once the neighbouring debris clears.
+34|弯道改向|在压实的沙脊集结 120 人，再下令前往另一区域|Bank turn|Gather 120 on packed sand and order them into a new area.
+35|缓发接驳|用系缆钩延迟发船，再让至少 80 人乘这班船抵岸|Wait for me|Delay a raft, then land 80 on that crossing.
+36|灯下穿浪|引航灯亮时，让 90 人乘涨潮进入水道中央窄带|Fairway|Get 90 in the central strip of the lit tidal stream.
+37|潮门回师|反转潮门，令 75 人朝原箭头反方向行军|Undertow|Reverse the gate and lead 75 against the original arrow.
+38|照雾搜寻|在起雾时点亮一片雾区，让 90 名友军进入灯下|Fog patrol|Bring 90 into your lantern lane while fog would form.
+39|绿洲疾驰|潮涌加速期间，让 80 人进入你润湿的快路|Oasis sprint|Surge with 80 on your watered road.
+40|珊瑚突围|剪开缺口送入 90 人，在珊瑚长回前撤至不足 15 人|Clear the reef|Move 90 in, then leave fewer than 15 before regrowth.
+41|避雷阵地|用绝缘片保护 220 名同时处在脉冲区的友军|Grounded|Insulate 220 in the lane during its pulse.
+42|坡口扩容|塌坡时用夯土锤保住全宽，容纳 240 人|Full width|Brace the full ramp and fit 240 during a slump.
+43|破冰掩护|破冰后冰压来袭时，缺口和家营各驻留 60 人|Ice convoy|Keep 60 at home and 60 in your cut as ice closes.
+44|迎火扑救|火线燃烧时，在至少有 65 人的区域灭火|Fire crew|Douse a live firebreak with 65 already there.
+45|趁梯稳固|架梯后在滑坡前，把 80 人带到坡道箭头前半段|Climb early|Get 80 past the midpoint before your ladder starts slipping.
+46|封冻深层|融沉后半程，让 140 人驻留在重新冻硬的地面|Permafrost|Shield 140 on refrozen ground late in the thaw.
+47|抢先换道|用滑轮升起一扇原本关闭的门，让 100 人进入|Change lanes|Lift a closed gate and move 100 through it.
+48|踏波出击|敲响晶柱，让 85 人同时接触扩散的晶波|Resonance|Send your expanding ring across 85 at once.
+49|肋下安营|撑住骨拱，在落骨期间让 100 人停留 1.2 秒|Under the ribs|Hold 100 for 1.2s under your arch as the rib falls.
+50|浮冰远征|用冰镐主动发船，一次运送 140 名友军抵湾|Ice ferry|Launch a floe and land 140 at the cove in one trip.
+51|沙幕勘路|分兵后让两支小队同时进入测绘旗标记区，各 40 人|Dust scouts|Bring two squads of 40 into your marked lane.
+52|风廊合击|转舵后两条风廊同时各有至少 55 人|Crosswinds|Turn the helm and hold 55 in each passage at once.
+53|熔桥抢渡|铺砖后送 140 人上桥，在熔断前撤至不足 24 人|Last embers|Get 140 on your tiles and leave under 24 before melt.
+54|盐路转弯|融冰后让 100 人进入盐道，再下令离开|Salt bend|Thaw a lane, gather 100 there, then order a turn out.
+55|扫链余隙|转动绞盘，扫链结束后在新水道稳住 100 人 0.8 秒|Chain gap|After your chain sweep hold 100 in the lane for 0.8s.
+56|藤索奇兵|用藤索把 120 名同队前锋送至另一林窗|Canopy leap|Swing 120 of the selected squad to the opposite clearing.
+57|月面变轨|将弹射改到另一落点，并让 90 名友军着陆|Orbit change|Redirect a launch and land 90 at the other crater.
+58|镜门折跃|交换出口后，一次折跃至少 160 名友军|Prism shift|Swap exits and land 160 in one warp.
+59|内城接应|抬起城门，让 120 人守住灯区，另留 60 人在金环|Gate watch|Lift a gate. Keep 120 in its light and 60 at gold.

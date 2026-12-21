@@ -50,12 +50,13 @@ Map::Map(int mapID, int transform,bool garden):flip(transform&3),width(garden?ga
 
 bool Map::phaseAllowed(int x,int y)const{
     if(x<0||y<0||x>=width||y>=height)return false;
-    if(path!="garden3d/arena")return true;
+    if(path!="garden3d/arena" && (id!=1002||phaseLand.empty()))return true;
     int at=y*width+x;return !phaseLand.empty()&&(phaseLand[at/8]&(1<<(at%8)));
 }
 
 Map::~Map() {
     free(imageMapData);
+    if (id==1002) return; // GPU resources are owned exclusively by the Godot scene.
     glDeleteTextures(1, &glTextureID);
     glDeleteTextures(8,tileTextures.data());
     glDeleteTextures(1, &patchTexture);
@@ -188,6 +189,7 @@ bool Map::temporaryObstacle(int x,int y,int radius,bool solid){
 bool Map::excavate(int x,int y){
     // Keep the external enclosure and both possible flipped score strips.
     if(x<16||x>=width-16||y<4||y>=height-4||!walls[y*width+x])return false;
+    if(id==1002 && !phaseLand.empty() && !phaseAllowed(x,y))return false;
     walls[y*width+x]=0;opened.push_back(y*width+x);terrainRevision++;return true;
 }
 void Map::drawOpenings(){

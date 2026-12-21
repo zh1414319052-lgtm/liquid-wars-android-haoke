@@ -22,6 +22,148 @@ public final class ItemOverlay extends View {
  private static final String[] SHORT_ZH={"增殖","噬岩","冻结","传送","回溯","穿墙","无敌","蒸发","停战","抑增","封岩","暖流","空间","因果","相位","破盾","替命","独立","隐身","显影","冻结","净化","黑洞","蒸发"};
  private static final String[] SHORT_EN={"GROW","DIG","ICE","BLNK","RWND","PHSE","INVN","EVAP","TRCE","ANTI","SEAL","THAW","ANCH","LOCK","NAIL","BRK","WARD","FREE","CLOK","SCAN","ICE","CLNS","HOLE","EVAP"};
  private float left,top,sw,sh;
+ // Use the same map-space conversion as unit orders, including the 2D
+ // surface's letterbox. Keep one pointer for the entire placement.
+ private int holeOrigin=-1, originAt=-1, holePointer=-1, holeEpoch;
+ private boolean holePick,holeAllowed,holeCancel,holePreview;
+ private int wellX,wellY;
+ private float oldZoom=1f,retX,retY;
+ private final Paint sight=new Paint(Paint.ANTI_ALIAS_FLAG);
+ private final RectF sightBox=new RectF();
+
+ boolean placingHole(){return holePick;}
+ private boolean oldOverview,oldFollowing;
+ private float oldCenterX,oldCenterY;
+ int holeOrigin(){return holeOrigin;}
+ private boolean expeditionHole(){return GardenSession.expeditionSeats>0;}
+ private ExpeditionOverlay expeditionHud(){return ((View)getParent()).findViewById(R.id.expedition_overlay);}
+ private boolean holeReady(){
+  if(expeditionHole())return getParent()!=null&&expeditionHud()!=null&&expeditionHud().holeReady();
+  return data!=null&&data.length>=209&&!spectator()&&data[13+StaticBits.team]>0&&data[207]<=0&&
+    slots.count[ActiveSlots.BLACK_HOLE]>0&&slots.cooldown[ActiveSlots.BLACK_HOLE]<=0&&slots.frozen<=0;
+ }
+ private void syncHole(){
+  if(data==null||data.length<209||slots.holeUntil<=data[0])holeOrigin=originAt=-1;
+  else if(holeOrigin<0||originAt!=slots.holeStart||observedEpoch!=data[146]){
+   originAt=slots.holeStart;
+   holeOrigin=NativeInterface.blackHolePoint(originAt);
+  }
+  if(holePick&&(!holeReady()||data[146]!=holeEpoch))cancelHole();
+ }
+ private void redrawPicker(){
+  invalidate();
+  if(getParent() instanceof View){
+   View root=(View)getParent();
+   View tactical=root.findViewById(R.id.tactical_overlay),joy=root.findViewById(R.id.joystick_overlay);
+   if(tactical!=null)tactical.invalidate();
+   if(joy!=null)joy.invalidate();
+   if(expeditionHud()!=null)expeditionHud().invalidate();
+  }
+ }
+ void beginHole(){
+  if(holePick||!holeReady()||getParent()==null)return;
+  MyGLSurfaceView view=surface();
+  if(view==null)return;
+  holePick=true;holeEpoch=expeditionHole()?-1:data[146];holePointer=-1;holePreview=holeAllowed=holeCancel=false;
+  WorldCamera cam=view.camera;
+  oldZoom=cam.classicZoom;
+  if(cam.large()){
+   oldOverview=cam.overview;oldFollowing=cam.following;
+   oldCenterX=cam.left+cam.viewWidth*.5f;oldCenterY=cam.bottom+cam.viewHeight*.5f;
+   cam.endTouch();cam.overview=true;cam.following=false;
+   cam.focus(cam.width*.5f,cam.height*.5f);
+  }else cam.setClassicZoom(1f);
+  view.applyCamera();
+  redrawPicker();
+ }
+ public boolean cancelHole(){
+  if(!holePick)return false;
+  holePick=holePreview=holeAllowed=holeCancel=false;holePointer=-1;
+  MyGLSurfaceView view=getParent() instanceof View?surface():null;
+  if(view!=null){
+   WorldCamera cam=view.camera;
+   if(cam.large()){
+    cam.overview=oldOverview;cam.following=oldFollowing;
+    cam.focus(oldCenterX,oldCenterY);
+   }else cam.setClassicZoom(oldZoom);
+   view.applyCamera();
+  }
+  redrawPicker();
+  return true;
+ }
+ private boolean cancelAt(float x,float y){return x>=0&&x<=75*dp&&y>=0&&y<=46*dp;}
+ private void aimPoint(float x,float y){
+  MyGLSurfaceView view=surface();
+  retX=x;retY=y;holePreview=true;holeAllowed=false;
+  if(view==null||cancelAt(x,y)||x<view.getLeft()||y<view.getTop()||x>=view.getRight()||y>=view.getBottom())return;
+  if(!view.camera.onGround(x-view.getLeft(),y-view.getTop(),view.getWidth(),view.getHeight()))return;
+  wellX=view.camera.mapX(x-view.getLeft(),view.getWidth());
+  wellY=view.camera.mapY(y-view.getTop(),view.getHeight());
+  holeAllowed=NativeInterface.canPlaceBlackHole(wellX,wellY);
+  retX=view.getLeft()+view.camera.screenX(wellX,view.getWidth());
+  retY=view.getTop()+view.camera.screenY(wellY,view.getHeight());
+ }
+ void holeTouch(MotionEvent ev){
+  int action=ev.getActionMasked();
+  if(action==MotionEvent.ACTION_CANCEL||ev.getPointerCount()!=1){
+   holePointer=-1;holePreview=holeAllowed=holeCancel=false;invalidate();return;
+  }
+  float x=ev.getX(),y=ev.getY();
+  if(action==MotionEvent.ACTION_DOWN){
+   holePointer=ev.getPointerId(0);holeCancel=cancelAt(x,y);
+   holePreview=holeAllowed=false;
+  }
+  if(ev.getPointerId(0)!=holePointer)return;
+  if(!holeCancel)aimPoint(x,y);
+  if(action==MotionEvent.ACTION_UP){
+   holePointer=-1;
+   if(holeCancel){
+    if(cancelAt(x,y))cancelHole();
+    holeCancel=false;
+   }else if(holeAllowed&&holeReady()&&(expeditionHole()||holeEpoch==data[146])){
+    if(expeditionHole())expeditionHud().placeHole(wellX,wellY);
+    else{
+     TacticalOverlay tc=((View)getParent()).findViewById(R.id.tactical_overlay);
+     if(tc!=null)tc.placeHole(wellX,wellY);
+    }
+    cancelHole();
+   }
+  }
+  invalidate();
+ }
+ void drawHoleSelection(Canvas c){
+  float u=dp;
+  int ink=holeAllowed?0xff88fff3:0xffff8196;
+  if(holePreview){
+   sight.setStyle(Paint.Style.FILL);sight.setColor(holeAllowed?0x5538207a:0x4ddf123c);
+   c.drawCircle(retX,retY,19*u,sight);
+   sight.setStyle(Paint.Style.STROKE);sight.setColor(0xc00b0c24);sight.setStrokeWidth(3*u);
+   c.drawCircle(retX,retY,19*u,sight);
+   sight.setStrokeWidth(1.4f*u);sight.setColor(ink);c.drawCircle(retX,retY,19*u,sight);
+   c.save();c.translate(retX,retY);
+   if(!holeAllowed)c.rotate(45);
+   for(int i=0;i<4;i++){c.drawLine(0,holeAllowed?13*u:0,0,24*u,sight);c.rotate(90);}
+   if(holeAllowed){sight.setStyle(Paint.Style.FILL);c.drawCircle(0,0,2.3f*u,sight);}
+   c.restore();
+  }
+  sight.setStyle(Paint.Style.FILL);sight.setTextAlign(Paint.Align.CENTER);sight.setTextSize(12*u);
+  sightBox.set(6*u,6*u,71*u,38*u);
+  sight.setColor(holeCancel?0xdd50296c:0xbf15142c);c.drawRoundRect(sightBox,12*u,12*u,sight);
+  sight.setColor(0xfff2eaff);c.drawText(zh?"× 取消":"× Cancel",38.5f*u,26*u,sight);
+  if(!holePreview||!holeAllowed){
+   String hint=holePreview?(zh?"此处无法释放，换个位置":"Choose open ground"):
+     (zh?"黑洞 · 拖动选点，松手释放":"Black hole · Drag to aim and release to cast");
+   float width=Math.max(20*u,getWidth()-165*u);
+   sight.setTextSize(11*u);
+   float tw=sight.measureText(hint);
+   if(tw>width)sight.setTextSize(11*u*width/tw);
+   float half=sight.measureText(hint)*.5f+9*u,cx=getWidth()*.5f;
+   sightBox.set(cx-half,8*u,cx+half,35*u);
+   sight.setColor(0xbb101327);c.drawRoundRect(sightBox,10*u,10*u,sight);
+   sight.setColor(holePreview?ink:0xffe5ddff);c.drawText(hint,cx,25*u,sight);
+  }
+ }
+
  final JoystickCursor followCursor=new JoystickCursor();
  private boolean targetReady;private float targetX,targetY;private int observedEpoch=-1;
  private final short[] visibleX=empty(),visibleY=empty();
@@ -29,7 +171,7 @@ public final class ItemOverlay extends View {
  private int lastCameraEvent,lastCameraTeleport;private long lastSnapshot,lastCameraRead;private int visualTime;private boolean miniTouch,cameraTouch,detailTouch,zoomTouch;private Bitmap miniBitmap;private int miniMapId=-1;
  // One vsync source shared with GL; expensive read-only HUD facts stay at ~30 Hz.
  void onDisplayFrame(long frameTime){if(GardenSession.expeditionSeats>0)return;if(!attached||!isShown())return;long now=frameTime/1000000L;boolean factsChanged=false;WorldCamera cam=surface().camera;
-  if(lastSnapshot==0||now-lastSnapshot>=33){int[] next=NativeInterface.itemSnapshot();factsChanged=!Arrays.equals(data,next);data=next;modesSnap=NativeInterface.modesSnapshot();if(modesSnap!=null){factsChanged|=pollModesTelemetry(now);}slots.classic(data,StaticBits.team);lastSnapshot=now;if(data!=null&&data.length>208){if(observedEpoch>=0&&observedEpoch!=data[146]){resetControl();lastFogVer=-1;if(!spectator()){int own=147+StaticBits.team*10;cam.relocate(data[own+2],data[own+3]);}}observedEpoch=data[146];if(data[13+StaticBits.team]<=0){resetControl();cam.following=false;}if(!spectator())for(int k=0;k<data[208];k++){int at=209+k*9;if(at+8>=data.length)break;int serial=data[at];if(serial>lastCameraEvent&&data[at+1]==3&&data[at+2]==StaticBits.team&&data[at+5]>0&&data[at+8]==2){resetControl();cam.relocate(data[at+3],data[at+4]);lastCameraTeleport=serial;}lastCameraEvent=Math.max(lastCameraEvent,serial);}}}
+  if(lastSnapshot==0||now-lastSnapshot>=33){int[] next=NativeInterface.itemSnapshot();factsChanged=!Arrays.equals(data,next);data=next;modesSnap=NativeInterface.modesSnapshot();if(modesSnap!=null){factsChanged|=pollModesTelemetry(now);}slots.classic(data,StaticBits.team);syncHole();lastSnapshot=now;if(data!=null&&data.length>208){if(observedEpoch>=0&&observedEpoch!=data[146]){resetControl();lastFogVer=-1;if(!spectator()){int own=147+StaticBits.team*10;cam.relocate(data[own+2],data[own+3]);}}observedEpoch=data[146];if(data[13+StaticBits.team]<=0){resetControl();cam.following=false;}if(!spectator())for(int k=0;k<data[208];k++){int at=209+k*9;if(at+8>=data.length)break;int serial=data[at];if(serial>lastCameraEvent&&data[at+1]==3&&data[at+2]==StaticBits.team&&data[at+5]>0&&data[at+8]==2){resetControl();cam.relocate(data[at+3],data[at+4]);lastCameraTeleport=serial;}lastCameraEvent=Math.max(lastCameraEvent,serial);}}}
   if((cam.large()||cam.classicZoomed()||teleportReady())&&(lastSight==0||now-lastSight>=100)){minimap=NativeInterface.minimapSnapshot(spectator());lastSight=now;factsChanged=true;}
   visualTime=NativeInterface.playTimeMillis();if(!spectator()&&factsChanged)followArmy();if(targetReady&&!spectator())cam.followTarget(targetX,targetY);cam.frame(frameTime);if(!spectator())surface().refreshHeldTargets(this);surface().applyCamera();if(factsChanged||animated())invalidate();
  }
@@ -76,9 +218,18 @@ public final class ItemOverlay extends View {
   for(int k=0;k<data[208];k++){int at=209+k*9;if(at+8>=data.length)break;int age=visualTime-data[at+6];if(age>=0&&age<=2200)return true;}
   return false;
  }
- public ItemOverlay(Context c,AttributeSet a){super(c,a);slots=new ActiveSlots(c);blackHole=new BlackHoleVisual(c);dp=getResources().getDisplayMetrics().density;zh="zh".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());names=Arrays.copyOf(getResources().getStringArray(R.array.item_names),24);names[21]=zh?"时序净化":"Cleanse";names[20]=zh?"时间冻结":"Time freeze";names[22]=BattleText.t("黑洞","Black hole");names[23]=BattleText.t("半数蒸发","Half Evaporate");descriptions=Arrays.copyOf(getResources().getStringArray(R.array.item_descriptions),24);descriptions[20]="拾取入背包，每种最多10个。一键冻结所有敌军10秒，冷却30秒。不会刷新已有冻结，解冻后免冻5秒。";descriptions[21]="拾取入背包。冻结时也能用；解除己方全军冻结并免冻6秒，冷却8秒。未冻时可预防使用，也能解除己方本次黑洞吸引。";descriptions[22]=BattleText.t("最多10个。点击在全图中心释放10秒，吸引包括己方在内的全部粒子。前1.5秒可正常移动和使用净化，之后吸力逐渐增加。引力线表示受到吸引。越近越快，障碍物仍会挡住粒子，进入黑洞即死亡。净化解除己方吸引。","Stacks to 10. Tap to open a black hole at the map center for 10 seconds. It warns for 1.5 seconds while movement and Cleanse remain available, then ramps up its pull. Fine strands show affected particles. It pulls every particle, including yours. Obstacles still block particles. The pull strengthens nearby and the core kills. Cleanse frees your army.");descriptions[23]=BattleText.t("拾取入右下角主动槽，最多10个。一键释放立即削减场上所有非无敌敌军一半数量（50%，保留王核，替命符可挡一次），冷却45秒。经典模式与3D远征同样生效。","Stacks to 10 in the active bar. Tap to instantly evaporate 50% of every non-invincible enemy army (preserves Kings; Death Ward blocks once), 45s cooldown. Works identically in Classic and 3D.");font=Typeface.createFromAsset(c.getAssets(),"fonts/NotoSansSC-Intro.ttf");p.setTypeface(font);fx.p.setTypeface(font);fx.zh=zh;fx.symbols=icons;p.setFontVariationSettings("'wght' 500");int[] ids={R.drawable.item_00,R.drawable.item_01,R.drawable.item_02,R.drawable.item_03,R.drawable.item_04,R.drawable.item_05,R.drawable.item_06,R.drawable.item_07,R.drawable.item_08,R.drawable.item_09,R.drawable.item_10,R.drawable.item_11,R.drawable.item_12,R.drawable.item_13,R.drawable.item_14,R.drawable.item_15,R.drawable.item_16,R.drawable.item_17,R.drawable.item_18,R.drawable.item_19};for(int i=0;i<20;i++)icons[i]=c.getDrawable(ids[i]);icons[20]=c.getDrawable(R.drawable.item_02);icons[21]=c.getDrawable(R.drawable.item_11);if(slots.blackHoleIcon()!=null){android.graphics.drawable.BitmapDrawable icon=new android.graphics.drawable.BitmapDrawable(getResources(),slots.blackHoleIcon());icon.setFilterBitmap(false);icons[22]=icon;}icons[23]=c.getDrawable(R.drawable.item_07);setContentDescription(zh?"触屏移动、道具与目标选择":"Touch movement and item targeting");}
+ public ItemOverlay(Context c,AttributeSet a){super(c,a);slots=new ActiveSlots(c);blackHole=new BlackHoleVisual(c);dp=getResources().getDisplayMetrics().density;zh="zh".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());names=Arrays.copyOf(getResources().getStringArray(R.array.item_names),24);names[21]=zh?"时序净化":"Cleanse";names[20]=zh?"时间冻结":"Time freeze";names[22]=BattleText.t("黑洞","Black hole");names[23]=BattleText.t("半数蒸发","Half Evaporate");descriptions=Arrays.copyOf(getResources().getStringArray(R.array.item_descriptions),24);descriptions[20]=BattleText.t("最多存10个。冻结所有敌军5秒，冷却30秒。重复冻结不延长，解冻后免冻5秒。","Stacks to 10. Freezes all enemies for 5 seconds. Recasting cannot extend a freeze. Thawed units are immune for 5 seconds. Cooldown 30 seconds.");
+ descriptions[21]=BattleText.t("冻结时也能用。全军解冻并免冻5秒，冷却8秒。也可提前预防或摆脱本次黑洞的吸引。","Usable while frozen. Thaws your army, grants 5 seconds of freeze immunity and frees your units from the current black hole. Cooldown 8 seconds.");
+ descriptions[22]=BattleText.t(BuildConfig.SHOALS?
+ "点黑洞后在战场拖动选点，松手释放。点取消或返回不消耗。":
+ "点击在地图中心释放。", BuildConfig.SHOALS?
+ "Tap Black Hole, then drag on the field and release to cast. Cancel or go back to keep the charge. ":
+ "Tap to cast at the map center. ")+BattleText.t(
+ "持续5秒，含1.5秒预警。敌我都会被吸入，越靠近吸力越强。障碍会挡住粒子，进入核心即消失，净化可以脱离。最多存10个。",
+ "Lasts 5 seconds including a 1.5-second warning. Both armies are pulled in, faster near the core. Walls block particles. The core destroys them. Cleanse frees your army. Stacks to 10.");
+ descriptions[23]=BattleText.t("拾取入右下角主动槽，最多10个。一键释放立即削减场上所有非无敌敌军一半数量（50%，保留王核，替命符可挡一次），冷却45秒。经典模式与3D远征同样生效。","Stacks to 10 in the active bar. Tap to instantly evaporate 50% of every non-invincible enemy army (preserves Kings; Death Ward blocks once), 45s cooldown. Works identically in Classic and 3D.");font=Typeface.createFromAsset(c.getAssets(),"fonts/NotoSansSC-Intro.ttf");p.setTypeface(font);fx.p.setTypeface(font);fx.zh=zh;fx.symbols=icons;p.setFontVariationSettings("'wght' 500");int[] ids={R.drawable.item_00,R.drawable.item_01,R.drawable.item_02,R.drawable.item_03,R.drawable.item_04,R.drawable.item_05,R.drawable.item_06,R.drawable.item_07,R.drawable.item_08,R.drawable.item_09,R.drawable.item_10,R.drawable.item_11,R.drawable.item_12,R.drawable.item_13,R.drawable.item_14,R.drawable.item_15,R.drawable.item_16,R.drawable.item_17,R.drawable.item_18,R.drawable.item_19};for(int i=0;i<20;i++)icons[i]=c.getDrawable(ids[i]);icons[20]=c.getDrawable(R.drawable.item_02);icons[21]=c.getDrawable(R.drawable.item_11);if(slots.blackHoleIcon()!=null){android.graphics.drawable.BitmapDrawable icon=new android.graphics.drawable.BitmapDrawable(getResources(),slots.blackHoleIcon());icon.setFilterBitmap(false);icons[22]=icon;}icons[23]=c.getDrawable(R.drawable.item_07);setContentDescription(zh?"触屏移动、道具与目标选择":"Touch movement and item targeting");}
  @Override protected void onAttachedToWindow(){super.onAttachedToWindow();attached=true;lastSnapshot=0;}
- @Override protected void onDetachedFromWindow(){releasePointerGesture();attached=false;super.onDetachedFromWindow();}
+ @Override protected void onDetachedFromWindow(){cancelHole();releasePointerGesture();attached=false;super.onDetachedFromWindow();}
  private MyGLSurfaceView surface(){return ((View)getParent()).findViewById(R.id.mySurfaceView);}
  int[] facts(){return data;}
  int[] minimapFacts(){return minimap;}
@@ -92,7 +243,7 @@ public final class ItemOverlay extends View {
  float topRowClearLeftDp(){return topLeftEndDp;}
  float topRowClearRightDp(){return topRightStartDp;}
  private float hudAlpha(){View parent=(View)getParent();boolean touching=(parent instanceof BattleTouchLayout&&((BattleTouchLayout)parent).isBattleTouching());if(!touching&&parent!=null){TacticalOverlay to=parent.findViewById(R.id.tactical_overlay);if(to!=null&&to.isBattleActive())touching=true;}return (touching&&BattleVisualPrefs.isHudAutoFade(getContext()))?0.26f:1f;}
- boolean isAiming(){return aiming;}
+ boolean isAiming(){return aiming||holePick;}
  int hitActiveSlot(float x,float y){
   if(spectator()||getWidth()<=0||getHeight()<=0)return -1;
   MyGLSurfaceView v=surface();if(v==null)return -1;
@@ -124,7 +275,7 @@ public final class ItemOverlay extends View {
  private void send(short[] x,short[] y){MyGLSurfaceView v=surface();if(v!=null)v.controls(x,y);}
  private short[] empty(){short[] x=new short[5];Arrays.fill(x,(short)-1);return x;}
  public void releasePointerGesture(){MyGLSurfaceView v=surface();if(v!=null)v.camera.endTouch();}
- public void resetControl(){followCursor.clear();releasePointerGesture();surface().camera.clearTarget();lastSight=0;aiming=false;miniTouch=false;miniPointer=-1;targetReady=false;Arrays.fill(visibleX,(short)-1);Arrays.fill(visibleY,(short)-1);invalidate();}
+ public void resetControl(){cancelHole();followCursor.clear();releasePointerGesture();surface().camera.clearTarget();lastSight=0;aiming=false;miniTouch=false;miniPointer=-1;targetReady=false;Arrays.fill(visibleX,(short)-1);Arrays.fill(visibleY,(short)-1);invalidate();}
  public void noteTargets(short[] x,short[] y){if(x[0]<0||y[0]<0){resetControl();return;}followCursor.bounds(surface().camera.width,surface().camera.height);followCursor.target(x[0],y[0]);targetReady=true;targetX=x[0];targetY=y[0];System.arraycopy(x,0,visibleX,0,5);System.arraycopy(y,0,visibleY,0,5);surface().camera.touchTarget(targetX,targetY);invalidate();}
  void keepPrimaryTarget(){Arrays.fill(visibleX,1,5,(short)-1);Arrays.fill(visibleY,1,5,(short)-1);}
  void noteJoystickTarget(int x,int y){
@@ -232,7 +383,7 @@ public final class ItemOverlay extends View {
   p.setStyle(Paint.Style.FILL);
  }
  @Override protected void onDraw(Canvas c){super.onDraw(c);if(GardenSession.expeditionSeats>0)return;if(data==null||data.length<209)return;View surface=surface();if(surface==null)return;left=surface.getLeft();top=surface.getTop();sw=surface.getWidth();sh=surface.getHeight();View intro=((View)getParent()).findViewById(R.id.match_intro);if(intro!=null&&intro.getVisibility()==VISIBLE)return;
-  WorldCamera cam=surface().camera;fx.viewer=StaticBits.team;fx.all=spectator();fx.worldWidth=cam.width;fx.worldHeight=cam.height;fx.space(left-cam.left/cam.viewWidth*sw,top+(cam.bottom+cam.viewHeight-cam.height)/cam.viewHeight*sh,sw*cam.width/cam.viewWidth,sh*cam.height/cam.viewHeight,dp,visualTime);fx.viewportLeft=left;fx.viewportTop=top;fx.viewportWidth=sw;fx.viewportHeight=sh;c.save();c.clipRect(left,top,left+sw,top+sh);fx.draw(c,data);blackHole.draw(c,cam,left,top,sw,sh,dp,visualTime,slots.holeStart,slots.holeUntil,slots.holeAbsorbed,slots.lastHoleAbsorb);
+  WorldCamera cam=surface().camera;fx.viewer=StaticBits.team;fx.all=spectator();fx.worldWidth=cam.width;fx.worldHeight=cam.height;fx.space(left-cam.left/cam.viewWidth*sw,top+(cam.bottom+cam.viewHeight-cam.height)/cam.viewHeight*sh,sw*cam.width/cam.viewWidth,sh*cam.height/cam.viewHeight,dp,visualTime);fx.viewportLeft=left;fx.viewportTop=top;fx.viewportWidth=sw;fx.viewportHeight=sh;c.save();c.clipRect(left,top,left+sw,top+sh);fx.draw(c,data);if(slots.holeUntil>visualTime&&holeOrigin>=0)blackHole.drawAt(c,cam,left,top,sw,sh,dp,visualTime,slots.holeStart,slots.holeUntil,slots.holeAbsorbed,slots.lastHoleAbsorb,holeOrigin>>>16,holeOrigin&65535);
   boolean fogOn=fogEnabledForViewer();
   for(int k=0;k<com.xenris.liquidwarsos.cloud.SnapshotItems.slots(data);k++){int at=com.xenris.liquidwarsos.cloud.SnapshotItems.offset(data,k),kind=data[at];if(kind<0||kind>=icons.length)continue;if(fogOn&&!fogVisibleAt(data[at+1],data[at+2],cam))continue;float x=xx(data[at+1]),y=yy(data[at+2]);int hp=com.xenris.liquidwarsos.cloud.SnapshotItems.hp(data,k),maxHp=com.xenris.liquidwarsos.cloud.SnapshotItems.maxHp(data,k),body=pickupRadius(hp);float rx=body*sw/cam.viewWidth,ry=body*sh/cam.viewHeight,radius=Math.min(rx,ry);float visR=Math.max(12*dp,Math.min(28*dp,radius*1.28f));if(x<left-visR-12*dp||x>left+sw+visR+12*dp||y<top-visR-12*dp||y>top+sh+visR+12*dp)continue;int catCol=itemCategoryColor(kind);p.setStyle(Paint.Style.FILL);p.setColor(0xd20d1a22);c.drawCircle(x,y,visR,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.0f*dp);p.setColor(catCol);c.drawCircle(x,y,visR,p);if(kind!=BlackHoleVisual.CLASSIC_PICKUP)fx.pickup(c,kind,x,y,visR);icon(c,kind,x,y,Math.max(dp,visR-2.5f*dp));fx.devour(c,kind,x,y,rx,ry,hp,maxHp,com.xenris.liquidwarsos.cloud.SnapshotItems.leader(data,k),com.xenris.liquidwarsos.cloud.SnapshotItems.devouring(data,k),data);drawHealth(c,k,x,y-visR-9*dp);String lbl=kind<SHORT_ZH.length?(zh?SHORT_ZH[kind]:SHORT_EN[kind]):"";if(!lbl.isEmpty()){p.setTextSize(8.5f*dp);float lw=p.measureText(lbl)+8*dp;p.setStyle(Paint.Style.FILL);p.setColor(0xdc0b161e);c.drawRoundRect(x-lw/2,y+visR+1.5f*dp,x+lw/2,y+visR+13*dp,4*dp,4*dp,p);text(c,lbl,x,y+visR+10.5f*dp,8.5f,catCol);}}
   drawClassicKings(c);
@@ -247,13 +398,14 @@ public final class ItemOverlay extends View {
   drawFlankTags(c);
 
   c.restore();
+  if(holePick){drawHoleSelection(c);return;}
   float ha=hudAlpha();float wDp=getWidth()/dp;
   float topMidY=(TOP_Y+TOP_H*0.5f+2.8f)*dp;
   boolean hasGeneChip=false;
   if(!cam.large()){
    topRightStartDp=topRightLayout(-1,wDp,null);
    boolean sandbox=isSandboxMode();
-   boolean noItems=isNoItemsMode();
+   boolean noItems=isNoItemsMode()||data[1]==Integer.MAX_VALUE;
    String leftText=sandbox?(BattleText.t("沙盒 · ","Sandbox · ")+itemName(modesSnap[19])):(surface().garden3D()?"3D · "+data[13+StaticBits.team]+(zh?"颗":" units"):noItems?(zh?"无道具 · ":"Pure · ")+data[3]:(com.xenris.liquidwarsos.cloud.SnapshotItems.count(data)>0?(zh?"余 ":"Left ")+com.xenris.liquidwarsos.cloud.SnapshotItems.count(data)+(zh?"件":""):(data[2]==0?(zh?"首波 ":"Wave ")+Math.max(0,(data[1]-data[0]+999)/1000)+"s":(zh?"下波就绪":"Wave ready")))+" · "+data[3]);
    p.setTextSize(8.0f*dp);float leftW=Math.min(136f,Math.max(66f,p.measureText(leftText)/dp+11f));
    hudCard(c,TOP_PAD*dp,TOP_Y*dp,leftW*dp,TOP_H*dp,ha);

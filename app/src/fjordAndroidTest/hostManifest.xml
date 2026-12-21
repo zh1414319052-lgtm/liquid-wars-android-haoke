@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test-ONLY overlay, active only for debug -PfjordQa. Place the isolated
+     activity in the instrumented process to dispatch touch events on its window. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name="com.xenris.liquidwarsos.activities.FjordActivity"
+                  android:process="${applicationId}" tools:replace="android:process" />
+    </application>
+</manifest>

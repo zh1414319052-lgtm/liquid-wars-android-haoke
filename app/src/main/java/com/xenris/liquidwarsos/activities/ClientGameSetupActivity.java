@@ -56,7 +56,7 @@ public class ClientGameSetupActivity extends LocalizedActivity implements Client
         StaticBits.clientGameSetupActivity = this;
         retries = 4;
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        setContentView(R.layout.client_game_setup);
+        new AtlasLobby(this).original(false);
         StaticBits.init();
         refreshMapImage();
 

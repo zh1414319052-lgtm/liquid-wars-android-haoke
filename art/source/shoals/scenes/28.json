@@ -1,0 +1,80 @@
+{
+  "id": 28,
+  "key": 36,
+  "title": "River Delta",
+  "name": "河口三角",
+  "landmark": "windmill",
+  "monument": [
+    600,
+    9.08,
+    200
+  ],
+  "axis": 3,
+  "pivots": {
+    "AxleZ": {
+      "position": [
+        600.0,
+        56.68,
+        230.94
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        420,
+        6.8,
+        500
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        780,
+        6.8,
+        500
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 111463,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleZ",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "c5c3be50aa6d573e6d8f64a21404c32f249df32cd56a2ebdcfd580732bdb8d61",
+  "collision_sha256": "123cb2c180189a2f86b4eef5b00637d20160884f5671361b52c62a25740380ac",
+  "terrain_sha256": "ffe404adb87b5f83f5e4efa2a9c12e41aab7fde9cdf5b5b015e68191c497427c",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

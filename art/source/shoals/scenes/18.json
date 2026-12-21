@@ -1,0 +1,71 @@
+{
+  "id": 18,
+  "key": 21,
+  "title": "Bamboo Walk",
+  "name": "青竹幽径",
+  "landmark": "paifang",
+  "monument": [
+    530,
+    9.08,
+    210
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        390,
+        6.8,
+        520
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        810,
+        6.8,
+        200
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 131497,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "d95abd7637aa1eb916a76f62ed748a3e594f285553253f5858683850dbf192a6",
+  "collision_sha256": "46121966f3c4fbd9cf3907cccec7c9fb012b23dad5fd8bb81ca04caa082fb49e",
+  "terrain_sha256": "dcc2b0a2ca2735a60374475ecc39d8481993956764c2036664ea5b892a1923c3",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

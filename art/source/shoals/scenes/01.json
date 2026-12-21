@@ -1,0 +1,80 @@
+{
+  "id": 1,
+  "key": 1,
+  "title": "Windcut Gorge",
+  "name": "风蚀砂谷",
+  "landmark": "anemometer",
+  "monument": [
+    770,
+    9.08,
+    140
+  ],
+  "axis": 1,
+  "pivots": {
+    "AxleX": {
+      "position": [
+        770.0,
+        77.1956,
+        140.0
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        320,
+        6.8,
+        210
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        880,
+        6.8,
+        520
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 116587,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleX",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "49f2c20182a3ed776c24240a3f9c1bf57412a7437cc9b72a2a4bbc8e747d08e2",
+  "collision_sha256": "63b811e9ae09eca17859f0568920bc988c1d0909c092117d404a692fefb59486",
+  "terrain_sha256": "a537a081d3f16e79212ba68cb856b8ca541675e66f18141e615d387e9d339ecb",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

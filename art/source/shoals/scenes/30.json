@@ -1,0 +1,71 @@
+{
+  "id": 30,
+  "key": 38,
+  "title": "Mist Fen",
+  "name": "雾沼草甸",
+  "landmark": "camp",
+  "monument": [
+    610,
+    9.08,
+    220
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        460,
+        6.8,
+        510
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        740,
+        6.8,
+        510
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 123025,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "c1d5326af58bd9454f6acb16e34cc7c5229cfe200fa893cf02b953b52f5a97de",
+  "collision_sha256": "dd7b5ef3ed849b13ac8c2d00b600297cb4e9f1ecc79ca9199ea2dec1c904efb5",
+  "terrain_sha256": "58279f2e614d886d9b7305b788c2255dafde50c1164790795ae042a8c97df300",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

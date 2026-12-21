@@ -1,0 +1,71 @@
+{
+  "id": 38,
+  "key": 49,
+  "title": "Ribbed Riverbed",
+  "name": "古骨河床",
+  "landmark": "nautilus",
+  "monument": [
+    580,
+    9.08,
+    530
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        480,
+        6.8,
+        200
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        720,
+        6.8,
+        200
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 125520,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "e2700f5bcdf7d8d654772834da8babf8f966124fa0271b8e123a00138619fe4a",
+  "collision_sha256": "9c9310ec4530ed8ee4fe61160ec195d3a07545c24b99dd46697538affead102b",
+  "terrain_sha256": "d84e091ce16c6ed2920fce080a00ada3830886356b46e178e279c95b8f96bd15",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

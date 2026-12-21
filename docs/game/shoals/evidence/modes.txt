@@ -1,0 +1,22 @@
+Classic scene 40 placement + time OK
+Classic scene 48 placement + time OK
+Classic scene 50 placement + time OK
+Classic scene 51 placement + time OK
+Classic scene 52 placement + time OK
+Classic scene 53 placement + time OK
+Classic scene 54 placement + time OK
+Classic scene 55 placement + time OK
+Classic scene 56 placement + time OK
+Classic scene 57 placement + time OK
+Classic scene 58 placement + time OK
+Classic scene 59 placement + time OK
+Conquest: 59 maps, sites and victory thresholds OK, 12 placement tests OK
+Expedition 2 seats placement + time OK
+Expedition 3 seats placement + time OK
+Expedition 4 seats placement + time OK
+Expedition 5 seats placement + time OK
+Expedition 6 seats placement + time OK
+Expedition 7 seats placement + time OK
+Expedition 8 seats placement + time OK
+Expedition 9 seats placement + time OK
+Expedition 10 seats placement + time OK

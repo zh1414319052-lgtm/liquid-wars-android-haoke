@@ -1,0 +1,60 @@
+# id|战术星布阵的第一步|English. The star requires a player action after routing.
+01|让先锋进入弯道，再用风向旗把横风反吹回来。|Send the vanguard into the bend and reverse the wind.
+02|等先锋踏上北桥再下锚，把安全时间留给后队。|Anchor as the first troops step onto the bridge.
+03|在冷却口集结。人数够了就点远处，让整队撤离。|Gather on the cooled gap, then tap far away to clear it.
+04|两队同走根门。门开始收窄时，用树脂撑住。|Route both squads to one arch. Brace as it narrows.
+05|留主力守营，前队走盐墙。溶开缺口后别急着合队。|Leave reserves at camp. Dissolve a gap for the scouts.
+06|目标放在箭头前半段，借引来的洪峰冲过沟心。|Aim past the middle of the channel, then divert the flood.
+07|等浅滩出现预警再放浮标，保证退潮时还有深水。|Set the buoy on the warning so the channel stays deep.
+08|门缝缩小时把楔子打进去。全开时下楔抓不住门。|Wedge the gate while it narrows. An open gate will not do.
+09|沿坡集合。预警后立桩，把防护留给下一块滚石。|Set a post on the warning to catch the next boulder.
+10|撬动倒木后先等树干扫过，再让队伍占住空隙。|Lever the log. Let it swing past, then hold the new lane.
+11|把目标放到箭头一侧，开闸放水帮队伍冲过池心。|Aim downstream. Open the sluice to ride across the pool.
+12|两队先靠近猎场，点亮孢子灯后贴近敌方大队。|Move both squads in. Light the spores to find their main force.
+13|集结在坑道一侧，牵引索会拉走所选队伍的前锋。|Pack the column. The hook lifts your selected vanguard.
+14|海螺吹响后守在涡心，等队尾赶上再出发。|Sound the shell and stay in the eddy until the tail arrives.
+15|先把队伍带上镜面，打滑时用钉，再点远处折返。|Take the bend. Pin the slick glass, then turn back.
+16|主力守家，前队敲墙。震动后继续往缺口里走。|Keep reserves at home. Break the wall and move through.
+17|两队各守一级，等两处都有人再安排第一股水。|Send a squad to each terrace and choose which floods first.
+18|先指向河床下游。改道后略等一会儿，水流才到。|Aim downstream. The new current takes a moment to arrive.
+19|往选中的断崖线集结。白垩线能让两军一起撤离。|Gather on the chalk line. The evacuation helps both sides.
+20|只放出 7% 的斥候，主队留营。小队过叶带不惊鸟。|Send 7% through the leaves. Keep the main force at camp.
+21|先把人收进竹丛，等人数够了再吹哨。|Fill the bamboo grove before sounding the whistle.
+22|全队走同一片苇荡。在陷得太深前铺开苇席。|Keep one column. Lay the mat before the mud slows it down.
+23|把雪引到另一边，让先锋在开放的一侧站稳。|Divert the snow, then hold the pass that remains open.
+24|先占轨道中段再拨道岔，等矿车从队伍间开过。|Occupy mid-track before switching. Wait for the cart.
+25|先让石柱落下。等碎石清掉，再穿过这条短路。|Drop the pillar early. Move in when the rubble clears.
+26|让大队在泉眼上集合，拉阀后跟着水柱弹开。|Gather over the vent before opening the pressure valve.
+27|进入风带后转帆，再朝原箭头反方向点一次。|Enter the wind, flip the sail, then head against the old arrow.
+28|守在堤口，等溢流预警出现再垫高，别急着离开。|Raise the bank on the warning and hold through the overflow.
+29|凿穿晶墙。碎晶会拖慢脚步，等散尽再向前。|Cut the crystal wall. Hold until the shards settle.
+30|把真队伍放在另一条路，选中的那条路只撒诱饵。|Send the troops down the other lane. Leave a false trail here.
+31|地面开始开裂时补上黏土，守到裂缝扩过脚下。|Patch the first crack and stay while the fault spreads.
+32|退水就进洞，人数够了立即指向洞外，抢在回浪前。|Enter at low tide. Tap outside before the wave returns.
+33|锯开一边会暂时压住另一边。先在新路稳住阵脚。|Cut one branch. Hold the gap while the other lane clears.
+34|先压实沙脊，入弯后向外点，等队伍转出新方向。|Firm the ridge, gather in the bend, then order a turn out.
+35|提前系住冰排。等队伍上船，松缆后自动靠岸。|Moor the floe early. Board and wait for the crossing.
+36|占住水道中线，点灯引潮，让队伍借潮头前进。|Form on the centreline. Signal the tide and ride its crest.
+37|先把队伍送到潮门，再倒转潮水，向原箭头后方走。|Reach the gate. Reverse the tide and head against the old arrow.
+38|靠近草甸，等雾压下来再开灯。留一队人守在灯下。|Light the mist when it rolls in, then keep troops in the glow.
+39|先取蓝色潮涌，再进沙道。水囊和加速要同时生效。|Take Surge. Wet the path and boost while inside the lane.
+40|剪开枝珊瑚，等人进齐后朝外点，赶在长回前离开。|Clip the coral. Gather inside and clear the gap before it regrows.
+41|队伍越密越怕电脉冲。预警时在脚下铺绝缘片。|Insulate the packed column on the pulse warning.
+42|等塌坡预警再夯土，保住宽度让大队同时通过。|Reinforce on the warning to keep the whole pass open.
+43|先锋去冰缝，主力留营。等冰压靠近再破冰。|Send scouts to the seam. Break the ice as pressure builds.
+44|等火线真正烧起来，确认有队伍在里面再灭火。|Wait for flames and a column in the lane before dousing it.
+45|目标放在箭头一侧，架梯后尽早冲上高坡。|Set a goal beyond the arrow. Climb before the slide.
+46|等融沉预警出现再封冻，驻留到后半程。|Refreeze on the warning. Stay through the second half.
+47|选中关着的那扇门，用滑轮提起，前锋立刻进门。|Choose the shut gate. Hoist it and move the vanguard in.
+48|让人群围在晶柱边，再敲出晶波穿过队伍。|Surround the crystal. Strike it to send a ring through the crowd.
+49|预警时撑住拱顶，落骨期间让前队停在拱下。|Brace on the warning. Hold under the arch as the bones fall.
+50|整队去码头，冰镐先叫船。够人出发，靠岸才算。|Call the floe and send the column to the jetty. Land to score.
+51|两支小队走同一处沙幕，插旗后都留在标记内。|Route both squads into one curtain. Keep both by the flag.
+52|两队各占一条风廊，再转动风舵，别让一侧空掉。|Put a squad in each corridor before turning the rudder.
+53|在熔沟上铺砖。队伍踏上桥后尽早下令撤离。|Lay bricks across the melt. Move off before they give way.
+54|融开盐冰，等队伍进入后再点远处改变方向。|Thaw the salt ice. Enter first, then order a turn outside.
+55|转绞盘后等锚链扫过，再在空出的水道站稳。|Turn the winch. Let the chain pass before holding the lane.
+56|选好前队，先到林窗集合，用藤索送去另一端。|Bring one squad to the clearing. Sling it to the far end.
+57|队伍站在另一座弹射台。引力标决定两座台的落点。|Stand on the other pad. The signal sets both landing sites.
+58|先在镜门前集中，再交换出口，等这一批人落地。|Mass at the mirror. Swap exits and wait for the group to land.
+59|前队进城门，后队守金环。灯亮后留人接应。|Send scouts to the gate, reserves to gold. Hold both after lighting.

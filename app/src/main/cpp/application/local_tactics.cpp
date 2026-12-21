@@ -757,7 +757,7 @@ std::array<short,60> LocalTactics::plan(const State& s,unsigned mask,int level){
   // 3) BLACK HOLE OUTWARD ESCAPE
   // =========================================================================
   if(s.items->blackHoleActive()&&s.items->pulling(team)&&!hasCleanseReady){
-   int cx=width/2,cy=height/2;
+   int cx=s.items->holeX,cy=s.items->holeY;
    float centerDist=length(ox,oy,cx,cy);
    if(centerDist<std::min(width,height)*0.44f){
     int bestEsc=-1;float bestEscScore=-1e9f;

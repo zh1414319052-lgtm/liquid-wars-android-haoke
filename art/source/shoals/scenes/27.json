@@ -1,0 +1,71 @@
+{
+  "id": 27,
+  "key": 35,
+  "title": "Frozen Lake",
+  "name": "冻湖冰排",
+  "landmark": "ferry",
+  "monument": [
+    340,
+    9.08,
+    390
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        510,
+        6.8,
+        510
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        690,
+        6.8,
+        210
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 116589,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "1fb14541fb23d3bcff17d0f90566476377daf8173c8402ac23e86a9801763b08",
+  "collision_sha256": "23c7529d2b7aa14f79594e58088e14d0cf24a9962d6eb6eaf620ae423c00d8e6",
+  "terrain_sha256": "bebde30cae43a4b4caf36e70f61dafc4074a3d41c74ee1ea22d93e964df8d8bb",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

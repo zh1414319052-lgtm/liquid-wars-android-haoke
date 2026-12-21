@@ -1,0 +1,14 @@
+<resources>
+  <string name="fjord_label">Liquid Wars · Atlas</string>
+  <item type="id" name="menu_fjord"/>
+  <item type="id" name="menu_classics"/>
+  <item type="id" name="classic_flip_x"/>
+  <item type="id" name="classic_flip_y"/>
+  <item type="id" name="classic_original"/>
+  <item type="id" name="classic_routes"/>
+  <item type="id" name="classic_overlay"/>
+  <string name="fjord_unavailable">Unable to load the atlas. You can return to the lobby and try again.</string>
+  <style name="Theme.Fjord" parent="Theme.LiqurdWars">
+    <item name="android:windowDisablePreview">true</item>
+  </style>
+</resources>

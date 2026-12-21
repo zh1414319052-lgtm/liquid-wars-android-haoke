@@ -1,0 +1,71 @@
+{
+  "id": 39,
+  "key": 50,
+  "title": "Shattered Sound",
+  "name": "断冰峡湾",
+  "landmark": "shipyard",
+  "monument": [
+    600,
+    9.08,
+    160
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        340,
+        6.8,
+        160
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        860,
+        6.8,
+        560
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 115433,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "703a8ab60c45f0ee5ef3fd259bede6c09f6aa140f713151eb8a19296d2d6bf6c",
+  "collision_sha256": "f33a80c591f9db769053c56f0fa0183e98b256d8b02e19164f2884d433cd13df",
+  "terrain_sha256": "68324e027ae33363a05d7a5144b60296e504d3564fae87e8b59012e8478af7cb",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

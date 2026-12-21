@@ -44,11 +44,11 @@ void Items::rewind(State& s){
  for(auto d:boot){auto p=new Dot(d);s.dots.push_back(p);s.field[p->x][p->y]=p;}
  for(int t=0;t<s.teamCount;t++){s.players[t]=bootPlayers[t];s.alliances[t]=bootAlliances[t];until[t].fill(0);pending[t]=nonce[t]=attempt[t]=0;}
  s.moveRandom->setSeed(bootMove);s.aiRandom->setSeed(bootAI);s.map->restore();s.timeSidebar=0;
- next();nextWave=8000+int(bounded(4001));if(s.garden3D)nextWave=INT_MAX;suppressResetWave=true;elapsed=wave=0;epoch++;warmup=3003;for(auto& p:pickups)p=Pickup{};
+ next();nextWave=8000+int(bounded(4001));if(s.garden3D)nextWave=INT_MAX;suppressResetWave=true;if(shore)for(auto& p:charms)p=Pickup{};elapsed=wave=0;epoch++;warmup=3003;for(auto& p:pickups)p=Pickup{};
  truceA=truceB=-1;truceUntil=0;quarryBudget.fill(0);deathOwner.fill(-1);events.clear();s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);
  s.operations->reset(s);
  stock={};ready={};immunity={};activeSerial={};activeResult={};activeSeen={};rewindPending=false;
- holeStart=holeUntil=holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);audioCaptures.fill(0);
+ holeStart=holeUntil=holeX=holeY=holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);audioCaptures.fill(0);
  if(s.expedition){auto bots=s.expedition->seats;delete s.expedition;s.expedition=new Expedition(s,int(randomState));for(int t=0;t<s.teamCount;t++)s.expedition->seats[t].bot=bots[t].bot;}
  if(s.modes)s.modes->onRewind(s);
 
@@ -56,33 +56,116 @@ void Items::rewind(State& s){
 void Items::spawnPair(State& s){
  if(s.modes&&(s.modes->flags&ModesExt::FLAG_NO_ITEMS)){for(auto& p:pickups)p=Pickup{};return;}
  const bool balanced=s.modes&&(s.modes->flags&ModesExt::FLAG_BALANCED_ITEMS)!=0;
- const int W=s.map->width,H=s.map->height,STRIDE=W+1,R=PICKUP_RADIUS;std::vector<int> floor;floor.reserve(W*H);
+ const int W=s.map->width,H=s.map->height,R=PICKUP_RADIUS;
+ std::vector<int> positions;
+ std::array<int,MAX_PICKUPS> vacant{};int vacancies=0;
+ // Legacy tables still roll an entire wave; a 3D basin can quietly top
+ // up empty seats without resetting a single bite on an existing pickup.
+ for(int k=0;k<MAX_PICKUPS;k++){
+  if(!shore)pickups[k]=Pickup{};
+  if(pickups[k].kind<0)vacant[vacancies++]=k;
+ }
+ if(shore){
+  if(!vacancies||s.dots.empty())return;
+  // Spread the first wave across living colours. Each opening is close
+  // enough for a choice between food and contact, never under a player.
+  std::array<std::vector<Dot*>,MAX_TEAMS> clouds;
+  std::vector<int> alive;
+  for(auto d:s.dots)clouds[d->team].push_back(d);
+  for(int j=0;j<s.teamCount;j++)if(!clouds[j].empty())alive.push_back(j);
+  if(alive.empty())return;
+  const bool opening=wave==0;
+  const int wanted=std::min(vacancies,opening?std::max(3,(int)alive.size()):1+int(bounded(MAX_PICKUPS)));
+  const int first=int(bounded((unsigned)alive.size()));
+  for(int j=0;j<wanted;j++){
+   const auto& school=clouds[alive[(first+j)%alive.size()]];
+   for(int attempt=0;attempt<66;attempt++){
+    auto d=school[bounded((unsigned)school.size())];
+    const int spread=attempt<30?(opening?W*71/1200:W/11):W/7;
+    const int vx=int(bounded(2*spread+1))-spread,vy=int(bounded(2*spread+1))-spread;
+    const int d2=square(vx)+square(vy);
+    if(d2<square(W*44/1200)||d2>square(spread))continue;
+    const int x=int(d->x)+vx,y=int(d->y)+vy;
+    if(x<16||y<R+4||x>=W-16||y>=H-4-R||s.map->isWall(x,y))continue;
+    bool skip=false;
+    for(int p:positions)if(square(p%W-x)+square(p/W-y)<square(W/19)){skip=true;break;}
+    for(auto& q:pickups)if(q.kind>=0&&square(q.x-x)+square(q.y-y)<square(W/19))skip=true;
+    for(auto& q:charms)if(q.kind>=0&&square(q.x-x)+square(q.y-y)<square(W/22))skip=true;
+    // A short local corridor makes the item visible AND reachable.
+    if(attempt<43)for(int k=1;k<14;k++)if(s.map->isWall(x-vx*k/14,y-vy*k/14)){skip=true;break;}
+    for(int dx=-R-3;dx<=R+3&&!skip;dx++)for(int dy=-R-3;dy<=R+3;dy++){
+     if(s.map->isWall(x+dx,y+dy)||s.field[x+dx][y+dy]){skip=true;break;}
+    }
+    if(!skip){positions.push_back(y*W+x);break;}
+   }
+  }
+  if(positions.empty())return;
+ }else{
+ const int STRIDE=W+1;std::vector<int> floor;floor.reserve(W*H);
  // Summed occupancy rejects complete footprints in O(1), never scanning an army per candidate.
  std::vector<int> occupied((W+1)*(H+1));
  for(int y=0;y<H;y++){int row=0;for(int x=0;x<W;x++){row+=s.map->isWall(x,y)||s.field[x][y];occupied[(y+1)*STRIDE+x+1]=occupied[y*STRIDE+x+1]+row;}}
  for(int y=R+1;y<H-R-1;y++)for(int x=std::max(16,R+1);x<W-std::max(16,R+1);x++){int l=x-R,t=y-R,r=x+R+1,b=y+R+1;if(occupied[b*STRIDE+r]-occupied[t*STRIDE+r]-occupied[b*STRIDE+l]+occupied[t*STRIDE+l]==0)floor.push_back(y*W+x);}
- for(auto& p:pickups)p=Pickup{};if(floor.empty())return;
- int wanted=1+int(bounded(MAX_PICKUPS));std::vector<int> positions;
+ if(floor.empty())return;
+ int wanted=1+int(bounded(MAX_PICKUPS));
  for(int k=0;k<wanted&&!floor.empty();k++){int p=floor[bounded(unsigned(floor.size()))];positions.push_back(p);floor.erase(std::remove_if(floor.begin(),floor.end(),[&](int q){return std::abs(q%W-p%W)<=2*R+1&&std::abs(q/W-p/W)<=2*R+1;}),floor.end());}
+ }
  int count=int(positions.size());std::vector<int> kinds,pairs;
  const int counter[10]={ANTIGROW,ROCKSEAL,THAW,ANCHOR,CAUSAL,PHASENAIL,SHATTER,WARD,LIBERTY,REVEAL};
  const int power[10]={DOUBLE,QUARRY,FREEZE,TELEPORT,RESET,PHASE,INVINCIBLE,DEATH,FRIEND,INVISIBLE};
- for(int k=0;k<10;k++)if(!previousKinds[power[k]]&&!previousKinds[counter[k]]&&(power[k]!=RESET||(!resetSpawned&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH)))pairs.push_back(k);
- if(pairs.empty())for(int k=0;k<10;k++)if((power[k]!=RESET||(!resetSpawned&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH)))pairs.push_back(k);
+ // Give the first contest time to resolve before the single possible rewind.
+ const bool deferReset=shore&&(elapsed<rewindAfter||bounded(3)!=0);
+ for(int k=0;k<10;k++)if(!previousKinds[power[k]]&&!previousKinds[counter[k]]&&(power[k]!=RESET||(!resetSpawned&&!deferReset&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH)))pairs.push_back(k);
+ if(pairs.empty())for(int k=0;k<10;k++)if((power[k]!=RESET||(!resetSpawned&&!deferReset&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH)))pairs.push_back(k);
  std::array<bool,COUNT> current{};
  for(int k=0;k<count/2&&!pairs.empty();k++){unsigned at=bounded(unsigned(pairs.size()));int pair=pairs[at];pairs[at]=pairs.back();pairs.pop_back();kinds.push_back(power[pair]);kinds.push_back(counter[pair]);current[power[pair]]=current[counter[pair]]=true;}
- if(int(kinds.size())<count){std::vector<int> defensive;for(int k:counter)if(!previousKinds[k]&&!current[k]&&(k!=CAUSAL||!resetSpawned)&&(!balanced||(k!=CAUSAL&&k!=WARD)))defensive.push_back(k);if(defensive.empty())for(int k:counter)if(!balanced||(k!=CAUSAL&&k!=WARD))defensive.push_back(k);if(!defensive.empty()){int kind=defensive[bounded(unsigned(defensive.size()))];kinds.push_back(kind);current[kind]=true;}}
+ if(int(kinds.size())<count){std::vector<int> defensive;for(int k:counter)if(!previousKinds[k]&&!current[k]&&(k!=CAUSAL||(!resetSpawned&&!deferReset))&&(!balanced||(k!=CAUSAL&&k!=WARD)))defensive.push_back(k);if(defensive.empty())for(int k:counter)if(!balanced||(k!=CAUSAL&&k!=WARD))defensive.push_back(k);if(!defensive.empty()){int kind=defensive[bounded(unsigned(defensive.size()))];kinds.push_back(kind);current[kind]=true;}}
  count=int(kinds.size());
- for(int k=0;k<count;k++){int p=positions[k],kind=kinds[k];if(kind==RESET)resetSpawned=true;pickups[k]={kind,p%W,p/W};}
- // Keep automatic waves; one third of new pickups are stored actives.
+ // Keep the original RNG and pairing rules for the 2D modes. On a
+ // larger basin delay rewind past the opener and guarantee one stored
+ // skill per full table, with no preferred colour for the first seat.
  const int activePool=balanced?std::max(1,ACTIVE_COUNT-1):ACTIVE_COUNT;
- for(int k=0;k<count;k++)if(bounded(3)==0)pickups[k].kind=COUNT+int(bounded(unsigned(activePool)));
+ bool hasSkill=false;
+ bool heavy=false;
+ for(int k=0;k<count;k++){
+  int p=positions[k],kind=kinds[k];
+  if(!shore&&kind==RESET)resetSpawned=true;
+  if(bounded(3)==0)kind=COUNT+int(bounded(unsigned(activePool)));
+  if(shore){
+   // A full table can fill with duplicate half-evaporations before the
+   // first contact. One late heavy charge per wave leaves time to counter.
+   // Opening drops must let opponents establish a front before a well
+   // can catch everyone trying for the middle. Both counters remain edible.
+   if(elapsed<10500&&kind==ACTIVE_BLACK_HOLE)kind=bounded(2)?ACTIVE_CLEANSE:ACTIVE_FREEZE;
+   if(kind==DEATH||kind==ACTIVE_EVAPORATE){
+    if(elapsed<10500||heavy)kind=COUNT+int(bounded(elapsed<10500?2:3));
+    else heavy=true;
+   }
+   if(kind==RESET)resetSpawned=true;
+   if(kind==DEATH||kind>=COUNT)hasSkill=true;
+  }
+  pickups[vacant[k]]={kind,p%W,p/W};
+  if(shore)spawned[vacant[k]]=elapsed;
+ }
+ if(shore&&!hasSkill&&count>1){
+  int seat=vacant[bounded(unsigned(count))];
+  if(pickups[seat].kind==RESET)resetSpawned=false;
+  pickups[seat].kind=COUNT+int(bounded(unsigned(elapsed<10500?std::min(2,activePool):activePool)));
+ }
  previousKinds=current;suppressResetWave=false;wave++;
 }
 bool Items::concealedFrom(const State& s,int viewer,int team)const{return enabled&&active(team,INVISIBLE)&&!s.allied(viewer,team)&&!protectedBy(s,viewer,REVEAL);}
 bool Items::opposed(const State& s,int team,int effect)const{for(int t=0;t<s.teamCount;t++)if(s.players[t].score>0&&!s.allied(team,t)&&active(t,effect))return true;return false;}
 bool Items::protectedBy(const State& s,int team,int effect)const{for(int t=0;t<s.teamCount;t++)if(s.players[t].score>0&&s.allied(team,t)&&active(t,effect))return true;return false;}
-bool Items::blockedByPickup(int x,int y)const{if(!enabled)return false;for(const auto& p:pickups)if(p.kind>=0&&std::abs(x-p.x)<=PICKUP_RADIUS&&std::abs(y-p.y)<=PICKUP_RADIUS&&square(x-p.x)+square(y-p.y)<=square(radiusForHp(p.hp)))return true;return false;}
+bool Items::blockedByPickup(int x,int y)const{
+ if(!enabled)return false;
+ auto occupies=[=](const Pickup& p){
+  return p.kind>=0&&std::abs(x-p.x)<=PICKUP_RADIUS&&std::abs(y-p.y)<=PICKUP_RADIUS&&square(x-p.x)+square(y-p.y)<=square(radiusForHp(p.hp));
+ };
+ for(const auto& p:pickups)if(occupies(p))return true;
+ if(shore)for(const auto& p:charms)if(occupies(p))return true;
+ return false;
+}
 bool Items::canEnter(State& s,int team,int x,int y)const{const int W=s.map->width,H=s.map->height;[[maybe_unused]] const int N=W*H;return inside(s,x,y)&&!blockedByPickup(x,y)&&(!s.expedition||!s.expedition->blockedByLoot(x,y))&&(!s.map->isWall(x,y)||(active(team,PHASE)&&s.map->phaseAllowed(x,y)&&x>=16&&x<W-16&&y>=4&&y<H-4));}
 bool Items::canContact(State& s,int team,int x,int y)const{
  if(!inside(s,x,y))return false;Dot* other=s.field[x][y];
@@ -93,7 +176,7 @@ void Items::begin(State& s){
  if(rewindPending){rewind(s);return;}
  if(!enabled)return;capture(s);if(warmup>0){warmup=std::max(0,warmup-STEP_MS);return;}
  if(s.expedition){s.expedition->begin(s);if(s.expedition->cutoff>=0)return;}else elapsed+=STEP_MS;
- if(holeUntil&&holeUntil<=elapsed){resetPullOffsets(s);holeStart=holeUntil=holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);}
+ if(holeUntil&&holeUntil<=elapsed){resetPullOffsets(s);holeStart=holeUntil=holeX=holeY=holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);}
  for(int t=0;t<s.teamCount;t++){
   if(until[t][PHASE]&&until[t][PHASE]<=elapsed){exitPhase(s,t);until[t][PHASE]=0;}
   if(until[t][DEATH]&&until[t][DEATH]<=elapsed)deathStrike(s,t);
@@ -101,10 +184,10 @@ void Items::begin(State& s){
  }
  int before=epoch;
  for(int t=0;t<s.teamCount;t++){Player& p=s.players[t];if(p.x[4]==-3)command(s,t,p.y[4],p.x[3],p.y[3]);if(epoch!=before)return;}
- if(!s.expedition&&!hasPickups()&&nextWave>=0&&elapsed>=nextWave&&!(s.modes&&(s.modes->flags&ModesExt::FLAG_NO_ITEMS))){
+ if(!s.expedition&&(shore||!hasPickups())&&nextWave>=0&&elapsed>=nextWave&&!(s.modes&&(s.modes->flags&ModesExt::FLAG_NO_ITEMS))){
   spawnPair(s);
-  // Never replace a live wave. A full board retries without scanning every step.
-  nextWave=hasPickups()?-1:elapsed+1000;
+  // Full 3D boards leave every item untouched and retry on a timer.
+  nextWave=shore?elapsed+(hasPickups()?9300:1220):(hasPickups()?-1:elapsed+1000);
  }
 }
 int Items::moves(const State& s,Dot& d)const{
@@ -124,7 +207,7 @@ int Items::moves(const State& s,Dot& d)const{
 bool Items::pull(State& s,Dot& d){
  const int pullAge=elapsed-holeStart-BLACK_HOLE_WARNING_MS;
  if(pullAge<=0)return false; // Visible warning: no suction or core deaths yet.
- const int cx=s.map->width/2,cy=s.map->height/2;
+ const int cx=holeX,cy=holeY;
  const int dx=cx-int(d.x),dy=cy-int(d.y);
  const auto open=[&](int x,int y){return !s.map->isWall(x,y)&&!blockedByPickup(x,y)&&(!s.expedition||!s.expedition->blockedByLoot(x,y));};
  const auto inCore=[&](){return square(cx-d.x)+square(cy-d.y)<=square(BLACK_HOLE_RADIUS)&&open(d.x,d.y);};
@@ -132,6 +215,7 @@ bool Items::pull(State& s,Dot& d){
   const bool wasKing=d.isKing;const int lostTeam=d.team;
   s.field[d.x][d.y]=nullptr;--s.players[d.team].score;
   ++holeAbsorbed;lastHoleAbsorb=elapsed;
+  if(shore&&s.localFlow)s.localFlow->particleLost(d,ACTIVE_BLACK_HOLE);
   delete &d;
   if(wasKing&&s.modes)s.modes->onKingLostToHazard(s,lostTeam);
   return true;
@@ -143,7 +227,8 @@ bool Items::pull(State& s,Dot& d){
  if(!major)return false;
  const int distance=major+3*std::min(std::abs(dx),std::abs(dy))/8;
  const int falloff=std::max(32,std::max(s.map->width,s.map->height)/8);
- const int fullSpeed=(64+512*falloff/(falloff+distance))*2/5;
+ const int baseSpeed=(64+512*falloff/(falloff+distance))*2/5;
+ const int fullSpeed=shore?std::max(9,baseSpeed*s.map->width/1470):baseSpeed;
  const int speed=fullSpeed*std::min(BLACK_HOLE_RAMP_MS,pullAge)/BLACK_HOLE_RAMP_MS;
  const int fx=d.pullX+dx*speed/major,fy=d.pullY+dy*speed/major;
  const int mx=std::clamp(fx/256,std::min(0,dx),std::max(0,dx));
@@ -179,8 +264,8 @@ void Items::contact(State& s,Dot& defender,Dot& attacker){
  if(enabled){until[defender.team][INVISIBLE]=0;until[attacker.team][INVISIBLE]=0;if(active(defender.team,INVINCIBLE))return;}
  int before=defender.team;
  if(s.expedition)s.expedition->contact(s,defender,attacker);
- else if(!s.modes||!s.modes->handleContact(s,defender,attacker,100,100))combat::contact(defender,attacker.team,s.players);
- if(defender.team!=before){defender.squad=attacker.squad;defender.fingerSlot=attacker.fingerSlot;defender.wallSlideSteps=0;++audioCaptures[attacker.team];++audioCaptures[before];if(s.modes)s.modes->recordConversion(s,attacker.team,before,defender.x,defender.y);}
+ else if(!s.modes||!s.modes->handleContact(s,defender,attacker,100,100))combat::contact(defender,attacker.team,s.players,s.localFlow?s.localFlow->impactQuarters:3);
+ if(defender.team!=before){defender.squad=attacker.squad;defender.fingerSlot=attacker.fingerSlot;defender.wallSlideSteps=0;++audioCaptures[attacker.team];++audioCaptures[before];if(s.localFlow)s.localFlow->recordCapture(attacker.team,defender.x,defender.y);if(s.modes)s.modes->recordConversion(s,attacker.team,before,defender.x,defender.y);}
 }
 
 std::vector<int> Items::audioSnapshot(const State& s,int viewer,bool all)const{
@@ -195,7 +280,7 @@ int Items::relocate(State& s,int team,int x,int y){const int W=s.map->width;
  auto cells=area(s,team,int(army.size()),x,y);bool fits=!army.empty()&&cells.size()==army.size();
  for(size_t i=0;i<army.size();i++){Dot* d=army[i];if(fits){d->x=cells[i]%W;d->y=cells[i]/W;}s.field[d->x][d->y]=d;}if(fits){s.operations->clearTeam(s,team);if(s.expedition)s.expedition->seats[team].teleports++;}return fits?int(army.size()):0;
 }
-void Items::exitPhase(State& s,int team){const int W=s.map->width,H=s.map->height;[[maybe_unused]] const int N=W*H;
+void Items::exitPhase(State& s,int team){if(s.localFlow&&s.localFlow->recoverPhasing(team))return;const int W=s.map->width,H=s.map->height;[[maybe_unused]] const int N=W*H;
  std::vector<int> nearest(N,-1),queue;queue.reserve(N);
  for(int y=4;y<H-4;y++)for(int x=16;x<W-16;x++)if(!s.map->isWall(x,y)&&!s.field[x][y]&&!blockedByPickup(x,y)){int p=y*W+x;nearest[p]=p;queue.push_back(p);}
  size_t floorCount=queue.size(),fallback=0;
@@ -277,7 +362,17 @@ int Items::devour(State& s,Pickup& pickup){
   return true;
  };
  std::array<int,MAX_TEAMS> contact{},spent{};pickup.eater=-1;
- for(auto d:s.dots){if(!eligible(d->team)||(active(d->team,FREEZE)&&pickup.kind!=THAW&&pickup.kind!=ACTIVE_CLEANSE))continue;int dist=square(int(d->x)-pickup.x)+square(int(d->y)-pickup.y);if(dist<=square(radiusForHp(pickup.hp)+2)&&clear(s,d->x,d->y,pickup.x,pickup.y))contact[d->team]++;}
+ const int reach=radiusForHp(pickup.hp)+2;
+ auto count=[&](const Dot* d){
+  if(!d||!eligible(d->team)||(active(d->team,FREEZE)&&pickup.kind!=THAW&&pickup.kind!=ACTIVE_CLEANSE))return;
+  if(square(int(d->x)-pickup.x)+square(int(d->y)-pickup.y)<=square(reach)&&clear(s,d->x,d->y,pickup.x,pickup.y))contact[d->team]++;
+ };
+ if(shore){
+  // The field owns exactly one particle per occupied cell. Only inspect the
+  // small disc around each cache, even on a six-army board.
+  for(int x=std::max(0,pickup.x-reach);x<=std::min(s.map->width-1,pickup.x+reach);x++)
+   for(int y=std::max(0,pickup.y-reach);y<=std::min(s.map->height-1,pickup.y+reach);y++)count(s.field[x][y]);
+ }else for(auto d:s.dots)count(d);
  const int rotation=(wave+elapsed/STEP_MS)%s.teamCount;
  // Shared capped damage: even a dense army must devour for >=2.1 simulation seconds.
  int cursor=rotation;
@@ -315,7 +410,10 @@ void Items::deathStrike(State& s,int target){
 }
 void Items::end(State& s){if(!enabled||warmup>0)return;if(s.expedition)s.expedition->end(s);if(elapsed/STEP_MS%14==0)for(int t=0;t<s.teamCount;t++)if(active(t,QUARRY))quarry(s,t);if(!s.expedition)collect(s);
  bool sandbox=s.modes&&(s.modes->flags&(ModesExt::FLAG_SANDBOX|ModesExt::FLAG_NO_ITEMS))!=0;
- if(!sandbox&&warmup==0&&wave>0&&!hasPickups()&&nextWave<0)nextWave=elapsed+STEP_MS;
+ if(!sandbox&&warmup==0&&wave>0&&!hasPickups()){
+  if(shore)nextWave=std::min(nextWave,elapsed+1330);
+  else if(nextWave<0)nextWave=elapsed+STEP_MS;
+ }
  if(s.points.size()!=s.dots.size()*3){s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);}}
 
 void Items::freezeEnemies(State& s,int team,int duration){
@@ -329,7 +427,14 @@ void Items::thaw(State& s,int team,int duration){
  bool frozen=active(team,FREEZE);until[team][FREEZE]=0;immunity[team]=frozen?elapsed+duration:std::max(immunity[team],elapsed+duration);
  for(auto d:s.dots)if(d->team==team){d->freezeUntil=0;d->freezeImmuneUntil=immunity[team];}
 }
-int Items::activate(State& s,int team,int serial,int kind){
+bool Items::canPlaceHole(const State& s,int x,int y)const{
+ // Never clamp a miss into a cast. Check terrain again when executing a
+ // queued touch: a wall or pickup can change since the drag preview.
+ return x>=0&&y>=0&&x<s.map->width&&y<s.map->height
+     &&!s.map->isWall(x,y)&&!blockedByPickup(x,y)
+     &&(!s.expedition||!s.expedition->blockedByLoot(x,y));
+}
+int Items::activate(State& s,int team,int serial,int kind,int X,int Y){
  if(team<0||team>=s.teamCount||kind<0||kind>=ACTIVE_COUNT)return Expedition::INVALID;
  auto& seen=activeSeen[team];if(std::find(seen.begin(),seen.end(),serial)!=seen.end())return Expedition::STALE;
  seen.push_back(serial);if(seen.size()>256)seen.pop_front();
@@ -346,8 +451,12 @@ int Items::activate(State& s,int team,int serial,int kind){
   cooldown=CLEANSE_COOLDOWN;
  }else if(kind==BLACK_HOLE_SLOT){
   if(active(team,FREEZE)||blackHoleActive()||warmup>0)return result(Expedition::BLOCKED);
+  // Existing replay, demo and computer orders have no coordinates.
+  const bool fixed=X==-1&&Y==-1;
+  if(!fixed&&!canPlaceHole(s,X,Y))return result(Expedition::INVALID);
+  holeX=x=fixed?s.map->width/2:X;
+  holeY=y=fixed?s.map->height/2:Y;
   holeStart=elapsed;holeUntil=elapsed+BLACK_HOLE_MS;holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);
-  x=s.map->width/2;y=s.map->height/2;
  }else{
   if(active(team,FREEZE)||warmup>0)return result(Expedition::BLOCKED);
   std::array<int,MAX_TEAMS> targetLoss{},targetRemoved{},targetSeen{},sumX{},sumY{},cnt{};
@@ -370,6 +479,7 @@ int Items::activate(State& s,int team,int serial,int kind){
     int need=targetLoss[e]-targetRemoved[e];
     targetSeen[e]++;
     if(((targetSeen[e]&1)==1)||remTotal<=need){
+     if(shore&&s.localFlow)s.localFlow->particleLost(*d,ACTIVE_EVAPORATE);
      s.field[d->x][d->y]=nullptr;delete d;targetRemoved[e]++;continue;
     }
    }else if(e<s.teamCount&&targetLoss[e]>0){targetSeen[e]++;}

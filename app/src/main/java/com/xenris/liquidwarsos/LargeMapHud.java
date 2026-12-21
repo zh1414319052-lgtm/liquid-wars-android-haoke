@@ -44,8 +44,9 @@ final class LargeMapHud {
    hudBox(c,158,ty,40,th,0x3a0e2028,ha);hudLabel(c,cam().detail?com.xenris.liquidwarsos.BattleText.t("远景","Far"):com.xenris.liquidwarsos.BattleText.t("近景","Near"),178,tm,8.5f,0xc8b6e7d5,ha);
    String[] labels={surface().audio().enabled()?com.xenris.liquidwarsos.BattleText.t("声音开","Sound"):com.xenris.liquidwarsos.BattleText.t("静音","Mute"),com.xenris.liquidwarsos.BattleText.t("帧率","FPS"),com.xenris.liquidwarsos.BattleText.t("玩法","Guide")};for(int i=0;i<3;i++){float xx=BattleHudLayout.utilityX(w,i),width=i==0?43:41;hudBox(c,xx,ty,width,th,0x3a0e2028,ha);hudLabel(c,labels[i],xx+width/2,tm,i==0?8.0f:8.5f,i==2?0xcce8dfbd:0xc8b6e7d5,ha);}
    OperationsSnapshot ops=orders().facts();hudBox(c,w/2-76,ty,152,25,0x38162a30,ha);
-   String state=SnapshotItems.count(data)>0?com.xenris.liquidwarsos.BattleText.t("余道具 ","Items: ")+SnapshotItems.count(data)+com.xenris.liquidwarsos.BattleText.t("件",""):data[2]==0?com.xenris.liquidwarsos.BattleText.t("首波 ","Wave ")+Math.max(0,(data[1]-data[0]+999)/1000)+"s":com.xenris.liquidwarsos.BattleText.t("下波就绪","Wave ready");
-   hudLabel(c,state,w/2,ty+10.5f,8.0f,0xcce9edcf,ha);hudLabel(c,ops!=null&&ops.mode()==1?com.xenris.liquidwarsos.BattleText.t("控点 ","Control ")+ops.raw[7+StaticBits.team]+" / "+ops.raw[4]:com.xenris.liquidwarsos.BattleText.t("吞完刷新下一轮","Clear for next wave"),w/2,ty+20.5f,7.5f,0xc0d8e6d8,ha);
+   boolean noWaves=data[1]==Integer.MAX_VALUE;
+   String state=noWaves?BattleText.t("无道具","No items"):SnapshotItems.count(data)>0?com.xenris.liquidwarsos.BattleText.t("余道具 ","Items: ")+SnapshotItems.count(data)+com.xenris.liquidwarsos.BattleText.t("件",""):data[2]==0?com.xenris.liquidwarsos.BattleText.t("首波 ","Wave ")+Math.max(0,(data[1]-data[0]+999)/1000)+"s":com.xenris.liquidwarsos.BattleText.t("下波就绪","Wave ready");
+   hudLabel(c,state,w/2,ty+10.5f,8.0f,0xcce9edcf,ha);hudLabel(c,ops!=null&&ops.mode()==1?com.xenris.liquidwarsos.BattleText.t("控点 ","Control ")+ops.raw[7+StaticBits.team]+" / "+ops.raw[4]:noWaves?BattleText.t("纯净对战","Classic rules"):com.xenris.liquidwarsos.BattleText.t("吞完刷新下一轮","Clear for next wave"),w/2,ty+20.5f,7.5f,0xc0d8e6d8,ha);
    drawMap(c,mini(),false);hudLabel(c,com.xenris.liquidwarsos.BattleText.t("点击展开 · 战术地图","Tap to expand map"),mini().centerX(),mini().bottom+11,7.8f,0xbce5efdf,ha);slots.draw(c,w,h,ha);
   }else{
    box(c,0,0,w,h,0xea193036);drawMap(c,frame(),true);
@@ -64,7 +65,8 @@ final class LargeMapHud {
    if(kind==20){for(int a=0;a<3;a++){double t=a*Math.PI/3;c.drawLine(xx-(float)Math.cos(t)*radius,yy-(float)Math.sin(t)*radius,xx+(float)Math.cos(t)*radius,yy+(float)Math.sin(t)*radius,paint);}}
    else if(kind==BlackHoleVisual.CLASSIC_PICKUP) slots.holeMarker(c,xx,yy,radius);else if(kind==21||kind==7||kind==23){Path q=new Path();q.moveTo(xx,yy-radius);q.lineTo(xx+radius,yy);q.lineTo(xx,yy+radius);q.lineTo(xx-radius,yy);q.close();c.drawPath(q,paint);}else c.drawRect(xx-radius*.7f,yy-radius*.7f,xx+radius*.7f,yy+radius*.7f,paint);
   }
-  if(slots.holeUntil>0&&data!=null&&slots.holeUntil>data[0])slots.holeMarker(c,x(cam.width/2,r),y(cam.height/2,r),large?8:6);
+  int point=items().holeOrigin();
+  if(slots.holeUntil>0&&data!=null&&slots.holeUntil>data[0]&&point>=0)slots.holeMarker(c,x(point>>>16,r),y(point&65535,r),large?8:6);
   OperationsSnapshot ops=orders().facts();if(ops!=null){for(int k=0;k<ops.sites();k++){int b=ops.site(k);dot(c,x(ops.raw[b],r),y(ops.raw[b+1],r),large?6:4,ops.raw[b+2]<0?0xffecd6a1:TeamPalette.color(ops.raw[b+2]));if(large)label(c,""+(k+1),x(ops.raw[b],r),y(ops.raw[b+1],r)+3,8,0xff193238);}
    for(int g=0;g<3;g++){int b=ops.group(StaticBits.team,g);if(ops.raw[b]>0){dot(c,x(ops.raw[b+1],r),y(ops.raw[b+2],r),large?6:3.5f,TeamPalette.color(StaticBits.team));if(large)label(c,""+(char)('A'+g),x(ops.raw[b+1],r),y(ops.raw[b+2],r)+3,8,Color.WHITE);}}
   }

@@ -52,13 +52,18 @@ public final class ServerFinder {
     }
 
     public static synchronized void search(Context context, Consumer<List<LanRoom>> callback) {
+        search(context,callback,false);
+    }
+
+    public static synchronized void search(Context context, Consumer<List<LanRoom>> callback,boolean atlas) {
+        int port=atlas?51057:StaticBits.PORT_NUMBER;
         stopSearching();
-        NsdRoomDiscovery.Browser browser = new NsdRoomDiscovery.Browser(context, callback);
+        NsdRoomDiscovery.Browser browser = new NsdRoomDiscovery.Browser(context, callback,atlas);
         nsdBrowser = browser;
         Context application = context.getApplicationContext();
         try {
-            udpBrowser = new LegacyLanDiscovery.Browser(StaticBits.PORT_NUMBER + 1,
-                    StaticBits.PORT_NUMBER, () -> NetInfo.broadcastAddresses(application), browser::acceptUdp);
+            udpBrowser = new LegacyLanDiscovery.Browser(port + 1,
+                    port, () -> NetInfo.broadcastAddresses(application), browser::acceptUdp);
         } catch (IOException unavailable) { Log.w("LiquidWarsLAN", "UDP discovery unavailable", unavailable); }
     }
 

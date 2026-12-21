@@ -1,0 +1,60 @@
+# id cycle warn active tool(s) profile radius-x radius-z | role | counterplay
+01 12 2 4 8 wind 104 52|选一处立即反吹，提前把追兵推离弯道|Reverse the crosswind at a bend to scatter pursuers.
+02 14 2 8 6 gate 92 40|超载会断桥，冰锚让双方安全通过|Lock the ice to let both teams cross safely.
+03 13 2 3 7 gate 51 46|冷却一处熔沟通行，另一处喷发时弹开兵群|Quench a rift to cross. Eruptions fling units away.
+04 11 2 4 8 gate 43 49|撑开一扇根门，另一扇会随呼吸收紧|Brace one arch. Other roots close in a rhythm.
+05 15 2 6 8 gate 47 48|冲掉硬盐墙与盐壳。退潮会重设盐墙|Dissolve the salt wall and slow crust until low tide.
+06 13 2 4 9 flow 114 52|立即把泥洪导向选中支沟，借水冲阵|Send the surge down the chosen gully to split a line.
+07 14 3 6 10 slow 108 51|为一条支流留足水深，退潮时仍可疾行|Keep a channel deep enough to race through low tide.
+08 12 2 5 7 gate 38 51|两道岩门轮动，石楔将选中的门固定在当前状态|Freeze the selected moving gate, open or shut.
+09 10 2 3 9 rock 115 52|桩可拦下一次滚石，护住整条坡道|Stop one boulder before it sweeps down the pass.
+10 16 3 3 8 gate 57 46|转木开一条内环路，另一条封闭并扫开队伍|Swing the log. One path opens as the other is swept.
+11 14 2 5 6 flow 118 58|立即放水，沿箭头加速，冲到池底再转向|Drain a basin now and ride the current downstream.
+12 12 2 6 9 track 95 59|孢子灯追踪敌方主队，发光菌环会泄露行迹|Reveal the enemy trail. Glow rings expose your own.
+13 11 2 3 5 sink 81 73|把所选小队前锋拉到指定坑沿，避开坑心吸力|Pull the selected vanguard to a rim before collapse.
+14 13 2 5 8 spin 85 72|吹停一处旋流，另一处仍将人卷进内湾|Calm the chosen whirlpool and flank around the other.
+15 12 2 6 8 slide 108 52|在一个弯道防滑，镜面上的部队会沿原方向滑动|Roughen a turn. Bare glass preserves momentum.
+16 16 2 3 5 gate 47 47|击穿一面木墙，震波沿木列弹开两侧部队|Break a trunk permanently. Dodge the line shock.
+17 15 3 6 8 flow 103 62|选上游先灌，逆行减速，几秒后水落到下一级|Flood one field first. The lower field fills next.
+18 11 2 4 8 flow 114 51|选中一条辫道，1.6 秒后水流会将人推向岔口|Choose a riverbed and ride the flood to its fork.
+19 15 3 5 10 gate 49 49|划线后满 90 人或落土前疏散一次，双方都能撤|Evacuate both sides once at 90 troops or just before the fall.
+20 12 2 4 8 gate 50 49|吹开一条落叶捷径。密集队伍惊鸟会引来追击|Clear a hidden cut. A large noisy group draws pursuit.
+21 11 2 2 6 spring 113 46|立刻触发横向回弹，把部队送向侧巷|Snap bamboo sideways early to enter a flank.
+22 14 2 7 9 slow 91 71|铺出硬路。没有苇席时越挤越难离开|Lay a mat. Crowding makes unprotected mud deeper.
+23 15 3 6 9 gate 42 50|保住一侧山口，另一侧同时加速积雪封路|Shield a pass and divert snow to seal the other.
+24 14 3 4 9 cart 127 51|拨道岔，2.4 秒后发车，随车前推|Select the next rail. Ride the cart to its terminus.
+25 15 2 5 5 gate 38 48|让选定石柱提前坠下，挡路一阵后碎开|Drop a pillar now. It shatters after five seconds.
+26 11 2 3 7 burst 83 70|将喷发转到选定池，利用冲击反弹|Vent the selected pool and surf the shock outward.
+27 13 2 6 8 wind 115 62|反转一条山脊上的风。逆风慢，顺风快|Reverse the ridge wind. Tailwinds beat headwinds.
+28 13 2 4 8 flow 101 56|垫高一段堤阻断横流，或让水带你下池|Raise a dike or let the spill carry you to the lower pool.
+29 15 2 4 6 gate 46 50|凿穿一段晶壁。新缺口永久畅通但初期有碎晶|Tunnel through jade. Fresh grit slows both armies.
+30 12 2 5 8 track 95 61|在分路散布诱饵。沾上花粉的队伍会暴露|Draw a false trail. Pollen reveals real movements.
+31 14 3 5 8 gate 52 48|裂缝张开前补平一侧，没补的会把队伍推回|Patch a split to avoid being knocked back.
+32 16 2 6 7 gate 52 48|两座潮洞同时退水，回浪前离开洞口|Drain both caves. Exit before the tide returns.
+33 14 2 4 9 gate 44 47|锯断晶枝换路，断枝暂时堵住另一通道|Saw one spar open. Debris obstructs its neighbour.
+34 11 2 5 9 slide 103 57|压实一段沙脊，转弯时不会侧滑入海湾|Pack a corner to avoid sliding into the bay.
+35 13 3 4 9 ferry 83 62|延迟一侧发船。两座浮台往返运送两岸部队|Delay a raft. Both platforms carry troops across the lake.
+36 14 2 6 9 flow 119 54|点灯 2 秒后涨潮，顺水道中央冲向河口|Light a channel to ride its next tide to the estuary.
+37 12 2 6 8 wind 99 53|翻转潮门，逆行的队伍会被排出水道|Reverse the current to eject a pursuing fleet.
+38 13 3 6 10 mist 112 70|雾中远敌隐蔽，风灯照亮选区并暴露自己|Reveal a misty lane. Your lantern also gives you away.
+39 15 3 7 8 slow 120 53|润湿一条双向快路，水干后湿地变软|Wet a fast two-way route before the sand dries.
+40 12 2 4 7 gate 47 49|修出一条临时捷径。珊瑚长回前先让后排撤开|Trim a reef. Falling behind risks a shove at regrowth.
+41 11 2 3 8 arc 115 48|绝缘一段栈道，下一段脉冲仍会驱散密集队伍|Cut one circuit. Crowds still conduct the other pulse.
+42 14 2 5 8 gate 43 50|加固一个坡口。低坡坍塌时只剩半幅可走|Brace a ramp to keep the full lane during a slump.
+43 13 2 5 8 gate 49 47|提前分开一处冰口，另一处合拢时会向两侧挤压|Open a passage before the pack ice squeezes shut.
+44 11 2 5 7 fire 112 51|浇灭一排燃木。顺风复燃的火线会推回兵群|Douse one firebreak. Flames push both forces back.
+45 14 2 5 9 gate 48 51|架梯开双向近路。暴露的坡面会将队伍送回坡底|Bridge a slope. Loose scree slides back to its foot.
+46 14 3 6 8 slow 106 71|重新冻硬一处软地，融沉的地面越来越慢|Refreeze a patch before the thaw bogs down your troops.
+47 16 2 3 9 gate 46 49|选一门拉起，另一门会落下。外环始终畅通|Raise a gate to shut the other. The outer route stays open.
+48 12 2 4 8 wave 99 82|将一圈共鸣导向选定晶柱，让波面送走敌兵|Send a growing shock ring out of one crystal.
+49 14 2 5 9 gate 47 49|撑住回程拱门，另一根肋骨倒下时仍能返回|Prop up a return arch while the other rib falls.
+50 15 3 5 7 ferry 85 57|凿冰候船，满 140 人或倒数 2.2 秒时出发|Launch with 140 aboard or 2.2s left.
+51 16 3 7 9 mist 125 63|沙幕隐去远敌。测绘旗标出通道并帮助全队穿谷|Mark a safe route and guide squads through blowing sand.
+52 14 3 6 9 wind 125 55|把顺风转给相邻长廊，另一侧随即出现逆风|Divert a tailwind. The opposite passage gets a headwind.
+53 14 2 5 8 gate 56 49|架设隔热踏板。熔断前抢过，落单者送回近岸|Lay heat tiles and cross before they melt back.
+54 13 2 6 8 slide 123 53|撒盐融出一段可转弯的水路，冰面仍会直滑|Melt a turning lane to double back on sliding troops.
+55 16 3 3 9 gate 54 47|选定绞盘拖动船骸换道，避开船尾扫链|Winch the wreck aside. Dodge the swinging chain.
+56 12 2 4 6 ferry 75 61|让选中队靠近林窗，荡到另一个窗口后短暂减速|Swing one vanguard across. Landings cost momentum.
+57 12 3 3 9 launch 78 67|标记下个落点。光圈收紧后将圈内两军弹出|Set a landing site for the next orbital launch.
+58 13 3 4 9 portal 75 63|交换两处出口，光柱显示下一轮落点|Swap exit gates. Follow the matching beams.
+59 17 3 4 10 gate 43 51|抬闸点灯，120 人守在门内可缓慢恢复|Lift a gate. Keep 120 in its light to recover.

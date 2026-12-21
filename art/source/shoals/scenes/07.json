@@ -1,0 +1,71 @@
+{
+  "id": 7,
+  "key": 8,
+  "title": "Limestone Maze",
+  "name": "石灰迷岩",
+  "landmark": "moonarch",
+  "monument": [
+    310,
+    9.08,
+    120
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        460,
+        6.8,
+        540
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        740,
+        6.8,
+        180
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 105756,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "e560d4775c3e1c2a05d65b137167c9baf2de5aa4c04cdae1144a21f0179eb29c",
+  "collision_sha256": "e970c01fc3bcdacf7f9eb0eb5c2c7bd6f6fa7a7ed4007361922da4ba054a6d56",
+  "terrain_sha256": "260ce4cfb5d95689d825aa77f5871b7951aca524cc7305a00644e79cb4e69f8b",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

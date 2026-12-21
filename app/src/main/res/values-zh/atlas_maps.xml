@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="atlas_maps">
+        <item>风蚀砂谷</item>
+        <item>冰裂峡湾</item>
+        <item>熔岩裂原</item>
+        <item>雨林板根</item>
+        <item>盐晶浅滩</item>
+        <item>红树林湾</item>
+        <item>石灰迷岩</item>
+        <item>针叶倒木</item>
+        <item>潮汐岩池</item>
+        <item>荧菌洞地</item>
+        <item>陨坑红壤</item>
+        <item>珊瑚环礁</item>
+        <item>黑曜断脊</item>
+        <item>硅木林地</item>
+        <item>梯田水埂</item>
+        <item>白垩岬湾</item>
+        <item>秋林落叶</item>
+        <item>青竹幽径</item>
+        <item>冰碛石垄</item>
+        <item>铁红台地</item>
+        <item>钟乳洞坪</item>
+        <item>硫泉洼地</item>
+        <item>翡翠矿脉</item>
+        <item>石楠荒原</item>
+        <item>海蚀洞滩</item>
+        <item>石膏晶簇</item>
+        <item>冻湖冰排</item>
+        <item>河口三角</item>
+        <item>礁柱群湾</item>
+        <item>雾沼草甸</item>
+        <item>沙海绿洲</item>
+        <item>枝珊瑚海</item>
+        <item>铜绿蚀地</item>
+        <item>浮冰裂海</item>
+        <item>焦木灰林</item>
+        <item>蛇纹石谷</item>
+        <item>紫晶洞盆</item>
+        <item>古骨河床</item>
+        <item>断冰峡湾</item>
+        <item>丹霞回廊</item>
+        <item>赤砂风廊</item>
+        <item>熔脉玄原</item>
+        <item>霜盐碎境</item>
+        <item>沉船浅滩</item>
+        <item>丛林根脉</item>
+        <item>月海断环</item>
+        <item>紫晶裂隙</item>
+        <item>废城断垣</item>
+        <item>潮轮环礁</item>
+        <item>霓虹电阵</item>
+    </string-array>
+</resources>

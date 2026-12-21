@@ -1,0 +1,80 @@
+{
+  "id": 3,
+  "key": 3,
+  "title": "Lava Rift",
+  "name": "熔岩裂原",
+  "landmark": "furnace",
+  "monument": [
+    600,
+    9.08,
+    550
+  ],
+  "axis": 3,
+  "pivots": {
+    "AxleZ": {
+      "position": [
+        600.0,
+        36.45,
+        584.51
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        390,
+        6.8,
+        480
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        810,
+        6.8,
+        240
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 135778,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleZ",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "bec67457cabc013dd746db969c17da499fd82052260cf5685bd8b49abf67cd68",
+  "collision_sha256": "f77b329fd5767fefc0c7bad9d9b82e5619e6819bcc0afd8fd97e687f73c7c8e4",
+  "terrain_sha256": "422a2f59b077935e8b8647e407e40aa8e2630efe07d75ba72b1855005df4c119",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

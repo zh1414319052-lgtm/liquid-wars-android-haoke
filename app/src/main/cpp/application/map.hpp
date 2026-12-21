@@ -54,6 +54,7 @@ class Map {
     public:
         const int width,height,id;
         Map(int mapID, int transform=0, bool garden=false);
+        Map(int w, int h, const uint8_t* packed);
         int transform() const { return flip; }
         ~Map();
         void loadTexture();
@@ -61,6 +62,7 @@ class Map {
         std::array<int,5> textureInfo() const {return {{tiled?tileColumns*tileRows:0,tileContentW,tileContentH,tileStorageW,tileStorageH}};}
         bool isWall(int width, int height);
         bool phaseAllowed(int x,int y)const;
+        void protectCoast(const uint8_t* bits){phaseLand.assign(bits,bits+(size_t(width)*height+7)/8);}
         // Expedition obstacles occupy otherwise valid land; clearing restores
         // only their recorded cells, never rivers, bridges or original rocks.
         bool temporaryObstacle(int x,int y,int radius,bool solid);

@@ -4,8 +4,15 @@ android {
     if (project.hasProperty('formalDevice185')) { testBuildType "release" }
     buildFeatures { buildConfig true }
     // The historical protocol probe is x86_64-only; UI checks need no JNI probe.
-    if (project.hasProperty('uiQa185') || project.hasProperty('gardenQa186')) {
+    if (project.hasProperty('uiQa185') || project.hasProperty('gardenQa186') || project.hasProperty('fjordQa')) {
         sourceSets { androidTest { jniLibs.srcDirs = [] } }
+    }
+    if (project.hasProperty('fjordQa')) {
+        // The archived 1.74/1.75 joystick probes target a retired layout.
+        sourceSets {
+            androidTest { java.srcDirs = ['src/fjordAndroidTest/java'] }
+            debug { manifest.srcFile 'src/fjordAndroidTest/hostManifest.xml' }
+        }
     }
     if (project.hasProperty('gardenProbe189')) {
         sourceSets { androidTest { jniLibs.srcDirs = ['src/androidTest/garden189Jni'] } }
@@ -20,12 +27,13 @@ android {
     ndkVersion "28.2.13676358"
     namespace "com.xenris.liquidwarsos"
     defaultConfig {
-        applicationId "com.xenris.liquidwarsos.haoke"
-        manifestPlaceholders = [appLabel: project.hasProperty('gardenQa186') ? '@string/qa_app_name' : '@string/app_name']
+        applicationId "com.xenris.liquidwarsos.haoke.atlas"
+        buildConfigField 'boolean', 'SHOALS', 'false' 
+        manifestPlaceholders = [appLabel: project.hasProperty('gardenQa186') ? '@string/qa_app_name' : '@string/fjord_label']
         minSdk 26
         targetSdk 34
-        versionName "2.16.2"
-        versionCode 91
+        versionName "2.18.2"
+        versionCode 95
         resValue "string", "ui_version", versionName
         resourceConfigurations += ["en", "zh", "b+zh+Hant"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -52,7 +60,7 @@ android {
             renderscriptDebuggable true
             minifyEnabled false
             multiDexEnabled false
-            applicationIdSuffix project.hasProperty('gardenQa186') ? '.garden186' : project.hasProperty('uiQa185') ? '.ui185' : project.hasProperty('onlinePeer') ? '.qa_peer' : '.debug'
+            applicationIdSuffix project.hasProperty('gardenQa186') ? '.garden186' : project.hasProperty('uiQa185') ? '.ui185' : project.hasProperty('onlinePeer') ? '.qa_peer' : ''
         }
     }
     externalNativeBuild {
@@ -68,7 +76,17 @@ android {
     if (project.hasProperty('joystick213Probe')) {
         sourceSets.androidTest.jniLibs.srcDir 'src/androidTest/guest193Jni'
     }
+    // Godot seeks directly into the PCK on every map switch. Individual assets
+    // are already compressed. Deflating the whole container breaks fast seeking.
+    androidResources { noCompress += ['pck'] }
     packagingOptions {
+        // Use the host NDK runtime consistently for Godot and the native rules.
+        // Universal APK contains four copies of the engine. Deflate them
+        // losslessly and let Android extract only the selected ABI on install.
+        jniLibs {
+            useLegacyPackaging true
+            pickFirsts += ['**/libc++_shared.so']
+        }
         resources {
             excludes += ['META-INF/DEPENDENCIES.txt', 'META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt', 'META-INF/MANIFEST.MF', 'META-INF/NOTICE', 'META-INF/NOTICE.txt', 'META-INF/ASL2.0']
         }

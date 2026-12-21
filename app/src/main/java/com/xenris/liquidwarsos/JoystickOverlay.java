@@ -139,7 +139,7 @@ public final class JoystickOverlay extends View {
         paint.setColor(0xff4ce0a8);c.drawLine(track.left,track.centerY(),thumb,track.centerY(),paint);paint.setStyle(Paint.Style.FILL);c.drawCircle(thumb,track.centerY(),9*dp,paint);
     }
     @Override protected void onDraw(Canvas c){
-        if(!visible())return;
+        if(!visible()||items().placingHole())return;
         // Existing follow marker, including touch mode. No separate joystick crosshair.
         items().drawFollowTargets(c);
         if(editing){paint.setStyle(Paint.Style.FILL);paint.setColor(0x55102024);c.drawRect(0,0,getWidth(),getHeight(),paint);}

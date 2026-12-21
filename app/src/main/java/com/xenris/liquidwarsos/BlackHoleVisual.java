@@ -11,7 +11,7 @@ import android.graphics.RectF;
 import java.io.IOException;
 import java.io.InputStream;
 
-/** Projects the approved Pixelbolt sprite at the authoritative map center. */
+/** Projects the approved Pixelbolt sprite at the authoritative cast position. */
 final class BlackHoleVisual {
     static final int FACTS = 0x4c574248;
     static final int CLASSIC_PICKUP = 22;
@@ -44,9 +44,14 @@ final class BlackHoleVisual {
 
     void draw(Canvas canvas, WorldCamera camera, float left, float top, float width, float height,
               float density, int time, int start, int until, int absorbed, int lastAbsorb) {
+        drawAt(canvas,camera,left,top,width,height,density,time,start,until,absorbed,lastAbsorb,camera.width/2,camera.height/2);
+    }
+
+    void drawAt(Canvas canvas, WorldCamera camera, float left, float top, float width, float height,
+                float density, int time, int start, int until, int absorbed, int lastAbsorb, int mapX, int mapY) {
         if (until <= time || time < start) return;
-        float x = left + camera.screenX(camera.width / 2, width);
-        float y = top + camera.screenY(camera.height / 2, height);
+        float x = left + camera.screenX(mapX, width);
+        float y = top + camera.screenY(mapY, height);
         int age = time - start;
         float half = Math.min(98 * density, Math.max(21 * density, 26 * width / camera.viewWidth));
         half *= .68f + .32f * Math.min(1f, age / 220f);

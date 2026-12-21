@@ -20,6 +20,14 @@ package com.xenris.liquidwarsos;
 import android.content.res.AssetManager;
 
 public class NativeInterface {
+    public static native void fjordStop();
+    public static native boolean fjordBay(int number,int teams,int level,int seed,int seat,boolean practice);
+    public static native int fjordHelm(int kind,int a,int b,int c);
+    public static native int[] fjordTide(int ticks);
+    public static native int[] fjordLane(int group);
+    public static native byte[] fjordOcean();
+    public static native long fjordSeats(int humanMask,int ownSeat);
+    public static native long fjordFrame(int ticks,int[] commands,boolean checkpoint);
     public static native void createExpeditionProxy(int team,int seats);
     public static native int[] expeditionWire(int viewer);
     public static native boolean expeditionReceive(int[] packet);
@@ -46,6 +54,7 @@ public class NativeInterface {
     public static native void init(AssetManager assetManager);
     public static native void uninit();
     public static native void stepDots();
+    public static native int classicSeed(int seed, int map, int orientation);
     public static native void createGame(int team, int map, int seed, int dotsPerTeam);
     public static native void destroyGame();
     /** Initialization only: actual native spawn cursors, interleaved x/y. */
@@ -62,6 +71,8 @@ public class NativeInterface {
     public static native int teamScore(int p);
     public static native int totalParticles();
     public static native boolean blackHoleActive();
+    public static native boolean canPlaceBlackHole(int x,int y);
+    public static native int blackHolePoint(int start);
     public static native int[] audioSnapshot(int viewer,boolean spectator);
     public static native int playTimeMillis();
     public static native boolean areAllied(int a,int b);

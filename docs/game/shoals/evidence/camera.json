@@ -1,0 +1,2824 @@
+{
+ "steps": 43432,
+ "seconds_per_step": 0.07,
+ "dispersed": 19430,
+ "samples_on_wire": 2192,
+ "cases": 100,
+ "after_measure": 58,
+ "vanished": 0,
+ "centroid": {
+  "mean_share": 0.741869,
+  "below_10_percent": 3134,
+  "travel_heights": 594.02,
+  "fast_pan_steps": 97
+ },
+ "cluster": {
+  "mean_share": 0.798741,
+  "below_10_percent": 510,
+  "travel_heights": 623.671,
+  "fast_pan_steps": 0
+ },
+ "executable": "ab1bc6a34e71f1e18ce8a5539db715032c7889b167cd902c080ed5db97807744",
+ "cases_by_chart": [
+  {
+   "map": 1,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 434,
+   "packets": 25,
+   "state": 4189022389,
+   "centroid": [
+    195367,
+    346378,
+    247.6,
+    22,
+    7.09972,
+    2
+   ],
+   "cluster": [
+    240534,
+    346378,
+    332.108,
+    5,
+    5.79792,
+    0
+   ]
+  },
+  {
+   "map": 1,
+   "sides": 6,
+   "start": 1,
+   "seed": 15370,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 288,
+   "packets": 25,
+   "state": 3387041024,
+   "centroid": [
+    209102,
+    267235,
+    375.707,
+    0,
+    5.14072,
+    0
+   ],
+   "cluster": [
+    207580,
+    267235,
+    376.04,
+    0,
+    5.57689,
+    0
+   ]
+  },
+  {
+   "map": 2,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 389,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 84,
+   "packets": 20,
+   "state": 952847476,
+   "centroid": [
+    91854,
+    108920,
+    351.471,
+    0,
+    5.30265,
+    0
+   ],
+   "cluster": [
+    95784,
+    108920,
+    360.725,
+    0,
+    3.73266,
+    0
+   ]
+  },
+  {
+   "map": 2,
+   "sides": 6,
+   "start": 2,
+   "seed": 15627,
+   "frames": 339,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 146,
+   "packets": 17,
+   "state": 902492265,
+   "centroid": [
+    99006,
+    132075,
+    266.342,
+    1,
+    3.30855,
+    1
+   ],
+   "cluster": [
+    102585,
+    132075,
+    274.082,
+    0,
+    4.04022,
+    0
+   ]
+  },
+  {
+   "map": 3,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 474,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 276,
+   "packets": 24,
+   "state": 2157401001,
+   "centroid": [
+    92419,
+    145735,
+    338.718,
+    24,
+    9.93967,
+    4
+   ],
+   "cluster": [
+    100863,
+    145735,
+    347.963,
+    19,
+    11.7677,
+    0
+   ]
+  },
+  {
+   "map": 3,
+   "sides": 6,
+   "start": 3,
+   "seed": 15884,
+   "frames": 500,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 270,
+   "packets": 25,
+   "state": 2379793508,
+   "centroid": [
+    202650,
+    227983,
+    436.411,
+    0,
+    7.34771,
+    0
+   ],
+   "cluster": [
+    197673,
+    227983,
+    416.346,
+    0,
+    6.21541,
+    0
+   ]
+  },
+  {
+   "map": 20,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 89,
+   "packets": 25,
+   "state": 2455196142,
+   "centroid": [
+    312518,
+    349666,
+    432.085,
+    0,
+    4.90268,
+    0
+   ],
+   "cluster": [
+    316322,
+    349666,
+    441.898,
+    0,
+    5.34852,
+    0
+   ]
+  },
+  {
+   "map": 20,
+   "sides": 6,
+   "start": 2,
+   "seed": 20253,
+   "frames": 361,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 231,
+   "packets": 19,
+   "state": 1042838822,
+   "centroid": [
+    66319,
+    107730,
+    168.786,
+    60,
+    5.61977,
+    1
+   ],
+   "cluster": [
+    84869,
+    107730,
+    252.138,
+    4,
+    7.43658,
+    0
+   ]
+  },
+  {
+   "map": 37,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 452,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 126,
+   "packets": 23,
+   "state": 3746915785,
+   "centroid": [
+    111882,
+    121270,
+    399.954,
+    5,
+    6.14442,
+    0
+   ],
+   "cluster": [
+    110553,
+    121270,
+    403.492,
+    0,
+    5.53876,
+    0
+   ]
+  },
+  {
+   "map": 37,
+   "sides": 6,
+   "start": 1,
+   "seed": 24622,
+   "frames": 197,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 10,
+   "state": 2447393643,
+   "centroid": [
+    61072,
+    67126,
+    172.107,
+    0,
+    0.896359,
+    0
+   ],
+   "cluster": [
+    60636,
+    67126,
+    170.515,
+    0,
+    0.745443,
+    0
+   ]
+  },
+  {
+   "map": 50,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 356,
+   "packets": 25,
+   "state": 3970609044,
+   "centroid": [
+    103084,
+    192967,
+    250.281,
+    111,
+    9.64312,
+    0
+   ],
+   "cluster": [
+    136373,
+    192967,
+    338.391,
+    15,
+    8.23806,
+    0
+   ]
+  },
+  {
+   "map": 50,
+   "sides": 6,
+   "start": 2,
+   "seed": 27963,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 226,
+   "packets": 25,
+   "state": 4168888750,
+   "centroid": [
+    105407,
+    142831,
+    348.639,
+    66,
+    9.87705,
+    5
+   ],
+   "cluster": [
+    119105,
+    142831,
+    391.979,
+    12,
+    7.54801,
+    0
+   ]
+  },
+  {
+   "map": 4,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 390,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 136,
+   "packets": 20,
+   "state": 1927442460,
+   "centroid": [
+    97318,
+    114174,
+    335.319,
+    0,
+    5.13965,
+    0
+   ],
+   "cluster": [
+    90974,
+    114174,
+    319.715,
+    0,
+    5.87816,
+    0
+   ]
+  },
+  {
+   "map": 4,
+   "sides": 6,
+   "start": 4,
+   "seed": 16141,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 422,
+   "packets": 25,
+   "state": 1568036606,
+   "centroid": [
+    250137,
+    394068,
+    287.764,
+    49,
+    8.34968,
+    2
+   ],
+   "cluster": [
+    251785,
+    394068,
+    298.228,
+    11,
+    11.6575,
+    0
+   ]
+  },
+  {
+   "map": 5,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 347,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 163,
+   "packets": 18,
+   "state": 3234700133,
+   "centroid": [
+    93518,
+    102616,
+    323.377,
+    0,
+    5.89543,
+    0
+   ],
+   "cluster": [
+    84287,
+    102616,
+    295.372,
+    0,
+    6.41545,
+    0
+   ]
+  },
+  {
+   "map": 5,
+   "sides": 6,
+   "start": 5,
+   "seed": 16398,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 193,
+   "packets": 25,
+   "state": 2987094172,
+   "centroid": [
+    341867,
+    406828,
+    400.212,
+    10,
+    5.8033,
+    0
+   ],
+   "cluster": [
+    352720,
+    406828,
+    420.589,
+    3,
+    5.9482,
+    0
+   ]
+  },
+  {
+   "map": 6,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 147,
+   "packets": 25,
+   "state": 2254291365,
+   "centroid": [
+    150875,
+    213171,
+    349.695,
+    81,
+    5.09101,
+    0
+   ],
+   "cluster": [
+    174275,
+    213171,
+    411.419,
+    0,
+    2.14704,
+    0
+   ]
+  },
+  {
+   "map": 6,
+   "sides": 6,
+   "start": 0,
+   "seed": 16655,
+   "frames": 476,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 180,
+   "packets": 24,
+   "state": 3243586855,
+   "centroid": [
+    121305,
+    148991,
+    364.21,
+    22,
+    7.70101,
+    6
+   ],
+   "cluster": [
+    125375,
+    148991,
+    391.193,
+    10,
+    5.4594,
+    0
+   ]
+  },
+  {
+   "map": 7,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 311,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 153,
+   "packets": 16,
+   "state": 1003384450,
+   "centroid": [
+    67816,
+    120515,
+    190.258,
+    1,
+    3.07533,
+    0
+   ],
+   "cluster": [
+    86070,
+    120515,
+    234.757,
+    0,
+    1.39962,
+    0
+   ]
+  },
+  {
+   "map": 7,
+   "sides": 6,
+   "start": 1,
+   "seed": 16912,
+   "frames": 500,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 188,
+   "packets": 25,
+   "state": 3119899416,
+   "centroid": [
+    131499,
+    149471,
+    449.025,
+    0,
+    6.10902,
+    1
+   ],
+   "cluster": [
+    114350,
+    149471,
+    402.165,
+    0,
+    7.20265,
+    0
+   ]
+  },
+  {
+   "map": 8,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 461,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 132,
+   "packets": 24,
+   "state": 3962036033,
+   "centroid": [
+    82025,
+    130011,
+    344.842,
+    82,
+    5.72079,
+    0
+   ],
+   "cluster": [
+    100204,
+    130011,
+    388.672,
+    0,
+    3.03126,
+    0
+   ]
+  },
+  {
+   "map": 8,
+   "sides": 6,
+   "start": 2,
+   "seed": 17169,
+   "frames": 389,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 274,
+   "packets": 20,
+   "state": 1595372512,
+   "centroid": [
+    73573,
+    148888,
+    212.185,
+    118,
+    5.02751,
+    1
+   ],
+   "cluster": [
+    108277,
+    148888,
+    287.851,
+    0,
+    1.80308,
+    0
+   ]
+  },
+  {
+   "map": 9,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 400,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 204,
+   "packets": 20,
+   "state": 3722804632,
+   "centroid": [
+    148162,
+    174658,
+    339.305,
+    0,
+    4.61712,
+    1
+   ],
+   "cluster": [
+    139831,
+    174658,
+    316.995,
+    0,
+    6.28615,
+    0
+   ]
+  },
+  {
+   "map": 9,
+   "sides": 6,
+   "start": 3,
+   "seed": 17426,
+   "frames": 498,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 186,
+   "packets": 25,
+   "state": 169326272,
+   "centroid": [
+    127024,
+    144545,
+    459.987,
+    2,
+    9.32868,
+    4
+   ],
+   "cluster": [
+    117228,
+    144545,
+    432.404,
+    7,
+    10.2631,
+    0
+   ]
+  },
+  {
+   "map": 10,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 418,
+   "packets": 25,
+   "state": 3721973464,
+   "centroid": [
+    205884,
+    313947,
+    295.098,
+    70,
+    12.0284,
+    2
+   ],
+   "cluster": [
+    227888,
+    313947,
+    334.226,
+    30,
+    16.922,
+    0
+   ]
+  },
+  {
+   "map": 10,
+   "sides": 6,
+   "start": 4,
+   "seed": 17683,
+   "frames": 209,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 11,
+   "state": 3220061213,
+   "centroid": [
+    60484,
+    60484,
+    209,
+    0,
+    1.38086,
+    0
+   ],
+   "cluster": [
+    60482,
+    60484,
+    208.994,
+    0,
+    1.15605,
+    0
+   ]
+  },
+  {
+   "map": 11,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 304,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 178,
+   "packets": 16,
+   "state": 2805754201,
+   "centroid": [
+    100218,
+    115699,
+    257.251,
+    8,
+    6.28829,
+    4
+   ],
+   "cluster": [
+    98674,
+    115699,
+    244.75,
+    9,
+    5.37218,
+    0
+   ]
+  },
+  {
+   "map": 11,
+   "sides": 6,
+   "start": 5,
+   "seed": 17940,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 260,
+   "packets": 25,
+   "state": 2991428544,
+   "centroid": [
+    112150,
+    177238,
+    345.981,
+    29,
+    7.1824,
+    2
+   ],
+   "cluster": [
+    123688,
+    177238,
+    373.927,
+    14,
+    9.6536,
+    0
+   ]
+  },
+  {
+   "map": 12,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 346,
+   "packets": 25,
+   "state": 4027871670,
+   "centroid": [
+    124625,
+    147117,
+    358.917,
+    12,
+    7.89441,
+    1
+   ],
+   "cluster": [
+    120433,
+    147117,
+    362.78,
+    0,
+    6.9682,
+    0
+   ]
+  },
+  {
+   "map": 12,
+   "sides": 6,
+   "start": 0,
+   "seed": 18197,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 83,
+   "packets": 25,
+   "state": 1835689900,
+   "centroid": [
+    189389,
+    232694,
+    449.755,
+    11,
+    6.35382,
+    2
+   ],
+   "cluster": [
+    203256,
+    232694,
+    457.638,
+    3,
+    7.24921,
+    0
+   ]
+  },
+  {
+   "map": 13,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 427,
+   "packets": 25,
+   "state": 2864835306,
+   "centroid": [
+    110744,
+    171567,
+    245.971,
+    102,
+    8.61408,
+    1
+   ],
+   "cluster": [
+    130847,
+    171567,
+    353.141,
+    0,
+    2.72658,
+    0
+   ]
+  },
+  {
+   "map": 13,
+   "sides": 6,
+   "start": 1,
+   "seed": 18454,
+   "frames": 371,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 132,
+   "packets": 19,
+   "state": 91789522,
+   "centroid": [
+    73329,
+    100486,
+    285.325,
+    10,
+    7.23465,
+    0
+   ],
+   "cluster": [
+    79264,
+    100486,
+    304.669,
+    9,
+    7.15754,
+    0
+   ]
+  },
+  {
+   "map": 14,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 281,
+   "packets": 25,
+   "state": 1060434897,
+   "centroid": [
+    300065,
+    419093,
+    308.196,
+    21,
+    8.79799,
+    2
+   ],
+   "cluster": [
+    316304,
+    419093,
+    339.647,
+    4,
+    13.4506,
+    0
+   ]
+  },
+  {
+   "map": 14,
+   "sides": 6,
+   "start": 2,
+   "seed": 18711,
+   "frames": 500,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 319,
+   "packets": 25,
+   "state": 3394708564,
+   "centroid": [
+    234301,
+    333075,
+    347.202,
+    5,
+    5.86339,
+    0
+   ],
+   "cluster": [
+    232783,
+    333075,
+    350.05,
+    0,
+    6.82059,
+    0
+   ]
+  },
+  {
+   "map": 15,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 361,
+   "packets": 25,
+   "state": 553045688,
+   "centroid": [
+    299008,
+    392180,
+    351.972,
+    4,
+    6.54124,
+    1
+   ],
+   "cluster": [
+    323034,
+    392180,
+    402.978,
+    0,
+    4.24895,
+    0
+   ]
+  },
+  {
+   "map": 15,
+   "sides": 6,
+   "start": 3,
+   "seed": 18968,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 204,
+   "packets": 25,
+   "state": 2169145699,
+   "centroid": [
+    283025,
+    302067,
+    450.751,
+    2,
+    5.45754,
+    1
+   ],
+   "cluster": [
+    267164,
+    302067,
+    417.16,
+    4,
+    8.49401,
+    0
+   ]
+  },
+  {
+   "map": 16,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 371,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 211,
+   "packets": 19,
+   "state": 1033529619,
+   "centroid": [
+    175204,
+    235099,
+    255.635,
+    9,
+    5.27556,
+    1
+   ],
+   "cluster": [
+    184474,
+    235099,
+    275.917,
+    3,
+    8.20451,
+    0
+   ]
+  },
+  {
+   "map": 16,
+   "sides": 6,
+   "start": 4,
+   "seed": 19225,
+   "frames": 500,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 401,
+   "packets": 25,
+   "state": 119511173,
+   "centroid": [
+    110140,
+    181722,
+    255.818,
+    113,
+    9.82484,
+    1
+   ],
+   "cluster": [
+    127826,
+    181722,
+    333.155,
+    18,
+    12.4111,
+    0
+   ]
+  },
+  {
+   "map": 17,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 401,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 226,
+   "packets": 21,
+   "state": 2258931984,
+   "centroid": [
+    96688,
+    126040,
+    309.433,
+    0,
+    6.44672,
+    1
+   ],
+   "cluster": [
+    92498,
+    126040,
+    291.675,
+    0,
+    10.4559,
+    0
+   ]
+  },
+  {
+   "map": 17,
+   "sides": 6,
+   "start": 5,
+   "seed": 19482,
+   "frames": 500,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 247,
+   "packets": 25,
+   "state": 1486692180,
+   "centroid": [
+    314448,
+    372475,
+    387.53,
+    25,
+    6.68471,
+    0
+   ],
+   "cluster": [
+    321029,
+    372475,
+    402.737,
+    7,
+    8.26091,
+    0
+   ]
+  },
+  {
+   "map": 18,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 318,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 113,
+   "packets": 16,
+   "state": 2070092796,
+   "centroid": [
+    69944,
+    109302,
+    223.184,
+    57,
+    4.46704,
+    0
+   ],
+   "cluster": [
+    87500,
+    109302,
+    263.493,
+    0,
+    1.83525,
+    0
+   ]
+  },
+  {
+   "map": 18,
+   "sides": 6,
+   "start": 0,
+   "seed": 19739,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 144,
+   "packets": 25,
+   "state": 313571082,
+   "centroid": [
+    173458,
+    185167,
+    466.325,
+    1,
+    5.61535,
+    2
+   ],
+   "cluster": [
+    163956,
+    185167,
+    442.314,
+    0,
+    4.47689,
+    0
+   ]
+  },
+  {
+   "map": 19,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 208,
+   "packets": 25,
+   "state": 2709423591,
+   "centroid": [
+    120437,
+    167683,
+    340.216,
+    89,
+    5.09843,
+    0
+   ],
+   "cluster": [
+    138463,
+    167683,
+    406.252,
+    0,
+    3.1985,
+    0
+   ]
+  },
+  {
+   "map": 19,
+   "sides": 6,
+   "start": 1,
+   "seed": 19996,
+   "frames": 313,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 92,
+   "packets": 16,
+   "state": 1936843443,
+   "centroid": [
+    101930,
+    109342,
+    277.404,
+    9,
+    5.10758,
+    0
+   ],
+   "cluster": [
+    101983,
+    109342,
+    273.295,
+    3,
+    5.16319,
+    0
+   ]
+  },
+  {
+   "map": 21,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 437,
+   "packets": 25,
+   "state": 1457503665,
+   "centroid": [
+    72828,
+    204125,
+    156.029,
+    216,
+    8.45947,
+    2
+   ],
+   "cluster": [
+    125739,
+    204125,
+    302.245,
+    0,
+    5.87878,
+    0
+   ]
+  },
+  {
+   "map": 21,
+   "sides": 6,
+   "start": 3,
+   "seed": 20510,
+   "frames": 312,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 91,
+   "packets": 16,
+   "state": 4028477458,
+   "centroid": [
+    76290,
+    84618,
+    269.811,
+    0,
+    7.48968,
+    2
+   ],
+   "cluster": [
+    70915,
+    84618,
+    256.636,
+    2,
+    7.62279,
+    0
+   ]
+  },
+  {
+   "map": 22,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 285,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 134,
+   "packets": 15,
+   "state": 4260580508,
+   "centroid": [
+    68410,
+    98313,
+    218.274,
+    0,
+    5.59656,
+    0
+   ],
+   "cluster": [
+    72846,
+    98313,
+    225.164,
+    1,
+    6.08187,
+    0
+   ]
+  },
+  {
+   "map": 22,
+   "sides": 6,
+   "start": 4,
+   "seed": 20767,
+   "frames": 500,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 277,
+   "packets": 25,
+   "state": 435041413,
+   "centroid": [
+    135391,
+    177749,
+    363.505,
+    49,
+    7.63334,
+    1
+   ],
+   "cluster": [
+    135279,
+    177749,
+    369.447,
+    14,
+    9.5791,
+    0
+   ]
+  },
+  {
+   "map": 23,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 304,
+   "packets": 25,
+   "state": 2622281826,
+   "centroid": [
+    69458,
+    125423,
+    308.454,
+    24,
+    10.6486,
+    3
+   ],
+   "cluster": [
+    80357,
+    125423,
+    334.81,
+    20,
+    18.3785,
+    0
+   ]
+  },
+  {
+   "map": 23,
+   "sides": 6,
+   "start": 5,
+   "seed": 21024,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 243,
+   "packets": 25,
+   "state": 3889000032,
+   "centroid": [
+    135919,
+    186150,
+    365.908,
+    39,
+    7.28558,
+    0
+   ],
+   "cluster": [
+    150510,
+    186150,
+    399.046,
+    15,
+    9.94064,
+    0
+   ]
+  },
+  {
+   "map": 24,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 239,
+   "packets": 25,
+   "state": 2167942812,
+   "centroid": [
+    219978,
+    324619,
+    308.963,
+    19,
+    8.84182,
+    3
+   ],
+   "cluster": [
+    235517,
+    324619,
+    355.783,
+    14,
+    10.472,
+    0
+   ]
+  },
+  {
+   "map": 24,
+   "sides": 6,
+   "start": 0,
+   "seed": 21281,
+   "frames": 232,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 109,
+   "packets": 12,
+   "state": 529558379,
+   "centroid": [
+    89170,
+    89320,
+    230.222,
+    0,
+    2.49614,
+    0
+   ],
+   "cluster": [
+    78357,
+    89320,
+    200.626,
+    0,
+    1.987,
+    0
+   ]
+  },
+  {
+   "map": 25,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 333,
+   "packets": 25,
+   "state": 243035316,
+   "centroid": [
+    153028,
+    190027,
+    380.895,
+    9,
+    7.55514,
+    1
+   ],
+   "cluster": [
+    145810,
+    190027,
+    369.835,
+    5,
+    9.30439,
+    0
+   ]
+  },
+  {
+   "map": 25,
+   "sides": 6,
+   "start": 1,
+   "seed": 21538,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 344,
+   "packets": 25,
+   "state": 3672955257,
+   "centroid": [
+    101136,
+    200944,
+    226.137,
+    109,
+    5.41977,
+    1
+   ],
+   "cluster": [
+    139239,
+    200944,
+    331.156,
+    6,
+    3.72115,
+    0
+   ]
+  },
+  {
+   "map": 26,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 314,
+   "packets": 25,
+   "state": 2526632562,
+   "centroid": [
+    171981,
+    253235,
+    331.963,
+    32,
+    5.1517,
+    0
+   ],
+   "cluster": [
+    208604,
+    253235,
+    411.853,
+    4,
+    4.10227,
+    0
+   ]
+  },
+  {
+   "map": 26,
+   "sides": 6,
+   "start": 2,
+   "seed": 21795,
+   "frames": 470,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 112,
+   "packets": 24,
+   "state": 2777542721,
+   "centroid": [
+    82523,
+    135046,
+    363.954,
+    89,
+    5.17806,
+    0
+   ],
+   "cluster": [
+    101774,
+    135046,
+    399.597,
+    19,
+    7.1462,
+    0
+   ]
+  },
+  {
+   "map": 27,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 459,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 177,
+   "packets": 23,
+   "state": 2934486262,
+   "centroid": [
+    77320,
+    154250,
+    291.931,
+    76,
+    5.46151,
+    0
+   ],
+   "cluster": [
+    117428,
+    154250,
+    376.69,
+    12,
+    6.40695,
+    0
+   ]
+  },
+  {
+   "map": 27,
+   "sides": 6,
+   "start": 3,
+   "seed": 22052,
+   "frames": 201,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 11,
+   "state": 737888268,
+   "centroid": [
+    83568,
+    83659,
+    200.814,
+    0,
+    0.84184,
+    0
+   ],
+   "cluster": [
+    82952,
+    83659,
+    199.353,
+    0,
+    0.777534,
+    0
+   ]
+  },
+  {
+   "map": 28,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 279,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 21,
+   "packets": 14,
+   "state": 2423926323,
+   "centroid": [
+    76556,
+    90900,
+    245.359,
+    0,
+    2.22306,
+    0
+   ],
+   "cluster": [
+    76439,
+    90900,
+    244.604,
+    0,
+    2.19229,
+    0
+   ]
+  },
+  {
+   "map": 28,
+   "sides": 6,
+   "start": 4,
+   "seed": 22309,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 377,
+   "packets": 25,
+   "state": 3329582026,
+   "centroid": [
+    470733,
+    558085,
+    426.393,
+    0,
+    5.19511,
+    0
+   ],
+   "cluster": [
+    451928,
+    558085,
+    417.681,
+    0,
+    4.63728,
+    0
+   ]
+  },
+  {
+   "map": 29,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 209,
+   "packets": 25,
+   "state": 1041059393,
+   "centroid": [
+    100940,
+    142135,
+    398.357,
+    5,
+    7.44867,
+    2
+   ],
+   "cluster": [
+    99920,
+    142135,
+    394.128,
+    3,
+    8.78492,
+    0
+   ]
+  },
+  {
+   "map": 29,
+   "sides": 6,
+   "start": 5,
+   "seed": 22566,
+   "frames": 448,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 41,
+   "packets": 23,
+   "state": 2146143692,
+   "centroid": [
+    133014,
+    141815,
+    428.754,
+    0,
+    2.45739,
+    0
+   ],
+   "cluster": [
+    131817,
+    141815,
+    424.263,
+    0,
+    2.21456,
+    0
+   ]
+  },
+  {
+   "map": 30,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 65,
+   "packets": 25,
+   "state": 564555748,
+   "centroid": [
+    147725,
+    164145,
+    463.713,
+    1,
+    7.72327,
+    5
+   ],
+   "cluster": [
+    150790,
+    164145,
+    459.9,
+    12,
+    5.82159,
+    0
+   ]
+  },
+  {
+   "map": 30,
+   "sides": 6,
+   "start": 0,
+   "seed": 22823,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 370,
+   "packets": 25,
+   "state": 2358100767,
+   "centroid": [
+    158574,
+    322760,
+    265.177,
+    62,
+    7.82741,
+    0
+   ],
+   "cluster": [
+    221597,
+    322760,
+    351.536,
+    10,
+    7.94101,
+    0
+   ]
+  },
+  {
+   "map": 31,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 197,
+   "packets": 25,
+   "state": 3341058908,
+   "centroid": [
+    271826,
+    345510,
+    349.658,
+    79,
+    6.39021,
+    1
+   ],
+   "cluster": [
+    286173,
+    345510,
+    378.508,
+    1,
+    6.98181,
+    0
+   ]
+  },
+  {
+   "map": 31,
+   "sides": 6,
+   "start": 1,
+   "seed": 23080,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 137,
+   "packets": 25,
+   "state": 4093059345,
+   "centroid": [
+    380343,
+    454569,
+    400.262,
+    10,
+    5.78635,
+    0
+   ],
+   "cluster": [
+    392666,
+    454569,
+    421.004,
+    0,
+    5.98578,
+    0
+   ]
+  },
+  {
+   "map": 32,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 377,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 55,
+   "packets": 19,
+   "state": 4136492930,
+   "centroid": [
+    95015,
+    106509,
+    348.145,
+    0,
+    4.25011,
+    0
+   ],
+   "cluster": [
+    98847,
+    106509,
+    357.129,
+    0,
+    4.45299,
+    0
+   ]
+  },
+  {
+   "map": 32,
+   "sides": 6,
+   "start": 2,
+   "seed": 23337,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 399,
+   "packets": 25,
+   "state": 3635381481,
+   "centroid": [
+    511480,
+    703447,
+    325.849,
+    45,
+    5.41317,
+    0
+   ],
+   "cluster": [
+    533268,
+    703447,
+    362.37,
+    6,
+    6.47904,
+    0
+   ]
+  },
+  {
+   "map": 33,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 218,
+   "packets": 25,
+   "state": 751494727,
+   "centroid": [
+    358333,
+    480454,
+    342.545,
+    36,
+    7.38217,
+    1
+   ],
+   "cluster": [
+    388113,
+    480454,
+    384.82,
+    4,
+    7.96088,
+    0
+   ]
+  },
+  {
+   "map": 33,
+   "sides": 6,
+   "start": 3,
+   "seed": 23594,
+   "frames": 159,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 8,
+   "state": 2644057229,
+   "centroid": [
+    56103,
+    56103,
+    159,
+    0,
+    0.917105,
+    0
+   ],
+   "cluster": [
+    56102,
+    56103,
+    158.997,
+    0,
+    0.840275,
+    0
+   ]
+  },
+  {
+   "map": 34,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 315,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 0,
+   "packets": 16,
+   "state": 2278417474,
+   "centroid": [
+    85810,
+    85832,
+    315,
+    0,
+    4.74309,
+    0
+   ],
+   "cluster": [
+    85800,
+    85832,
+    314.978,
+    0,
+    4.84119,
+    0
+   ]
+  },
+  {
+   "map": 34,
+   "sides": 6,
+   "start": 4,
+   "seed": 23851,
+   "frames": 500,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 256,
+   "packets": 25,
+   "state": 2036898703,
+   "centroid": [
+    124991,
+    188531,
+    334.638,
+    44,
+    5.30865,
+    1
+   ],
+   "cluster": [
+    142954,
+    188531,
+    390.442,
+    8,
+    7.88605,
+    0
+   ]
+  },
+  {
+   "map": 35,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 339,
+   "packets": 25,
+   "state": 421222169,
+   "centroid": [
+    106344,
+    163052,
+    291.084,
+    83,
+    10.2426,
+    2
+   ],
+   "cluster": [
+    116215,
+    163052,
+    337.102,
+    20,
+    15.4369,
+    0
+   ]
+  },
+  {
+   "map": 35,
+   "sides": 6,
+   "start": 5,
+   "seed": 24108,
+   "frames": 333,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 17,
+   "state": 1351524036,
+   "centroid": [
+    134655,
+    135889,
+    330.317,
+    0,
+    1.38267,
+    0
+   ],
+   "cluster": [
+    134307,
+    135889,
+    329.62,
+    0,
+    1.177,
+    0
+   ]
+  },
+  {
+   "map": 36,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 357,
+   "packets": 25,
+   "state": 1108874049,
+   "centroid": [
+    66965,
+    179376,
+    179.853,
+    218,
+    11.4948,
+    2
+   ],
+   "cluster": [
+    111454,
+    179376,
+    301.761,
+    60,
+    16.3573,
+    0
+   ]
+  },
+  {
+   "map": 36,
+   "sides": 6,
+   "start": 0,
+   "seed": 24365,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 190,
+   "packets": 25,
+   "state": 1221811544,
+   "centroid": [
+    164516,
+    183937,
+    449.785,
+    0,
+    5.32389,
+    0
+   ],
+   "cluster": [
+    161367,
+    183937,
+    442.166,
+    1,
+    4.85707,
+    0
+   ]
+  },
+  {
+   "map": 38,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 423,
+   "packets": 25,
+   "state": 2603358940,
+   "centroid": [
+    109524,
+    185893,
+    251.122,
+    61,
+    10.1882,
+    2
+   ],
+   "cluster": [
+    131483,
+    185893,
+    324.696,
+    12,
+    10.2047,
+    0
+   ]
+  },
+  {
+   "map": 38,
+   "sides": 6,
+   "start": 2,
+   "seed": 24879,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 428,
+   "packets": 25,
+   "state": 405278451,
+   "centroid": [
+    98728,
+    231060,
+    188.365,
+    95,
+    5.85026,
+    2
+   ],
+   "cluster": [
+    152542,
+    231060,
+    320.181,
+    3,
+    4.59188,
+    0
+   ]
+  },
+  {
+   "map": 39,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 206,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 54,
+   "packets": 11,
+   "state": 2103468522,
+   "centroid": [
+    63987,
+    79928,
+    167.859,
+    5,
+    1.76546,
+    0
+   ],
+   "cluster": [
+    65465,
+    79928,
+    173.611,
+    2,
+    2.68594,
+    0
+   ]
+  },
+  {
+   "map": 39,
+   "sides": 6,
+   "start": 3,
+   "seed": 25136,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 25,
+   "state": 1430590967,
+   "centroid": [
+    158157,
+    164553,
+    484.044,
+    0,
+    4.33115,
+    0
+   ],
+   "cluster": [
+    159399,
+    164553,
+    486.762,
+    0,
+    4.33798,
+    0
+   ]
+  },
+  {
+   "map": 40,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 449,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 140,
+   "packets": 23,
+   "state": 4079463713,
+   "centroid": [
+    94435,
+    141877,
+    340.013,
+    47,
+    4.04754,
+    0
+   ],
+   "cluster": [
+    118354,
+    141877,
+    392.481,
+    0,
+    1.58885,
+    0
+   ]
+  },
+  {
+   "map": 40,
+   "sides": 6,
+   "start": 4,
+   "seed": 25393,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 25,
+   "state": 2358856107,
+   "centroid": [
+    288325,
+    347070,
+    417.288,
+    0,
+    1.95959,
+    0
+   ],
+   "cluster": [
+    309930,
+    347070,
+    455.41,
+    0,
+    1.42081,
+    0
+   ]
+  },
+  {
+   "map": 41,
+   "sides": 3,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 149,
+   "packets": 25,
+   "state": 3132354629,
+   "centroid": [
+    82732,
+    121271,
+    351.119,
+    55,
+    8.95823,
+    4
+   ],
+   "cluster": [
+    102527,
+    121271,
+    401.961,
+    16,
+    7.39393,
+    0
+   ]
+  },
+  {
+   "map": 41,
+   "sides": 6,
+   "start": 5,
+   "seed": 25650,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 93,
+   "packets": 25,
+   "state": 2288872874,
+   "centroid": [
+    104600,
+    139744,
+    407.323,
+    8,
+    4.49305,
+    1
+   ],
+   "cluster": [
+    116228,
+    139744,
+    437.261,
+    5,
+    4.77999,
+    0
+   ]
+  },
+  {
+   "map": 42,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 450,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 125,
+   "packets": 23,
+   "state": 2121708341,
+   "centroid": [
+    176859,
+    206134,
+    386.337,
+    7,
+    5.82111,
+    2
+   ],
+   "cluster": [
+    177812,
+    206134,
+    391.368,
+    6,
+    7.46787,
+    0
+   ]
+  },
+  {
+   "map": 42,
+   "sides": 6,
+   "start": 0,
+   "seed": 25907,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 14,
+   "packets": 25,
+   "state": 1476799695,
+   "centroid": [
+    314037,
+    328969,
+    489.285,
+    0,
+    5.64741,
+    1
+   ],
+   "cluster": [
+    311912,
+    328969,
+    486.287,
+    0,
+    5.82437,
+    0
+   ]
+  },
+  {
+   "map": 43,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 421,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 133,
+   "packets": 22,
+   "state": 41771032,
+   "centroid": [
+    89972,
+    133822,
+    314.183,
+    30,
+    5.13684,
+    0
+   ],
+   "cluster": [
+    103634,
+    133822,
+    348.432,
+    0,
+    2.19552,
+    0
+   ]
+  },
+  {
+   "map": 43,
+   "sides": 6,
+   "start": 1,
+   "seed": 26164,
+   "frames": 229,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 12,
+   "state": 1325081870,
+   "centroid": [
+    87387,
+    87387,
+    229,
+    0,
+    0.835395,
+    0
+   ],
+   "cluster": [
+    87387,
+    87387,
+    229,
+    0,
+    0.782169,
+    0
+   ]
+  },
+  {
+   "map": 44,
+   "sides": 5,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 173,
+   "packets": 25,
+   "state": 1494261979,
+   "centroid": [
+    195356,
+    209293,
+    469.781,
+    0,
+    4.31312,
+    1
+   ],
+   "cluster": [
+    183312,
+    209293,
+    446.204,
+    0,
+    5.24421,
+    0
+   ]
+  },
+  {
+   "map": 44,
+   "sides": 6,
+   "start": 2,
+   "seed": 26421,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 313,
+   "packets": 25,
+   "state": 3918910319,
+   "centroid": [
+    118372,
+    184880,
+    277.23,
+    90,
+    6.11301,
+    0
+   ],
+   "cluster": [
+    133984,
+    184880,
+    343.356,
+    5,
+    8.22382,
+    0
+   ]
+  },
+  {
+   "map": 45,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 356,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 105,
+   "packets": 18,
+   "state": 1398898766,
+   "centroid": [
+    142784,
+    197182,
+    265.724,
+    0,
+    4.36731,
+    0
+   ],
+   "cluster": [
+    164905,
+    197182,
+    293.938,
+    0,
+    5.72277,
+    0
+   ]
+  },
+  {
+   "map": 45,
+   "sides": 6,
+   "start": 3,
+   "seed": 26678,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 224,
+   "packets": 25,
+   "state": 3545354149,
+   "centroid": [
+    343073,
+    367395,
+    459.35,
+    3,
+    7.15113,
+    1
+   ],
+   "cluster": [
+    304384,
+    367395,
+    398.525,
+    0,
+    9.20126,
+    0
+   ]
+  },
+  {
+   "map": 46,
+   "sides": 4,
+   "start": 0,
+   "seed": 21849,
+   "frames": 271,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 42,
+   "packets": 14,
+   "state": 3249881001,
+   "centroid": [
+    74624,
+    97615,
+    219.347,
+    33,
+    1.99494,
+    0
+   ],
+   "cluster": [
+    88109,
+    97615,
+    250.384,
+    0,
+    1.2318,
+    0
+   ]
+  },
+  {
+   "map": 46,
+   "sides": 6,
+   "start": 4,
+   "seed": 26935,
+   "frames": 495,
+   "after_measure": 2,
+   "vanished": 0,
+   "split": 233,
+   "packets": 25,
+   "state": 2894215008,
+   "centroid": [
+    118102,
+    143200,
+    372.282,
+    29,
+    10.3007,
+    2
+   ],
+   "cluster": [
+    118316,
+    143200,
+    377.986,
+    2,
+    9.88901,
+    0
+   ]
+  },
+  {
+   "map": 47,
+   "sides": 2,
+   "start": 0,
+   "seed": 21849,
+   "frames": 500,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 329,
+   "packets": 25,
+   "state": 869815552,
+   "centroid": [
+    125417,
+    194078,
+    302.592,
+    84,
+    7.79415,
+    0
+   ],
+   "cluster": [
+    151058,
+    194078,
+    376.082,
+    12,
+    7.33106,
+    0
+   ]
+  },
+  {
+   "map": 47,
+   "sides": 6,
+   "start": 5,
+   "seed": 27192,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 210,
+   "packets": 25,
+   "state": 3850366513,
+   "centroid": [
+    134015,
+    252307,
+    333.98,
+    6,
+    4.35951,
+    0
+   ],
+   "cluster": [
+    169891,
+    252307,
+    375.215,
+    1,
+    4.40368,
+    0
+   ]
+  },
+  {
+   "map": 48,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 322,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 101,
+   "packets": 17,
+   "state": 1721418096,
+   "centroid": [
+    104981,
+    123750,
+    271.54,
+    4,
+    7.29195,
+    5
+   ],
+   "cluster": [
+    108880,
+    123750,
+    268.318,
+    10,
+    6.81487,
+    0
+   ]
+  },
+  {
+   "map": 48,
+   "sides": 6,
+   "start": 0,
+   "seed": 27449,
+   "frames": 287,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 0,
+   "packets": 15,
+   "state": 251475672,
+   "centroid": [
+    84866,
+    85974,
+    283.192,
+    0,
+    4.36184,
+    0
+   ],
+   "cluster": [
+    84065,
+    85974,
+    280.301,
+    0,
+    4.37323,
+    0
+   ]
+  },
+  {
+   "map": 49,
+   "sides": 6,
+   "start": 0,
+   "seed": 21849,
+   "frames": 305,
+   "after_measure": 0,
+   "vanished": 0,
+   "split": 30,
+   "packets": 16,
+   "state": 444062819,
+   "centroid": [
+    60480,
+    70897,
+    268.56,
+    15,
+    2.75567,
+    0
+   ],
+   "cluster": [
+    66419,
+    70897,
+    288.6,
+    0,
+    1.95384,
+    0
+   ]
+  },
+  {
+   "map": 49,
+   "sides": 6,
+   "start": 1,
+   "seed": 27706,
+   "frames": 500,
+   "after_measure": 1,
+   "vanished": 0,
+   "split": 211,
+   "packets": 25,
+   "state": 3903650410,
+   "centroid": [
+    255159,
+    344097,
+    335.331,
+    86,
+    5.37499,
+    0
+   ],
+   "cluster": [
+    281823,
+    344097,
+    397.493,
+    9,
+    6.05647,
+    0
+   ]
+  }
+ ]
+}

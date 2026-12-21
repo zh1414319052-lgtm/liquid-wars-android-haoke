@@ -1,0 +1,4 @@
+<resources>
+  <string name="fjord_label">液態戰爭 · 全境戰役</string>
+  <string name="fjord_unavailable">戰場載入失敗，可返回大廳後重試。</string>
+</resources>

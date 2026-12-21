@@ -349,6 +349,7 @@
                         android:paddingVertical="1dp"
                         android:textSize="11.8sp"
                         android:text="@string/model_settings"
+                        android:id="@+id/setup_models"
                         android:onClick="modelSettings"
                         app:cornerRadius="8dp" />
                 </LinearLayout>

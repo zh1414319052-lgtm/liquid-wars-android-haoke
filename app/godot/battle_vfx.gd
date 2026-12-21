@@ -45,7 +45,6 @@ var clash_colors: Array[Color] = []
 var clock := 0.0
 var bounds := Rect2()
 var initialized := false
-var center_elevation := 6.0
 
 func _ready() -> void:
     var plane := PlaneMesh.new()
@@ -210,8 +209,8 @@ func _draw_sites(frame: PackedFloat32Array) -> void:
 func _draw_black_hole(frame: PackedFloat32Array) -> void:
     if int(frame[8]) == 0:
         return
-    # Map center 3D event horizon: deep void singularity (T_HORIZON) + violet-amber accretion disk + gravity comets.
-    var center := Vector3(1632.0, center_elevation + 1.2, -1024.0)
+    # Selected 3D event horizon: deep void singularity (T_HORIZON) + violet-amber accretion disk + gravity comets.
+    var center := Vector3(frame[-3], frame[-2] + 1.2, frame[-1])
     var pulse := 1.0 + 0.05 * sin(clock * 4.2)
     _emit(center + Vector3(0, 0.1, 0), 118.0 * pulse, 118.0 * pulse, 0.0, Color(0.20, 0.06, 0.38, 0.28), T_GLOW, 0.90)
     _emit(center + Vector3(0, 0.2, 0), 88.0 * pulse, 88.0 * pulse, -clock * 1.45, Color(0.56, 0.22, 0.94, 0.50), T_VORTEX, 1.20)

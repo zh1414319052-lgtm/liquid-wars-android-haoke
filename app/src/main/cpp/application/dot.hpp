@@ -25,6 +25,12 @@ class Dot {
     public:
         // Cosmetic identity only; never serialized, hashed or used by simulation.
         uint64_t visualId;
+        // Local 3D only. The relay is attached to the captured unit, never
+        // a raw pointer kept across a black-hole or evaporation step.
+        uint32_t relayTag=0;
+        int lastRelay=-2000,hexMove=-1000;
+        int8_t hexEast=0,hexSouth=0;
+
         unsigned short x;
         unsigned short y;
         unsigned char team;
@@ -32,6 +38,11 @@ class Dot {
         unsigned char damageQuarter; // Pending fractional contact damage, always 0..3.
         unsigned char armorCarry=0; // Exact half-quarter while a shield is active.
         unsigned char squad=0; // Stable tactical membership; captured units join main force.
+        bool inTransit=false;
+        uint16_t atlasX=0,atlasY=0;
+        int16_t inertiaX=0,inertiaY=0;
+        int windedUntil=0;
+        int8_t fjordLane=0; // Lateral streamline bias, only evaluated by the Fjord flow.
         uint16_t expeditionDamage=0; // Fractional thousandths, new mode only.
         uint16_t expeditionSpeed=0; // Movement cadence, never simulation clock.
         int16_t pullX=0,pullY=0; // Fractions of a cell, at 1/256 resolution.

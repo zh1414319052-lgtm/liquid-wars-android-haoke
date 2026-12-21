@@ -1,0 +1,80 @@
+{
+  "id": 41,
+  "key": 52,
+  "title": "Red Wind Pass",
+  "name": "赤砂风廊",
+  "landmark": "windtower",
+  "monument": [
+    600,
+    9.08,
+    200
+  ],
+  "axis": 1,
+  "pivots": {
+    "AxleX": {
+      "position": [
+        600.0,
+        89.1075,
+        200.0
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        440,
+        6.8,
+        500
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        760,
+        6.8,
+        500
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 119287,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleX",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "d71d126ab98ad5e94012f7ca4f1a074856b1cd300564980e80bd61ccf1a179ff",
+  "collision_sha256": "913e21c7a84f06938f8a54124cdeb8489714f99c8f6f0f58961ba2188a54b669",
+  "terrain_sha256": "2fd03b654f0b84a1ed6cc311b0fdf5bb3d3585a46155eb1ea355cd2ed46f8add",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "frame": "legacy/film1-4.5",
+    "id": 48,
+    "observed": 3,
+    "expected": 3,
+    "inliers": 177,
+    "sha256": "4cc0c51fff3a608d120db40b87c2cc1ab8b7ecb9e724299f345f266f39cc8e5f"
+  },
+  {
+    "frame": "legacy/film2-5.1",
+    "id": 40,
+    "observed": 2,
+    "expected": 2,
+    "inliers": 726,
+    "sha256": "5ae3c39ca05c8fd64fc055d811f5c6cab42f94cb4e781291ece5bcb9c4317cd4"
+  },
+  {
+    "frame": "legacy/film2-33.2",
+    "id": 48,
+    "observed": 1,
+    "expected": 1,
+    "inliers": 142,
+    "sha256": "6af5d552ccd38632b92f38959f6f0921ad2878896f736540867c9c8de63ffb72"
+  },
+  {
+    "frame": "legacy/film2-56.9",
+    "id": 40,
+    "observed": 2,
+    "expected": 2,
+    "inliers": 177,
+    "sha256": "a1889405092ef71af3960c4281fdced23aefa497aee13e2a66360149d27718ca"
+  },
+  {
+    "frame": "pair53b/48live",
+    "id": 48,
+    "observed": 3,
+    "expected": 3,
+    "inliers": 3374,
+    "sha256": "e36a757924e559b29a996f12570315022df78e2b2fee2e1de36c03e4451b3d81"
+  },
+  {
+    "frame": "pair53b/40live",
+    "id": 40,
+    "observed": 2,
+    "expected": 2,
+    "inliers": 4109,
+    "sha256": "6b9581a213642dd902a3fba1f6ca71fd91186efaf50a284554191f981dae5b4b"
+  }
+]

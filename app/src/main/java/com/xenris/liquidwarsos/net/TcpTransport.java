@@ -12,6 +12,7 @@ import java.net.Socket;
 public final class TcpTransport {
     private TcpTransport() {}
     public static GameTransport.Connection wrap(Socket socket) throws IOException {
+        socket.setTcpNoDelay(true);
         InputStream input = socket.getInputStream();
         OutputStream output = socket.getOutputStream();
         return new GameTransport.Connection() {

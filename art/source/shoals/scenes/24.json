@@ -1,0 +1,71 @@
+{
+  "id": 24,
+  "key": 30,
+  "title": "Heather Moor",
+  "name": "石楠荒原",
+  "landmark": "hive",
+  "monument": [
+    600,
+    9.08,
+    550
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        410,
+        6.8,
+        200
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        790,
+        6.8,
+        200
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 129410,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "513f33a42a237777931e1040909a956069fb7254423ba050172d5908404faf81",
+  "collision_sha256": "e6c956adec84a96702cbd1b9ad6e430d1f39900fa12ca5ae72f6d13d1418633b",
+  "terrain_sha256": "811925d40eda2428d30950e03f4d8e3c8651cfe3b0ccbc5ca23671117c14104e",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

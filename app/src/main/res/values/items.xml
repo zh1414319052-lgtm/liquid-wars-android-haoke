@@ -24,24 +24,24 @@
 </string-array>
 <string-array name="item_descriptions">
 <item>Grow25% of current troops, capped at50% of starting team size and available space.</item>
-<item>Dig interior walls for10s. Growth capped at25% of initial team size and500 troops.</item>
-<item>Freeze hostile movement for10s; Thaw prevents or clears it.</item>
+<item>Dig interior walls for 5s. Growth capped at25% of initial team size and500 troops.</item>
+<item>Freeze hostile movement for 5s; Thaw prevents or clears it.</item>
 <item>One teleport via main map or minimap. Invalid targets retain the card.</item>
 <item>Appears once per match, including after rewind. Restores the opening and3s regroup; Causal blocks it.</item>
-<item>Cross interior walls for10s. Ordinary combat remains, with safe exit on expiry.</item>
-<item>Protect from combat and Half Evaporate for 10s; Shatter clears it. No attack bonus.</item>
+<item>Cross interior walls for 5s. Ordinary combat remains, with safe exit on expiry.</item>
+<item>Protect from combat and Half Evaporate for 5s; Shatter clears it. No attack bonus.</item>
 <item>Active item (stacks to 10, 45s cooldown). Tap to halve every non-invincible enemy army by 50% (preserves Kings; Ward blocks once). Works in Classic and 3D.</item>
-<item>A10s ceasefire with one enemy; no shared victory. One pact globally. Conflicting targets retain the card.</item>
-<item>Block hostile growth effects for10s, without changing ordinary combat gains.</item>
-<item>Block hostile digging for10s; existing passages remain open.</item>
-<item>Clear and prevent freezing for you and allies for10s. No speed bonus.</item>
-<item>Block hostile teleport for10s; the card remains.</item>
-<item>Block rewind for10s, without restoring its once-per-match appearance.</item>
-<item>Clear hostile phase safely and prevent it for10s.</item>
-<item>Clear hostile invincibility and prevent it for10s, without troop damage.</item>
-<item>A 10s single-use block against Half Evaporate, without combat protection or stacking.</item>
-<item>End your current ceasefire and protect allies from forced ceasefire for10s. Original alliances remain.</item>
-<item>Invisible to enemy view, minimap and model observations for10s. Allies can see you. Combat remains normal.</item>
-<item>Clear hostile cloak and prevent it for10s for you and allies. Normal minimap sight range remains.</item>
+<item>A5s ceasefire with one enemy; no shared victory. One pact globally. Conflicting targets retain the card.</item>
+<item>Block hostile growth effects for 5s, without changing ordinary combat gains.</item>
+<item>Block hostile digging for 5s; existing passages remain open.</item>
+<item>Clear and prevent freezing for you and allies for 5s. No speed bonus.</item>
+<item>Block hostile teleport for 5s; the card remains.</item>
+<item>Block rewind for 5s, without restoring its once-per-match appearance.</item>
+<item>Clear hostile phase safely and prevent it for 5s.</item>
+<item>Clear hostile invincibility and prevent it for 5s, without troop damage.</item>
+<item>A 5s single-use block against Half Evaporate, without combat protection or stacking.</item>
+<item>End your current ceasefire and protect allies from forced ceasefire for 5s. Original alliances remain.</item>
+<item>Invisible to enemy view, minimap and model observations for 5s. Allies can see you. Combat remains normal.</item>
+<item>Clear hostile cloak and prevent it for 5s for you and allies. Normal minimap sight range remains.</item>
 </string-array>
 </resources>

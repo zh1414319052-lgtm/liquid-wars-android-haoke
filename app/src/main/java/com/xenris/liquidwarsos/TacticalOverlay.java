@@ -34,7 +34,7 @@ public final class TacticalOverlay extends View {
  private float yy(int y){MyGLSurfaceView v=surface();return v.getTop()+v.camera.screenY(y,v.getHeight());}
  private void panel(Canvas c,float x,float y,float w,float h,int color){panel(c,x,y,w,h,color,6*dp);}
  private void panel(Canvas c,float x,float y,float w,float h,int color,float r){p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawRoundRect(x,y,x+w,y+h,r,r,p);}
- @Override protected void onDraw(Canvas c){super.onDraw(c);if(snap==null)return;int t=StaticBits.team;int[] d=snap.raw;WorldCamera cam=surface().camera;
+ @Override protected void onDraw(Canvas c){super.onDraw(c);if(snap==null||items()!=null&&items().placingHole())return;int t=StaticBits.team;int[] d=snap.raw;WorldCamera cam=surface().camera;
   c.save();c.clipRect(surface().getLeft(),surface().getTop(),surface().getRight(),surface().getBottom());
   boolean compact=cam.overview&&cam.large();
   float safeTop=(compact?32:30)*dp,safeBottom=baseline()-6*dp,badgeH=(compact?12.5f:15.5f)*dp;
@@ -243,7 +243,16 @@ public final class TacticalOverlay extends View {
   v.controls(packet[0],packet[1]);v.camera.touchTarget(x,y);invalidate();
  }
  private void send(short[][] packet){clearFlags(false);items().resetControl();surface().camera.endTouch();surface().controls(packet[0],packet[1]);}
- void activeItem(int kind){if(snap==null)return;short[][] packet=codec.packet(OrderProtocol.ACTIVE,3,snap.generation(StaticBits.team),Collections.singletonList(new int[]{kind,0}),0);surface().controls(packet[0],packet[1]);}
+ void placeHole(int x,int y){
+  if(snap==null)return;
+  short[][] packet=codec.placeHole(snap.generation(StaticBits.team),x,y);
+  surface().controls(packet[0],packet[1]);
+ }
+ void activeItem(int kind){if(snap==null)return;
+  if(kind==ActiveSlots.BLACK_HOLE&&BuildConfig.SHOALS){
+   items().beginHole();return;
+  }
+  short[][] packet=codec.packet(OrderProtocol.ACTIVE,3,snap.generation(StaticBits.team),Collections.singletonList(new int[]{kind,0}),0);surface().controls(packet[0],packet[1]);}
  private void command(int op){if(snap==null)return;send(codec.packet(op,selected,snap.generation(StaticBits.team),null,0));}
  private void chooseButton(int n){
   int[] current=NativeInterface.operationsSnapshot(StaticBits.team,spectator());if(current!=null)snap=new OperationsSnapshot(current);

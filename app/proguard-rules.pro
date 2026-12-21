@@ -42,3 +42,6 @@
 -keepclassmembers class com.xenris.liquidwarsos.GodotBattlePlugin {
     @org.godotengine.godot.plugin.UsedByGodot <methods>;
 }
+
+# Godot calls annotated plugin methods by name from its script bindings.
+-keep class com.xenris.liquidwarsos.activities.FjordActivity$Link { *; }

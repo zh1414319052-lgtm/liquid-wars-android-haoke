@@ -1,0 +1,60 @@
+# id family landmark mission kit trap | name | tool | danger | ground coastal cliff crest leaves brass
+01 dune anemometer 1 风向旗 横风|Windcut Gorge|Wind pennant|Crosswind|553532 985938 934432 f4ba75 597562 ffc653
+02 ice lighthouse 0 冰锚 薄冰桥|Icebreak Fjord|Ice anchor|Thin ice|142941 275c7b 276b8f c2e4ed 215368 f8b553
+03 fire furnace 0 冷却罐 熔沟|Lava Rift|Coolant|Eruption|251f34 573947 533e4e a89e9c ff592b ffc162
+04 jungle ceiba 2 树脂 绞根门|Buttress Jungle|Tree resin|Root snare|163032 377164 704433 c2995c 69bf64 eec052
+05 brine geode 5 盐水袋 凝盐|Salt Flats|Brine pouch|Salt crust|33294c 824d79 965d8f eeadcb d6bdee 76ece3
+06 dune aqueduct 6 挡水板 泥洪|Red Earth Gulch|Flood board|Mud surge|482732 9e503b 9b4135 f28c5e 927447 8fd5e8
+07 mangrove stilt 4 浮标 退潮|Mangrove Bay|Channel buoy|Mudflats|113947 257967 5d433e b69868 72aa57 e87a47
+08 karst moonarch 3 石楔 横移岩门|Limestone Maze|Stone chock|Moving gate|233339 476051 71756b dbd2ae 609366 e88951
+09 alpine watch 0 支撑桩 滚石|Scree Pass|Pit prop|Rockfall|323342 626357 655e68 c8bea3 6f9466 e6aa54
+10 pine sawmill 2 撬杆 旋木|Fallen Pines|Crowbar|Log sweep|212e35 475047 685042 b69872 397e69 ffb657
+11 sea sluice 4 潮汐闸 漫堤|Tidepools|Tide sluice|Overflow|173448 2b727e 68706b c2b392 68a294 ff9c4d
+12 fungus amanita 7 孢子灯 光迹|Glowcap Caves|Spore lamp|Glow trail|201c3e 50336b 683976 bc74ba ff90bd 76eadc
+13 mars armillary 1 牵引索 陨坑吸流|Ochre Crater|Grapple|Implosion|3a1e2f 7c3540 8b403d ea875c 9d675f fbd071
+14 coral pearl 0 海螺 旋涡|Coral Atoll|Conch|Maelstrom|0d344e 1d898b 9b5e5a efb283 ff776c f9d674
+15 obsidian needle 6 冷凝钉 镜面惯性|Obsidian Spine|Frost stud|Momentum|191e32 444468 353b57 878fb4 9b87e4 f09458
+16 stonewood sunwheel 5 共振锤 木震|Petrified Grove|Pulse hammer|Aftershock|352832 71513d 855940 e0b16a b9784f 71d3de
+17 terraces waterwheel 2 水闸钥匙 倒灌|Paddy Steps|Sluice key|Backflow|223930 506c43 767140 d3c064 9cb84b 77e4d3
+18 dune fork 3 分水石 岔流|Braided Arroyo|River stone|Flash flood|433036 966352 896555 dfb382 939a71 80dce1
+19 chalk cliffchapel 0 白垩粉 落土|Chalk Headland|Chalk dust|Landslide|173547 447780 9b9680 e1dfbd 8fbd7f c26545
+20 fall gatehouse 7 风箱 惊鸟|Autumn Wood|Bellows|Alarm flock|362736 774735 88533c c38848 e66733 e8cc64
+21 bamboo paifang 1 竹哨 弹竹|Bamboo Walk|Reed whistle|Bamboo snap|153331 416843 4e7146 b0bc68 76ba51 ff7452
+22 reed raft 6 苇席 流泥|Reed Marsh|Rush mat|Quicksilt|223636 566447 686346 b3975e 94a35f ffc655
+23 snow snowgate 5 雪栅 雪堵|Glacial Moraine|Snow fence|Snow drift|182c4a 465b77 536c84 c6deef 58829a fda84a
+24 mesa mining 4 道岔扳手 矿车|Iron Mesa|Switch wrench|Minecart|45222b 9c4432 9b463b e7824d b48b5d 63dadb
+25 cave cathedral 0 回声石 坠柱|Dripstone Hall|Echo stone|Stalactites|272639 61504d 856e65 e3c89f 9c7d70 79dec8
+26 sulfur stack 2 泄压阀 热泉|Sulfur Springs|Vent valve|Geyser|283039 696b3f 8b823f e6d15c b8c652 6ee4e3
+27 ash sail 1 挡风帆 逆风|Ash Dunes|Windbreak|Headwind|2a2939 5c535c 79686b bba398 dd9061 ffc665
+28 travertine bath 3 钙砂袋 漫流|Travertine Baths|Lime bag|Spillway|173b52 388892 999882 e0cf9e 64a37c e78351
+29 jade drill 6 矿镐 碎晶|Jade Seams|Pickaxe|Crystal grit|16263e 2c5865 337568 94d9a0 3eaf93 f4bb64
+30 heather hive 7 诱饵花粉 花粉标记|Heather Moor|Pollen lure|Pollen mark|342636 70404c 86666b b58c83 d86a9a f4c26d
+31 clay potter 0 黏土团 地裂|Parched Basin|Wet clay|Rupture|372932 624235 8d5542 c59468 9e8850 78d8e5
+32 sea grotto 2 潮表 回浪|Sea Caves|Tide clock|Backwash|113745 357477 657d71 d0c6a2 86b272 ed8b50
+33 gypsum lotus 5 石膏锯 断枝|Gypsum Rosette|Gypsum saw|Falling spar|39293f 715361 916680 e5bfd3 e4a0b4 77e6ea
+34 gravel cairn 4 压路板 侧滑|Shingle Spit|Tamper|Bank slide|1d3546 365564 696974 cab7a0 819580 e99964
+35 ice ferry 3 系缆钩 浮台离岸|Frozen Lake|Mooring hook|Raft drift|102c4b 206583 4089ae addbed 84d5e8 f8b453
+36 delta windmill 6 引航灯 涨潮|River Delta|Pilot light|Tidal rush|19383d 33614d 666135 c4a259 96ad62 ffaf58
+37 sea turbine 0 潮轮 单向潮门|Stack Inlet|Tide wheel|One-way tide|112e46 285c74 657060 c5c097 6ca282 f4a851
+38 bog camp 7 风灯 浓雾|Mist Fen|Storm lamp|Fog bank|202d36 49584f 615c50 a59671 699474 f4d069
+39 oasis minaret 4 水囊 软沙|Oasis|Water skin|Soft sand|462935 9c5838 945137 dba461 48a46d 6ce1de
+40 coral fan 2 珊瑚剪 生长礁|Antler Reef|Reef shears|Regrowth|113550 2b747e 986855 e4ba84 e17479 6ce1d2
+41 copper dynamo 1 绝缘片 电弧|Verdigris|Insulator|Arc pulse|282a36 67493b 8d543e d58a58 54b497 6ee8d8
+42 loess fort 0 夯土锤 塌坡|Loess Ravine|Rammer|Cave-in|402834 85503b a35a35 edaa56 9a9354 87dfd4
+43 ice floe 5 破冰锥 冰压|Drifting Ice|Ice chisel|Pack squeeze|0b2845 21567c 4e8eb7 c0dfec 7cc7ed f5a649
+44 char charcoal 7 灭火壶 复燃|Cinder Forest|Fire pot|Wildfire|2b2331 583437 4d4144 987463 fe652d eaa355
+45 dune ladder 3 绳梯 滑坡|Mesa Steps|Rope ladder|Scree slide|47212d 963d2e 9f543d ee904d b69757 6cdecc
+46 frost observatory 1 冻胶 融沉|Permafrost|Frost gel|Thaw|222d43 555d70 737a88 d6d5cb 669db4 f1a16a
+47 jade capstan 6 滑轮 联动石门|Serpentine Gorge|Pulley|Twin gates|1e2b33 3d594e 456356 98bc86 7eac75 f6b84d
+48 amethyst choir 4 调音叉 晶波|Amethyst Hollow|Tuning fork|Harmonics|251f42 57305e 684380 b888df dd83eb 67e3ed
+49 fossil nautilus 0 骨楔 倒骨|Ribbed Riverbed|Bone wedge|Falling rib|372631 75513f 85563d d6ab77 d9bd8c 6cced8
+50 icebreaker shipyard 3 冰镐 离岸浮冰|Shattered Sound|Ice axe|Breaking floe|132a42 325f79 437da2 b8d6e6 75b7d0 fbb347
+51 badlands archway 7 测绘旗 沙幕|Painted Canyon|Survey flag|Sand veil|462937 8a4b40 ab4d37 ec9161 d58446 74dad8
+52 desert windtower 6 舵轮 乱风|Red Wind Pass|Helm|Jet stream|342134 75343a 9c4235 e97c50 d19162 8fdee1
+53 basalt volcano 2 隔热砖 熔桥|Basalt Plains|Heat tile|Meltback|1c2231 403646 43455c 9590a0 f65a35 fcb563
+54 brine saltpine 4 盐包 冰滑|Shattered Salt|Salt pack|Ice drift|1c3547 3a666f 78949c d0dccd 94bfc8 f8a557
+55 wreck galleon 0 绞盘 扫链|Wreck Shoals|Winch|Chain sweep|162e40 395c65 745347 c5a571 ae7251 edb966
+56 jungle strangler 5 藤索 重落|Root Web|Liana|Hard landing|0e3231 2e6041 5d4739 b18743 60b955 f6c557
+57 lunar orrery 3 引力标 引力弹射|Broken Orbit|Gravity pin|Launch|151831 343359 454669 abacc3 8286dc eac975
+58 amethyst portals 2 棱镜 折跃门|Prism Rift|Prism|Phase jump|261b3b 502c5a 78549c b797e5 ec9de9 7aeeda
+59 ruins citadel 0 城门绞杆 落闸|The Last Citadel|Gate crank|Portcullis|252933 54483f 706052 bba684 7e9957 f6b852

@@ -17,7 +17,7 @@ public final class DifficultyPicker {
     private DifficultyPicker() {}
     public static void bind(Activity activity,boolean room,Runnable changed) {
         SharedPreferences prefs=activity.getSharedPreferences("ai_difficulty",Context.MODE_PRIVATE);
-        String key=room?"room":"solo";
+        String key=room?"room":com.xenris.liquidwarsos.ClassicPair.active(activity)?"featured":"solo";
         int selected=AiDifficulty.valid(prefs.getInt(key,AiDifficulty.CLASSIC));
         StaticBits.aiDifficulty=selected;
         Spinner spinner=activity.findViewById(R.id.difficulty_spinner);

@@ -1,0 +1,475 @@
+{
+  "records": 1050,
+  "without_cpu_time": "57bf590ce08d74cc383e2efcedff27c7141dab52bde5d9da555079a4d989c238",
+  "groups": {
+    "round": {
+      "cases": 250,
+      "maps": 50,
+      "seconds": [
+        9.94,
+        57.89,
+        120.05
+      ],
+      "eliminations": 245,
+      "timed": 5,
+      "under10": 1,
+      "draws": 0,
+      "grabs": 5169,
+      "actives": [
+        594,
+        341,
+        172,
+        320
+      ],
+      "relics": 529,
+      "links": 116577,
+      "max_arc": 8
+    },
+    "flip": {
+      "cases": 250,
+      "maps": 50,
+      "seconds": [
+        17.43,
+        54.285,
+        120.05
+      ],
+      "eliminations": 241,
+      "timed": 9,
+      "under10": 0,
+      "draws": 0,
+      "grabs": 5313,
+      "actives": [
+        522,
+        396,
+        212,
+        301
+      ],
+      "relics": 525,
+      "links": 110740,
+      "max_arc": 8
+    },
+    "rush": {
+      "cases": 250,
+      "maps": 50,
+      "seconds": [
+        1.19,
+        3.745,
+        5.39
+      ],
+      "eliminations": 0,
+      "timed": 0,
+      "under10": 250,
+      "draws": 0,
+      "grabs": 77,
+      "actives": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "relics": 66,
+      "links": 3431,
+      "max_arc": 4
+    },
+    "crowd": {
+      "cases": 50,
+      "maps": 50,
+      "seconds": [
+        14.84,
+        14.84,
+        14.84
+      ],
+      "eliminations": 0,
+      "timed": 0,
+      "under10": 0,
+      "draws": 0,
+      "grabs": 418,
+      "actives": [
+        61,
+        35,
+        0,
+        10
+      ],
+      "relics": 35,
+      "links": 11393,
+      "max_arc": 4,
+      "teams": 6,
+      "physical_wins": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pilot_wins": 0
+    },
+    "quiet": {
+      "cases": 50,
+      "maps": 50,
+      "seconds": [
+        12.32,
+        30.03,
+        30.03
+      ],
+      "eliminations": 13,
+      "timed": 37,
+      "under10": 0,
+      "draws": 0,
+      "grabs": 0,
+      "actives": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "relics": 0,
+      "links": 12206,
+      "max_arc": 4
+    },
+    "gear": {
+      "cases": 50,
+      "maps": 50,
+      "seconds": [
+        14.91,
+        30.03,
+        30.03
+      ],
+      "eliminations": 13,
+      "timed": 37,
+      "under10": 0,
+      "draws": 0,
+      "grabs": 79,
+      "actives": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "relics": 78,
+      "links": 10457,
+      "max_arc": 4
+    },
+    "classic": {
+      "cases": 50,
+      "maps": 50,
+      "seconds": [
+        9.94,
+        30.03,
+        30.03
+      ],
+      "eliminations": 7,
+      "timed": 43,
+      "under10": 1,
+      "draws": 1,
+      "grabs": 477,
+      "actives": [
+        52,
+        27,
+        10,
+        30
+      ],
+      "relics": 0,
+      "links": 12410,
+      "max_arc": 4
+    },
+    "replay": {
+      "cases": 50,
+      "maps": 50,
+      "seconds": [
+        9.94,
+        12.53,
+        12.53
+      ],
+      "eliminations": 1,
+      "timed": 0,
+      "under10": 1,
+      "draws": 0,
+      "grabs": 248,
+      "actives": [
+        37,
+        15,
+        0,
+        0
+      ],
+      "relics": 32,
+      "links": 4862,
+      "max_arc": 4
+    },
+    "extreme": {
+      "cases": 50,
+      "maps": 50,
+      "seconds": [
+        30.03,
+        30.03,
+        30.03
+      ],
+      "eliminations": 0,
+      "timed": 50,
+      "under10": 0,
+      "draws": 1,
+      "grabs": 656,
+      "actives": [
+        70,
+        53,
+        5,
+        37
+      ],
+      "relics": 63,
+      "links": 18903,
+      "max_arc": 8,
+      "teams": 6,
+      "physical_wins": [
+        9,
+        8,
+        8,
+        4,
+        7,
+        13
+      ],
+      "pilot_wins": 10
+    }
+  },
+  "normal_and_hard": {
+    "cases": 500,
+    "maps": 50,
+    "seconds": [
+      9.94,
+      56.105,
+      120.05
+    ],
+    "eliminations": 486,
+    "timed": 14,
+    "under10": 1,
+    "draws": 0,
+    "grabs": 10482,
+    "actives": [
+      1116,
+      737,
+      384,
+      621
+    ],
+    "relics": 1054,
+    "links": 227317,
+    "max_arc": 8
+  },
+  "rotation": {
+    "records": 832,
+    "without_cpu_time": "6973f8236f8af9ef04284c4d7d702f66c2d9e29ccd2cf5ca6b7f60b781f771ea",
+    "groups": {
+      "2": {
+        "cases": 652,
+        "maps": 50,
+        "seconds": [
+          10.99,
+          38.5,
+          120.05
+        ],
+        "eliminations": 649,
+        "timed": 3,
+        "under10": 0,
+        "draws": 0,
+        "grabs": 9603,
+        "actives": [
+          905,
+          725,
+          362,
+          488
+        ],
+        "relics": 1009,
+        "links": 95405,
+        "max_arc": 8,
+        "teams": 2,
+        "physical_wins": [
+          294,
+          358
+        ],
+        "pilot_wins": 320
+      },
+      "6": {
+        "cases": 180,
+        "maps": 10,
+        "seconds": [
+          32.2,
+          67.025,
+          120.05
+        ],
+        "eliminations": 169,
+        "timed": 11,
+        "under10": 0,
+        "draws": 0,
+        "grabs": 4354,
+        "actives": [
+          419,
+          324,
+          161,
+          287
+        ],
+        "relics": 406,
+        "links": 109957,
+        "max_arc": 4,
+        "teams": 6,
+        "physical_wins": [
+          21,
+          28,
+          30,
+          31,
+          36,
+          34
+        ],
+        "pilot_wins": 38
+      }
+    }
+  },
+  "fresh_duels": {
+    "records": 1600,
+    "without_cpu_time": "d18f208f56e807aa4225f1d42b4473b6bcf7443cc9ea60022d6e3308424273d4",
+    "groups": {
+      "1": {
+        "cases": 320,
+        "maps": 1,
+        "seconds": [
+          16.52,
+          42.0,
+          120.05
+        ],
+        "eliminations": 318,
+        "timed": 2,
+        "under10": 0,
+        "draws": 0,
+        "grabs": 5631,
+        "actives": [
+          448,
+          437,
+          196,
+          287
+        ],
+        "relics": 889,
+        "links": 47526,
+        "max_arc": 4,
+        "teams": 2,
+        "physical_wins": [
+          160,
+          160
+        ],
+        "pilot_wins": 160
+      },
+      "13": {
+        "cases": 320,
+        "maps": 1,
+        "seconds": [
+          12.67,
+          40.95,
+          120.05
+        ],
+        "eliminations": 319,
+        "timed": 1,
+        "under10": 0,
+        "draws": 0,
+        "grabs": 5063,
+        "actives": [
+          423,
+          315,
+          157,
+          263
+        ],
+        "relics": 880,
+        "links": 52406,
+        "max_arc": 4,
+        "teams": 2,
+        "physical_wins": [
+          145,
+          175
+        ],
+        "pilot_wins": 157
+      },
+      "18": {
+        "cases": 320,
+        "maps": 1,
+        "seconds": [
+          9.66,
+          33.355,
+          120.05
+        ],
+        "eliminations": 319,
+        "timed": 1,
+        "under10": 1,
+        "draws": 0,
+        "grabs": 4318,
+        "actives": [
+          416,
+          346,
+          150,
+          184
+        ],
+        "relics": 398,
+        "links": 45422,
+        "max_arc": 4,
+        "teams": 2,
+        "physical_wins": [
+          133,
+          187
+        ],
+        "pilot_wins": 141
+      },
+      "2": {
+        "cases": 320,
+        "maps": 1,
+        "seconds": [
+          12.39,
+          34.125,
+          108.01
+        ],
+        "eliminations": 320,
+        "timed": 0,
+        "under10": 0,
+        "draws": 0,
+        "grabs": 3727,
+        "actives": [
+          404,
+          317,
+          108,
+          173
+        ],
+        "relics": 170,
+        "links": 42172,
+        "max_arc": 4,
+        "teams": 2,
+        "physical_wins": [
+          130,
+          190
+        ],
+        "pilot_wins": 166
+      },
+      "50": {
+        "cases": 320,
+        "maps": 1,
+        "seconds": [
+          11.2,
+          33.39,
+          103.46
+        ],
+        "eliminations": 320,
+        "timed": 0,
+        "under10": 0,
+        "draws": 0,
+        "grabs": 4464,
+        "actives": [
+          404,
+          268,
+          129,
+          207
+        ],
+        "relics": 749,
+        "links": 47672,
+        "max_arc": 8,
+        "teams": 2,
+        "physical_wins": [
+          149,
+          171
+        ],
+        "pilot_wins": 171
+      }
+    }
+  }
+}

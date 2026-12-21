@@ -387,7 +387,7 @@ func _process(delta: float) -> void:
     var count := int(frame[0])
     var sites := int(frame[3])
     Engine.max_fps = int(frame[9])
-    if frame.size() != 16 + count * 16 + sites * 8 + int(frame[14]) * 10:
+    if frame.size() != 16 + count * 16 + sites * 8 + int(frame[14]) * 10 + (3 if int(frame[8]) != 0 else 0):
         push_error("Invalid native presentation frame")
         return
     sample_probe_age += delta
@@ -410,6 +410,8 @@ func _process(delta: float) -> void:
         particles.buffer = transforms
     particles.visible_instance_count = count
     gravity_node.visible = int(frame[8]) != 0 and count > 0
+    if int(frame[8]) != 0:
+        gravity_material.set_shader_parameter("gravity_center", Vector2(frame[-3], frame[-1]))
     gravity_material.set_shader_parameter("affected_mask", int(frame[8]))
     gravity_material.set_shader_parameter("pixel_world", frame[7] / maxf(1.0, get_viewport().get_visible_rect().size.y))
     gravity_material.set_shader_parameter("game_time", frame[1])

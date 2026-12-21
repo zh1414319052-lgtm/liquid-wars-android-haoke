@@ -1,0 +1,80 @@
+{
+  "id": 49,
+  "key": 60,
+  "title": "Tidewheel Atoll",
+  "name": "潮轮环礁",
+  "landmark": "tidewheel",
+  "monument": [
+    600,
+    9.08,
+    180
+  ],
+  "axis": 2,
+  "pivots": {
+    "AxleY": {
+      "position": [
+        600.0,
+        44.44,
+        180.0
+      ],
+      "rotation": 0
+    },
+    "Charm0": {
+      "position": [
+        460,
+        6.8,
+        390
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        740,
+        6.8,
+        330
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 137001,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "AxleY",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "5660bce3aadc22f0c5469801063807c960448387efa01bf3604c22d9152adbaf",
+  "collision_sha256": "9556bb8cc8524a21196497a0390b7b62e0f1948db05813845613990a5b85054b",
+  "terrain_sha256": "a57b9d105ac16311070fe820474d14cdba86f9a7e03edae307163a1e523ce543",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

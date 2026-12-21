@@ -1,0 +1,3494 @@
+{
+ "blender": "5.2.0 LTS",
+ "scenes": [
+  {
+   "file": "01_风蚀砂谷.blend",
+   "hash": "805f0ef95cbd9308545a31cf5779aeef4ffcb0ac7a56503ec059036d19334bcc",
+   "meshes": 400,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      770.0,
+      -140.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 116587
+  },
+  {
+   "file": "02_冰裂峡湾.blend",
+   "hash": "b497ee4cfd17faeee0bef10f484f87d39b6e7941a644b8c6c32cb9b4820a5bcb",
+   "meshes": 410,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      930.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 120437
+  },
+  {
+   "file": "03_熔岩裂原.blend",
+   "hash": "fd684a7e5b7ba238b69e06fae002cbeeecd95b08e312bbd03ba8ac92968fbb5b",
+   "meshes": 412,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -550.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 135778
+  },
+  {
+   "file": "04_雨林板根.blend",
+   "hash": "78c82d3fedc037fa27046a891185a161b4eef826d8bd75d27f0e4a30f6dd0b38",
+   "meshes": 423,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      460.0,
+      -120.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 137947
+  },
+  {
+   "file": "05_盐晶浅滩.blend",
+   "hash": "1d7fb1deb18ff7e6f21e1752659f5c35eb2cc5acaa5e36bc86d20c8557dd1a52",
+   "meshes": 422,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      280.0,
+      -550.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 104759
+  },
+  {
+   "file": "06_红树林湾.blend",
+   "hash": "093a5c3beaa5cb9541264a51cb16c25598b8f07d3ff18aefddfd2827d9d56112",
+   "meshes": 401,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      570.0,
+      -170.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 130716
+  },
+  {
+   "file": "07_石灰迷岩.blend",
+   "hash": "b3fcedabed86f6068e0097ccafbd8408c61df395b7fdca57ad34407265ecb585",
+   "meshes": 402,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      310.0,
+      -120.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 105756
+  },
+  {
+   "file": "08_针叶倒木.blend",
+   "hash": "28a63e48e47d4a1a51e78d9e1c599d9aca200dee3201fc4f302ec2ad3d3d81a6",
+   "meshes": 375,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      220.0,
+      -210.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 104279
+  },
+  {
+   "file": "09_潮汐岩池.blend",
+   "hash": "2b7582022afe1bdf73d266da79091bf5c031e33aff4df2dda810eecd89998af6",
+   "meshes": 393,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      980.0,
+      -160.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 107034
+  },
+  {
+   "file": "10_荧菌洞地.blend",
+   "hash": "fb9531f4179f1a35512dba967140874cf9e37ba8beb4cd2d4e5591ea323f8693",
+   "meshes": 370,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -120.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 118997
+  },
+  {
+   "file": "11_陨坑红壤.blend",
+   "hash": "9b2fba811fa7245e54938715beb479d995b97c680230518cacfec48b4b63070a",
+   "meshes": 396,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      940.0,
+      -100.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 98876
+  },
+  {
+   "file": "12_珊瑚环礁.blend",
+   "hash": "6c79b186abcda8620217c31bcc4f199529f20db40becefbfe97d5fd9f0363e8d",
+   "meshes": 386,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      420.0,
+      -290.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 127860
+  },
+  {
+   "file": "13_黑曜断脊.blend",
+   "hash": "0ffbe371ce335f09b58a2d0c0e3211b2670d9bedf949c4c9a21bb6d3938eb3b2",
+   "meshes": 387,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      670.0,
+      -480.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 101327
+  },
+  {
+   "file": "14_硅木林地.blend",
+   "hash": "a98e2bcf92c18d316ebdbeff019bd8f317d639ee29e18b5cd325cb2ee3189680",
+   "meshes": 368,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      610.0,
+      -130.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 114517
+  },
+  {
+   "file": "15_梯田水埂.blend",
+   "hash": "f99008143bc794d41d76ff7de3f63d4c41e35047e3c288e97e776f719812cf06",
+   "meshes": 397,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      450.0,
+      -490.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 108628
+  },
+  {
+   "file": "16_白垩岬湾.blend",
+   "hash": "0a613a3803980c37d58eac345c1124b13d68b923f54e66527a69281dd486f16f",
+   "meshes": 390,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -540.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 109886
+  },
+  {
+   "file": "17_秋林落叶.blend",
+   "hash": "ead75c46c790ae06186046283d45945b18516770cb7148a232f06cd9679818f6",
+   "meshes": 389,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 118354
+  },
+  {
+   "file": "18_青竹幽径.blend",
+   "hash": "5f780f12b834c8ad2e8857f37cbdd62263c5003833f798969119f713b9bcd993",
+   "meshes": 376,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      530.0,
+      -210.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 131497
+  },
+  {
+   "file": "19_冰碛石垄.blend",
+   "hash": "15b881f3d0ea1d4439dde064468bb8062cc2f03b512bd7c674f256b33db9cad2",
+   "meshes": 395,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      610.0,
+      -160.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 120616
+  },
+  {
+   "file": "20_铁红台地.blend",
+   "hash": "af9df748323eeb5821158db19607b7f5d6b8dd252ece123bf3a845cba92cc080",
+   "meshes": 416,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      270.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 118681
+  },
+  {
+   "file": "21_钟乳洞坪.blend",
+   "hash": "645882d4073f19b59dd1de9bb69d6541a53af82e32f9327b26f4526e9197b314",
+   "meshes": 357,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -180.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 102987
+  },
+  {
+   "file": "22_硫泉洼地.blend",
+   "hash": "2d859fdb68495165eb4acf753512778d213a9677009e0418b44ad1c82988c6b5",
+   "meshes": 377,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -150.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 98726
+  },
+  {
+   "file": "23_翡翠矿脉.blend",
+   "hash": "5c01f660ef6b224e702304073fe4d9f7cf636f34884e39f0c63f5005268b6337",
+   "meshes": 385,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      260.0,
+      -240.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 105992
+  },
+  {
+   "file": "24_石楠荒原.blend",
+   "hash": "88bc8a693f50686aef3fa4945a6ceb3c788f88c2910cb71a6c34c684f03a581b",
+   "meshes": 353,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -550.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 129410
+  },
+  {
+   "file": "25_海蚀洞滩.blend",
+   "hash": "22322d268782a52818d1d5cd9c7856307ee074f1903f02d751111f84175ff68f",
+   "meshes": 341,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 104906
+  },
+  {
+   "file": "26_石膏晶簇.blend",
+   "hash": "f522ce45c2f61e96a01bb366475c3ee2188850c2bc145fe44d8e7fabdb73f797",
+   "meshes": 367,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -510.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 100343
+  },
+  {
+   "file": "27_冻湖冰排.blend",
+   "hash": "c1a3d1f9faa0dc475cd7665db6ab2f8d0e3b2ba42396975dd8a8928a590a301e",
+   "meshes": 411,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      340.0,
+      -390.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 116589
+  },
+  {
+   "file": "28_河口三角.blend",
+   "hash": "ec0338f18e073b6415f0b0c25e62155d49ac6d733f7d8dcf2f7f3ac39e8c000e",
+   "meshes": 379,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 111463
+  },
+  {
+   "file": "29_礁柱群湾.blend",
+   "hash": "59716e1608003af478634232d760faf3a3dcde7d83c07a2a2d1d76ed17f803d0",
+   "meshes": 406,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      800.0,
+      -350.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 108895
+  },
+  {
+   "file": "30_雾沼草甸.blend",
+   "hash": "271aca5af06390bdc5419b69a7de34b4dcab7cc0fe5dde7f501e6c8e6a5563fb",
+   "meshes": 382,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      610.0,
+      -220.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 123025
+  },
+  {
+   "file": "31_沙海绿洲.blend",
+   "hash": "13889caccada329d130f1d58c01203f7f1f5dc6e889015a728d50a5b6ff6fa9f",
+   "meshes": 416,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -210.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 115233
+  },
+  {
+   "file": "32_枝珊瑚海.blend",
+   "hash": "795f00ac3566a38d32346353f8bb568e254ce72b142a04d9dfb8c9a8b650d9bb",
+   "meshes": 417,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -560.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 129228
+  },
+  {
+   "file": "33_铜绿蚀地.blend",
+   "hash": "7ca96e1e686b8ff9f770b5120c7760a9ba37259cb957d1c2c4aa26af76f1e0db",
+   "meshes": 391,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      590.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 118296
+  },
+  {
+   "file": "34_浮冰裂海.blend",
+   "hash": "0a5d8afb04eb28b34ab42089b86430d05842d66bce90734ec895ab23305f50ab",
+   "meshes": 381,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      780.0,
+      -140.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 114393
+  },
+  {
+   "file": "35_焦木灰林.blend",
+   "hash": "9f51a5dc1424713e2bb668a12329b3e0f0520f54bbe495da8e63b82fde54595b",
+   "meshes": 341,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      550.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 111316
+  },
+  {
+   "file": "36_蛇纹石谷.blend",
+   "hash": "d448976b7b5e2491839b8716582d9e1844db2ce78abddb5066a64fa7ae84fca4",
+   "meshes": 375,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      280.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 106016
+  },
+  {
+   "file": "37_紫晶洞盆.blend",
+   "hash": "6c731dff72f115783690976878436acdeebe19ef25772580e15dedb5dc3da6d1",
+   "meshes": 427,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -580.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 111590
+  },
+  {
+   "file": "38_古骨河床.blend",
+   "hash": "3a820a92303ea7582df5edb58687c701d0eea442a9710503d501f30c2bae62f5",
+   "meshes": 387,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      580.0,
+      -530.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 125520
+  },
+  {
+   "file": "39_断冰峡湾.blend",
+   "hash": "235e8304e08cdf888c57ec755e2f6e9d94f38495981f9301f88a860a72b3ff39",
+   "meshes": 374,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -160.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 115433
+  },
+  {
+   "file": "40_丹霞回廊.blend",
+   "hash": "95acd4c98c49c0bd5c6595755829f47e00d5eb768083a2138ab0ac137b8121f5",
+   "meshes": 417,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      260.0,
+      -180.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 117126
+  },
+  {
+   "file": "41_赤砂风廊.blend",
+   "hash": "0a28c3a4b3fcd4b06123b0f7db95149ccb74d890cd1cd4e4d64999ebe73eb3e7",
+   "meshes": 398,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 119287
+  },
+  {
+   "file": "42_熔脉玄原.blend",
+   "hash": "16cff202f32533076295e087f6bc1762782315399a105cdf2150ce09bea6e55c",
+   "meshes": 370,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      460.0,
+      -180.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 129559
+  },
+  {
+   "file": "43_霜盐碎境.blend",
+   "hash": "9180339aed243d5dbc0aa67720d1e4c3028edbab93739997ed6a4be66fb1db52",
+   "meshes": 383,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -530.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 120684
+  },
+  {
+   "file": "44_沉船浅滩.blend",
+   "hash": "a952e1416b95e628e25692821f39698da6c33d86c2005746293475f5b4b096f0",
+   "meshes": 402,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -140.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 111492
+  },
+  {
+   "file": "45_丛林根脉.blend",
+   "hash": "60c8e6e9e324d23916802c1f21d46fd7d44d3d2a232303234fb55e373945bc40",
+   "meshes": 393,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -160.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 135961
+  },
+  {
+   "file": "46_月海断环.blend",
+   "hash": "02a4698ffcd4bf7476146432c7876560d652c1847268ce12b483a3ed7d3e4705",
+   "meshes": 381,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      840.0,
+      -290.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 101897
+  },
+  {
+   "file": "47_紫晶裂隙.blend",
+   "hash": "d3ffae392b8d0b5e443e9cdd2090bcd4f4e5db032b86e283b9aa4037a06e2364",
+   "meshes": 407,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      470.0,
+      -180.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 103514
+  },
+  {
+   "file": "48_废城断垣.blend",
+   "hash": "59f9e18c9026a56c74d4d802c427d39d7cdbea1c538856251124fa5390dfbe7b",
+   "meshes": 406,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -200.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 14,
+   "triangles": 132795
+  },
+  {
+   "file": "49_潮轮环礁.blend",
+   "hash": "4ed61b74026652109234b0ecded7331a944dd54c642047aabd9ab104d58fd9a5",
+   "meshes": 401,
+   "materials": 39,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -180.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 15,
+   "triangles": 137001
+  },
+  {
+   "file": "50_霓虹电阵.blend",
+   "hash": "eed058dc1aaab228e62c5e882dbbdf29ce4a8f47b89f4238e5a77df8bb2e8271",
+   "meshes": 493,
+   "materials": 22,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    1600,
+    720
+   ],
+   "render_pct": 100,
+   "cameras": {
+    "Survey · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1697.77783203125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Detail · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 493.3333435058594,
+     "location": [
+      600.0,
+      -180.0,
+      1350.0
+     ]
+    },
+    "Channel · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 364.4444580078125,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    },
+    "Irradiance UV · 90°": {
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "width": 1800.0,
+     "location": [
+      600.0,
+      -360.0,
+      1350.0
+     ]
+    }
+   },
+   "export_objects": 29,
+   "triangles": 138689
+  },
+  {
+   "file": "地图专属道具_50.blend",
+   "hash": "556a3c37b885005d53695bf96a3df282be464a8f81139cf1c3d88e55269954d0",
+   "meshes": 50,
+   "materials": 31,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    3200,
+    1600
+   ],
+   "render_pct": 100
+  },
+  {
+   "file": "经典道具_23.blend",
+   "hash": "7b49c36a4448fc2820c23913bf7b1dcefbc7e53d9dd6465fede897928862099a",
+   "meshes": 23,
+   "materials": 10,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    2920,
+    1856
+   ],
+   "render_pct": 100
+  },
+  {
+   "file": "道具全览_23.blend",
+   "hash": "9b1cf0b4dacac85741809be5e9b9a04745f86212e9e7cd84cd49abdcc744ff58",
+   "meshes": 24,
+   "materials": 11,
+   "external_images": [],
+   "libraries": 0,
+   "resolution": [
+    3200,
+    1440
+   ],
+   "render_pct": 100
+  }
+ ]
+}

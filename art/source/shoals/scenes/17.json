@@ -1,0 +1,71 @@
+{
+  "id": 17,
+  "key": 20,
+  "title": "Autumn Wood",
+  "name": "秋林落叶",
+  "landmark": "gatehouse",
+  "monument": [
+    600,
+    9.08,
+    200
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        410,
+        6.8,
+        490
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        790,
+        6.8,
+        490
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 118354,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "51f7fd17ad2990e86db5a694283c88bd1e4dd133b4e0123c1d573840631b4815",
+  "collision_sha256": "b8fcb35f57821117290867372457f1fbb5c0b9f9e5a40fd7a1fa57299a78937d",
+  "terrain_sha256": "52b1893a72395b38ebb757e77d8b5da7ed146c287733dce7c6b10ea93c8f96e4",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

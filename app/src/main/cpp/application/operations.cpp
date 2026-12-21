@@ -52,7 +52,14 @@ bool Operations::command(State& s,int t,const short* x,const short* y){
  if(s.players[t].score<=0)return true;int op=y[0]/4,g=y[0]%4;if(op<BEGIN||op>8||g<0)return true;
  // Direct guiding uses the same movement/contact rules as fingers, with squad ownership.
  // It is atomic and cheap: never rebuild a navigation field for every touch move.
- if(op==8){s.items->activate(s,t,x[1],x[2]);return true;}
+ if(op==8){
+  // The local classic HUD sends the destination in the second point.
+  // Ordinary slot commands (including old recordings) leave it empty.
+  if(x[2]==Items::BLACK_HOLE_SLOT&&y[2]==1){
+   if(x[3]>=0&&y[3]>=0)s.items->activate(s,t,x[1],x[2],x[3],y[3]);
+  }else s.items->activate(s,t,x[1],x[2]);
+  return true;
+ }
  if(op==FOLLOW){
   if(x[2]<0||y[2]<0||x[2]>=s.map->width||y[2]>=s.map->height){feedback[t]=INVALID;return true;}
   staged[t].clear();stagingGroup[t]=-1;feedback[t]=0;

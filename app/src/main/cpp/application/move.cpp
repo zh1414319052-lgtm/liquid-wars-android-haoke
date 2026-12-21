@@ -293,19 +293,25 @@ void Move::stepDots() {
     state->items->begin(*state);
     if(state->expedition&&state->expedition->cutoff>=0)return;
     state->operations->step(*state);
-    syncMultiFingerAllocation(*state);
+    if (!state->localFlow) syncMultiFingerAllocation(*state);
     const size_t count=state->dots.size();
     size_t survivors=0;
     const bool gravity=state->items->blackHoleActive();
     for(size_t i = 0; i < count; i++) {
         Dot* dot = state->dots[i];
         if(gravity&&state->items->pulling(dot->team)&&state->items->elapsed-state->items->holeStart>Items::BLACK_HOLE_WARNING_MS){
-            if(!state->items->pull(*state,*dot))state->dots[survivors++]=dot;
-            continue;
+            if(state->items->pull(*state,*dot))continue;
+            if(!state->items->shore){
+                state->dots[survivors++]=dot;
+                continue;
+            }
+            // In the open 3D arena the outer current still responds to a
+            // hand. Near the core the pull wins, even at full throttle.
+
         }
         state->dots[survivors++]=dot;
         const Player* player = &state->players[dot->team];
-        const int moves=state->items->moves(*state,*dot);
+        const int moves=state->localFlow ? state->localFlow->speed(*dot) : state->items->moves(*state,*dot);
         for(int n=0;n<moves;n++)moveDotToward(dot, player,n==0);
     }
     if(survivors!=count)state->dots.resize(survivors);
@@ -314,10 +320,13 @@ void Move::stepDots() {
 }
 
 void Move::moveDotToward(Dot* dot, const Player* player,bool allowContact) {
+    if(state->localFlow&&state->localFlow->advanceHex(*dot,allowContact))return;
     // Protocol 15: explicit idle for model teams without a live command.
     // No movement, auto-attack or RNG on this unit; enemies can still capture it.
     int commandX=-1,commandY=-1;
-    bool ordered=state->operations->target(*state,*dot,commandX,commandY);
+    bool ordered = state->localFlow != nullptr;
+    if (ordered) state->localFlow->guide(*dot,commandX,commandY);
+    else ordered=state->operations->target(*state,*dot,commandX,commandY);
     if(ordered && (commandX<0||commandY<0))return;
     if(!ordered && player->x[0]==-2 && player->y[0]==-2)return;
     const short currentX = dot->x;

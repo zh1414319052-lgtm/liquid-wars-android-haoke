@@ -1,0 +1,71 @@
+{
+  "id": 6,
+  "key": 7,
+  "title": "Mangrove Bay",
+  "name": "红树林湾",
+  "landmark": "stilt",
+  "monument": [
+    570,
+    9.08,
+    170
+  ],
+  "axis": 0,
+  "pivots": {
+    "Charm0": {
+      "position": [
+        210,
+        6.8,
+        270
+      ],
+      "rotation": 0
+    },
+    "Charm1": {
+      "position": [
+        990,
+        6.8,
+        520
+      ],
+      "rotation": 0
+    }
+  },
+  "triangles": 130716,
+  "camera": "orthographic",
+  "tilt": 90,
+  "resolution": [
+    1600,
+    720
+  ],
+  "extent": [
+    764,
+    222,
+    164
+  ],
+  "atlas": [
+    1800,
+    1008
+  ],
+  "meshes": [
+    "Bed",
+    "Crown",
+    "Strata",
+    "Dial",
+    "Traces",
+    "Hardware",
+    "Foreshore",
+    "Grooves",
+    "Outcrops",
+    "Canopy",
+    "Seams",
+    "Monument",
+    "Charm0",
+    "Charm1"
+  ],
+  "fittings": 8,
+  "geometry_sha256": "4298d3be62405c1029ca6f000414ba0e9303bbbc2d33f8fce7f33339b5e51566",
+  "collision_sha256": "6414b4f1cce392c24c662f56ba50706860638fb1082b4bfd191985f86b207fae",
+  "terrain_sha256": "4951f62b90566f5fc66e4e926922d63a902193d1861e645732eb4d1e7c253b52",
+  "atlas_resolution": [
+    3600,
+    2016
+  ]
+}

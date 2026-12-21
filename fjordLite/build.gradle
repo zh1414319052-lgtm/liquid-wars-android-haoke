@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Android distribution. Keep the complete original client alongside the 3D atlas.
+apply plugin: 'com.android.application'
+
+def lightDir = layout.buildDirectory.dir('generated/fjord')
+def sourceRoot = rootProject.file('app/src/main')
+def stageAtlas = tasks.register('stageFjordLite',Sync) {
+    into lightDir
+    from(sourceRoot) {
+        // LAN, Bluetooth, the original menus and the atlas share the same sources.
+        include 'java/**', 'res/**'
+        include 'assets/support/**', 'assets/audio/**', 'assets/fonts/**', 'assets/expedition/**'
+        // Conquest uses its full original catalogue, including large-map tiles.
+        // The two-map classic shortcut still has a separate preference scope.
+        include 'assets/maps/**', 'assets/garden3d/**', 'assets/battle.pck'
+        exclude 'res/drawable/fjord_icon*.xml', 'res/drawable-nodpi/fjord_hero.png'
+        include 'assets/fjord/**', 'assets/shoals/**', 'assets/fjord.pck', 'assets/licenses/**'
+    }
+    from(rootProject.file('LICENSE')) { into 'assets/licenses' }
+    from(rootProject.file('app/fjord/shoals/cards')) { include '*.webp'; into 'assets/room-cards' }
+    from(rootProject.file('app/fjord/fonts')) { include 'FjordSC*.ttf'; into 'assets/fonts' }
+    // Preserve the first edition's menu in the full client. The standalone
+    // edition uses the orthographic battle render from the new Blender scene.
+    from(rootProject.file('art/source/shoals/build/50/reference-duel.png')) {
+        into 'res/drawable-nodpi'
+        rename { 'fjord_hero.png' }
+    }
+}
+android {
+    namespace 'com.xenris.liquidwarsos'
+    compileSdk 35
+    ndkVersion "28.2.13676358"
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'com.xenris.liquidwarsos.haoke'
+        buildConfigField 'boolean', 'SHOALS', 'true'
+        minSdk 26
+        targetSdk 34
+        versionName '2.18.2'
+        versionCode 95
+        resValue "string", "ui_version", versionName
+        resourceConfigurations += ["en","zh"]
+        externalNativeBuild {
+            ndkBuild {
+                targets 'nativeinterface'
+                abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'
+            }
+        }
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64' }
+    }
+    sourceSets {
+        main {
+            java.srcDir lightDir.get().dir('java')
+            res.srcDir lightDir.get().dir('res')
+            assets.srcDir lightDir.get().dir('assets')
+        }
+    }
+    externalNativeBuild { ndkBuild { path = file("../app/src/main/cpp/Android.mk") } }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.atlas.lite'
+            versionNameSuffix '-QA'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../app/proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    // Godot seeks directly into the PCK on every map switch. Individual assets
+    // are already compressed. Deflating the whole container breaks fast seeking.
+    androidResources { noCompress += ['pck'] }
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+            pickFirsts += ['**/libc++_shared.so']
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn stageAtlas }
+dependencies {
+    implementation "net.i2p.crypto:eddsa:0.3.0"
+    implementation "androidx.browser:browser:1.7.0"
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'org.godotengine:godot:4.7.2.stable'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.core:core:1.12.0'
+}
