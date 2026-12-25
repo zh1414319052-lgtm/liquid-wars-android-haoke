@@ -62,7 +62,7 @@ func run()->void:
                 await shot(prefix+"arc")
                 edge=true
             if j==22 or (edge and j>22):
-                g.aim_camera(g.MID,g.full_size(),90.,true)
+                g.aim_camera(g.centre,g.full_size(),90.,true)
                 g.refresh(0.)
                 await shot(prefix+"full")
                 if edge:break

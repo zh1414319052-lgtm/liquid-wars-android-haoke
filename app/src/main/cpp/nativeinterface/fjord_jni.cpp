@@ -57,7 +57,7 @@ extern "C" jintArray FJ_METHOD(Lane)(JNIEnv* env,jclass,jint group){
 extern "C" jbyteArray FJ_METHOD(Ocean)(JNIEnv* env,jclass){
     std::lock_guard<std::mutex> lock(nativeStateMutex);
     if(!bay)return env->NewByteArray(0);
-    plate.resize(Shoal::IMAGE+Shoal::QUADS);
+    plate.resize(bay->plate());
     bay->paint(plate.data(),bay->viewerSeat);
     return bytes(env,plate);
 }

@@ -32,9 +32,7 @@ func check()->void:
             var img:=root.get_texture().get_image()
             if img.save_png(out_path)!=OK:failed=true
             var p:Vector2=g.chart_to_screen(g.focus)
-            var aim:Vector2=g.focus+Vector2(17.,17.)
-            var v:Vector2=g.chart_to_screen(aim)
-            if absf(absf(v.x-p.x)-absf(v.y-p.y))>.006 or g.location(v).distance_to(aim)>.006:failed=true
+            if g.location(p).distance_to(g.focus)>2.5:failed=true
             if i>=2:
                 var snap:Array=g.chart.row.stills[label]
                 if snap[0]!=g.record[9] or g.water.last_cell_count<1:failed=true

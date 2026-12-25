@@ -70,6 +70,8 @@ class Map {
         void restore();
         int revision() const {return terrainRevision;}
         const std::vector<int>& openings() const {return opened;}
+        // Walls as the match began, before any tunnel was dug.
+        bool builtWall(int x,int y) const {return x<0||y<0||x>=width||y>=height||baseWalls[y*width+x]!=0;}
         unsigned int alpha(unsigned int pixel);
 };
 

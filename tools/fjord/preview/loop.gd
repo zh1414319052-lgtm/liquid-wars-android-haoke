@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-## Same deployment and top-down view through every exit of the atlas.
+## Same deployment and slanted view through every exit of the atlas.
 extends SceneTree
 var deadline:=0
 var g
@@ -23,7 +23,6 @@ func run()->void:
         return
     var bins:=[0,0,0,0,0]
     var launches:=0
-    var rotors:=0
     for n in range(1,51):
         var desc:Dictionary=g.roster(n)
         var a:Texture2D=load("res://shoals/tools/%02d.png"%n)
@@ -44,12 +43,11 @@ func run()->void:
                 return
             g.record=g.bridge.tide(19)
             g.refresh(.093)
-            if not g.camera.global_basis.z.is_equal_approx(Vector3.UP) or g.water.last_cell_count!=g.record[18] or g.chart.gear.size()!=2 or g.chart.index!=n:
+            if not g.camera.global_basis.z.is_equal_approx(Vector3(0.,g.Relief.SE,g.Relief.CE)) or g.water.last_cell_count!=g.record[18] or g.chart.gear.size()!=2 or g.chart.index!=n:
                 push_error("Invalid presentation on %d"%n)
                 quit(6)
                 return
             launches+=1
-        if g.chart.rotor:rotors+=1
         g.survey(n,1)
         if g.phase!=g.VIEW or g.focus.distance_to(g.chart.pt(7))>.25:
             push_error("Monument lens %d"%n)
@@ -62,5 +60,5 @@ func run()->void:
         push_error("Unexpected roster %s"%str(bins))
         quit(8)
         return
-    print("Classic • all 50 arenas · ",launches," starts and ",rotors," animated monuments")
+    print("Classic • all 50 arenas · ",launches," starts")
     quit(0)

@@ -2,13 +2,14 @@
 ## One MultiMesh per optical material. No per-particle nodes, timers or tweens.
 ## Animation is evaluated directly from the native clock, including slow motion.
 extends RefCounted
+const Relief=preload("res://shoals/relief.gd")
 var batch:MultiMesh
 var material:ShaderMaterial
 var limit:int
 var used:=0
 var high_water:=0
 var layer:MultiMeshInstance3D
-const Bounds=AABB(Vector3(-264,-160,-264),Vector3(1728,620,1248))
+const Bounds=AABB(Vector3(-264,-160,-264),Vector3(3000,900,2500))
 
 func _init(owner:Node3D,shape:Mesh,shade:Shader,maximum:int,priority:int=0)->void:
     limit=maximum
@@ -31,6 +32,8 @@ func _init(owner:Node3D,shape:Mesh,shade:Shader,maximum:int,priority:int=0)->voi
 
 func push(center:Vector3,matrix:Basis,colour:Color,props:Color)->void:
     if used>=limit or colour.a<.003:return
+    # Every light, seal and shard stands on the terrain under it.
+    center.y+=Relief.at(center.x,center.z)
     batch.set_instance_transform(used,Transform3D(matrix,center))
     batch.set_instance_color(used,colour)
     batch.set_instance_custom_data(used,props)

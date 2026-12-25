@@ -12,12 +12,20 @@ public:
  enum Kind { DOUBLE, QUARRY, FREEZE, TELEPORT, RESET, PHASE, INVINCIBLE, DEATH, FRIEND, ANTIGROW, ROCKSEAL, THAW, ANCHOR, CAUSAL, PHASENAIL, SHATTER, WARD, LIBERTY, INVISIBLE, REVEAL, COUNT };
  static constexpr int ACTIVE_FREEZE=20,ACTIVE_CLEANSE=21,ACTIVE_BLACK_HOLE=22,ACTIVE_EVAPORATE=23,ACTIVE_COUNT=4,STOCK_CAP=10;
  // Simulation time. Equipment, ceilings on passive buffs, and active
- // effects share a duration. Recovery and spawn clocks are independent.
+ // effects share a duration. The black hole alone lasts longer, warning
+ // included. Recovery and spawn clocks are independent.
  static constexpr int EFFECT_MS=5000;
- static constexpr int BLACK_HOLE_SLOT=2,EVAPORATE_SLOT=3,BLACK_HOLE_MS=EFFECT_MS,BLACK_HOLE_RADIUS=6;
+ static constexpr int BLACK_HOLE_SLOT=2,EVAPORATE_SLOT=3,BLACK_HOLE_MS=8000,BLACK_HOLE_RADIUS=6;
  static constexpr int BLACK_HOLE_WARNING_MS=1500,BLACK_HOLE_RAMP_MS=1000;
  static constexpr int BLACK_HOLE_FACTS=0x4c574248,EVAP_FACTS=0x4c574556;
- static constexpr int FREEZE_MS=EFFECT_MS,FREEZE_COOLDOWN=30000,CLEANSE_MS=EFFECT_MS,CLEANSE_COOLDOWN=8000,THAW_GRACE=EFFECT_MS,EVAPORATE_COOLDOWN=45000;
+ static constexpr int FREEZE_MS=EFFECT_MS,FREEZE_COOLDOWN=30000,CLEANSE_MS=EFFECT_MS,CLEANSE_COOLDOWN=8000,THAW_GRACE=8000,EVAPORATE_COOLDOWN=45000;
+ static constexpr int FREEZE_WARNING_MS=800,FREEZE_SOLID_MS=2500,FREEZE_BREAK_STEP_MS=280,FREEZE_BREAK_CAP_MS=1000,FREEZE_BREAK_COOLDOWN_MS=220;
+ std::array<int,MAX_TEAMS> freezeStart{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},freezeBrokenMs{},freezeLastStruggle{};
+ int freezePhase(int team)const;
+ bool isFrozenSolid(int team)const{return freezePhase(team)==2;}
+ int freezeSpeedPercent(int team)const;
+ int freezeSolidRemain(int team)const;
+ int struggleFreeze(int team);
  std::array<std::array<int,ACTIVE_COUNT>,MAX_TEAMS> stock{},ready{};
  int holeStart=0,holeUntil=0,holeAbsorbed=0,lastHoleAbsorb=-1;
  int holeX=0,holeY=0;
@@ -53,6 +61,15 @@ public:
  // Two extra, physical map-specific objects. They use the very same contact
  // contest as classic loot, but do not occupy a position in its 23-item pool.
  bool shore=false;
+ // Cells across 1200 world units. Reach, pull and drop distance are set by
+ // this yardstick, so a wider chart does not stretch every power with it.
+ int yardstick=0;
+ int yard(int width)const{return shore&&yardstick?yardstick:width;}
+ // Marching speed and the pull of a well share one measure. Every wide chart
+ // moves at half as fast again as a first chart, whatever its proportions.
+ int stride(int width)const{const int y=yard(width);return y==width?width:y*3/2;}
+ // Where a well opens when nobody points at a place. Zero means the middle.
+ int heartX=0,heartY=0;
  int rewindAfter=0;
  Pickup charms[2];
  int truceA=-1,truceB=-1,truceUntil=0;std::array<int,MAX_TEAMS> quarryBudget{},deathOwner{};

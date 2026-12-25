@@ -38,7 +38,7 @@ public class StaticBits {
     public static String publicName;
     public static int[] teams = new int[6];
     public static boolean gameWasDisconnected = false;
-    public static final int VERSION_CODE = 34; // Five-second items and aimed gravity wells require matching classic rules.
+    public static final int VERSION_CODE = 35; // 34: five-second items, aimed gravity wells. 35: the well lasts eight seconds.
     public static final int NUMBER_OF_TEAMS = 6;
     public static final int AI_PLAYER = -1;
     public static final int NUMBER_OF_MAPS = MapCatalog.COUNT;

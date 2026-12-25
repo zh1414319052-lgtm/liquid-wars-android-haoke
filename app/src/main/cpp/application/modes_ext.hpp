@@ -42,6 +42,9 @@ public:
     std::array<int, MAX_TEAMS> genes{};
     std::array<int, 3> offer{GENE_VISCOUS, GENE_MERCURY, GENE_SIPHON};
     bool geneChosen = false;
+    // Seats steered by people. Every device in a room must hand out the same
+    // genes, so never derive this from the local viewer. 0 = solo (s.me).
+    unsigned humanSeats = 0;
 
     // Strategic terrain grid (204x128 from terrain_attr.bin: 0=meadow, 1=road, 2=grove/bank).
     int attrW = 0, attrH = 0;
@@ -111,6 +114,9 @@ public:
     void recordConversion(const State& s, int attackerTeam, int prevTeam, int x, int y);
 
     const Dot* findKing(const State& s, int team) const;
+    int rollingNetDelta(int team) const;
+    int stragglerRemainMs(const State& s, int team) const;
+    bool enemyKingVisible(const State& s, int viewer, const Dot& king) const;
     std::vector<int> snapshot(const State& s, int viewer) const;
     void append3DKingProps(const State& s, int viewer, std::vector<float>& props) const;
 
@@ -123,8 +129,6 @@ private:
     void captureKing(State& s, Dot& king, int attackerTeam);
     void applyPostConvertGenes(State& s, Dot& converted, int attackerTeam, int prevTeam);
     int currentClock(const State& s) const;
-    bool enemyKingVisible(const State& s, int viewer, const Dot& king) const;
     void advanceDeltaRing(int clk);
-    int rollingNetDelta(int team) const;
     void stepEndgameRout(State& s, int clk);
 };

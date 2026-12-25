@@ -20,8 +20,8 @@ def stageAtlas = tasks.register('stageFjordLite',Sync) {
     from(rootProject.file('app/fjord/shoals/cards')) { include '*.webp'; into 'assets/room-cards' }
     from(rootProject.file('app/fjord/fonts')) { include 'FjordSC*.ttf'; into 'assets/fonts' }
     // Preserve the first edition's menu in the full client. The standalone
-    // edition uses the orthographic battle render from the new Blender scene.
-    from(rootProject.file('art/source/shoals/build/50/reference-duel.png')) {
+    // edition uses a real battle on a wide chart, from preview/cover.gd.
+    from(rootProject.file('art/source/shoals/cover.png')) {
         into 'res/drawable-nodpi'
         rename { 'fjord_hero.png' }
     }
@@ -36,8 +36,8 @@ android {
         buildConfigField 'boolean', 'SHOALS', 'true'
         minSdk 26
         targetSdk 34
-        versionName '2.18.2'
-        versionCode 95
+        versionName '2.20.1'
+        versionCode 99
         resValue "string", "ui_version", versionName
         resourceConfigurations += ["en","zh"]
         externalNativeBuild {

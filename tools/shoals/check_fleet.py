@@ -23,5 +23,17 @@ files += [src/(name+'.java') for name in ['Client','server/Server','server/SubSe
     'net/BluetoothTransport','net/BluetoothPermissions','net/BluetoothPeers']]
 files.append(Path('tools/shoals/FleetPeer.java'))
 sp.run(['javac','-encoding','UTF-8','-d',out,*files],check=True)
+if '--memory' in sys.argv:
+    # Rooms, order relay, digests and AI takeover without any local listener.
+    # TCP and RFCOMM adapters are NOT exercised in this mode.
+    rooms=[('50','0'),('1','0'),('2','tactics'),('50','tactics')]
+    jobs=[sp.Popen(['java','-cp',out,'FleetPeer','memory',*room]) for room in rooms]
+    jobs.append(sp.Popen(['java','-cp',out,'FleetPeer','versions']))
+    try:codes=[job.wait(timeout=65) for job in jobs]
+    finally:
+        for job in jobs:job.kill()
+    print('NOT_TESTED: TCP and RFCOMM adapters (--memory)')
+    sys.exit(any(codes))
 for test in ['BluetoothTransportCheck','FleetPeer']:
     sp.run(['java','-cp',out,test],check=True,timeout=65)
+sp.run(['java','-cp',out,'FleetPeer','versions'],check=True,timeout=30)

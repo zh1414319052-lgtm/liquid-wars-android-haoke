@@ -5,10 +5,11 @@ extends Node3D
 const Lamps=preload("res://shoals/lumens.gd")
 const HEX=preload("res://shoals/electro.gdshader")
 const GAP=preload("res://shoals/spark_gap.gdshader")
-const WIDTH=480
-const HEIGHT=288
-const DATA=WIDTH*HEIGHT*4
+const Relief=preload("res://shoals/relief.gd")
 const COUNT=25*15
+var chart_width:=1200.
+var wide:=480
+var tall:=288
 const PALETTE0=["40bcff","ff3075","ffac19","3ff6ac","bc65ff","bfea38"]
 const PALETTE1=["2bbaff","ff7117","ffde37","31de98","b982ff","ff55b8"]
 var tint:Array[Color]=[]
@@ -56,14 +57,14 @@ func armour()->ArrayMesh:
     return output
 
 func setup()->void:
-    snapshot=Image.create_empty(WIDTH,HEIGHT,false,Image.FORMAT_RGBA8)
+    snapshot=Image.create_empty(wide,tall,false,Image.FORMAT_RGBA8)
     sheet=ImageTexture.create_from_image(snapshot)
     water=ShaderMaterial.new()
     water.shader=HEX
     tiles=MultiMesh.new()
     tiles.transform_format=MultiMesh.TRANSFORM_3D
     tiles.mesh=armour()
-    tiles.custom_aabb=AABB(Vector3(-50,-20,-50),Vector3(1300,126,820))
+    tiles.custom_aabb=AABB(Vector3(-50,-20,-50),Vector3(2700,300,2100))
     skin=MultiMeshInstance3D.new()
     skin.multimesh=tiles
     skin.material_override=water
@@ -73,6 +74,18 @@ func setup()->void:
     resize(8192)
     for i in 6:status.append(Vector4.ZERO)
     palette(false,0,false)
+
+# The density sheet follows the chart: 0.4 texels for every world unit. The
+# texture object stays, because the ground already holds on to it.
+func fit(size:Vector2)->void:
+    chart_width=size.x
+    wide=int(size.x)*2/5
+    tall=int(size.y)*2/5
+    if snapshot.get_width()!=wide or snapshot.get_height()!=tall:
+        snapshot=Image.create_empty(wide,tall,false,Image.FORMAT_RGBA8)
+        sheet.set_image(snapshot)
+    water.set_shader_parameter("span",size)
+    water.set_shader_parameter("tier_map",Relief.texture)
 
 func resize(n:int)->void:
     if n<=tiles.instance_count:return
@@ -111,9 +124,9 @@ func clear()->void:
     last_contacts=0
 
 func feed(s:PackedInt32Array,data:PackedByteArray,t:float)->void:
-    if data.size()!=DATA+COUNT or s[16]<1 or s[63]<s[62] or s[63]+2*s[18]!=s.size():return
-    data.resize(DATA)
-    snapshot.set_data(WIDTH,HEIGHT,false,Image.FORMAT_RGBA8,data)
+    if data.size()!=wide*tall*4+COUNT or s[16]<1 or s[63]<s[62] or s[63]+2*s[18]!=s.size():return
+    data.resize(wide*tall*4)
+    snapshot.set_data(wide,tall,false,Image.FORMAT_RGBA8,data)
     sheet.update(snapshot)
     for i in s[2]:
         var k:=64+i*80
@@ -121,7 +134,7 @@ func feed(s:PackedInt32Array,data:PackedByteArray,t:float)->void:
             clampf(maxi(s[k+26],s[k+75])/420.,0.,1.),
             clampf(s[k+72]/480.,0.,1.),
             clampf(maxi(s[k+25],s[k+17])/580.,0.,1.))
-    pitch=1200./s[16]
+    pitch=chart_width/s[16]
     resize(s[18])
     var series:=s.slice(s[63]).to_byte_array()
     series.resize(2048*size_rows)

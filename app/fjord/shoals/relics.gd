@@ -6,7 +6,7 @@ const TITLES=["Growth core","Rock fang","Time freeze","Teleport","Rewind","Phasi
 const USES=[
     ["兵力增加四分之一，最多增加开局兵力的一半。","绕到两队交锋的侧面，带着新生液滴包过去。","Gain 25% more liquid, up to half your starting force.","Close the far side of a pincer with your new drops."],
     ["5 秒内能啃开内墙，挖出的通道全场可走。","从侧壁抄近路。敌人也能沿着缺口追过来。","Chew through inner walls for 5 seconds.","Take a shortcut. Rivals can use your opening too."],
-    ["吃完立刻冻结敌方 5 秒。","找好接触面再吃，趁对手不动时包围它。","Freezes rivals for 5 seconds as soon as you eat it.","Get close before the last bite, then wrap around."],
+    ["0.8 秒寒霜预警后冰封 2.5 秒，随后 1.7 秒寒霜减速并附 8 秒抗冻。","预警时可速散开或净化，冰封中快速拖动可加速破冰。","0.8s frost warning, 2.5s solid freeze, 1.7s chill, then 8s immunity.","Scatter or Cleanse on warning; drag rapidly while frozen to break ice."],
     ["点空地传送整队。落点拥挤时保留机会。","点小地图也能落地。小心对手的空间锚。","Tap open ground to move your entire force.","Aim on the radar too. Crowded landing? Try again."],
     ["恢复本局开场，再给各方 3 秒集结。整局只刷一次。","落后时再吃。有人拿着因果锁就无法回溯。","Reset the field with 3 seconds to regroup. Spawns once.","Save it for a comeback. Causal lock prevents a reset."],
     ["穿过内部障碍 5 秒，途中仍可吞噬。","从墙里包抄。效果结束会回到可通行的地面。","Cross inner obstacles for 5 seconds. Combat stays live.","Ambush through a wall. You exit safely when it wears off."],
@@ -24,9 +24,9 @@ const USES=[
     ["解除牵涉自己的停战，5 秒内不再被强制停战。","靠近停战对手再吃，立即抢回进攻机会。","End your truce and resist forced truces for 5 seconds.","Get in position before ending a ceasefire."],
     ["隐身 5 秒，敌人看不到你的液体和小地图位置。","绕后或抢道具。显影火花能让你重新现身。","Disappear from enemy view and radar for 5 seconds.","Flank or steal a drop. Reveal exposes hidden armies."],
     ["解除敌方隐身，并提供 5 秒显影保护。","对手突然消失时吃，找回它的去向。","Expose hidden rivals and gain 5 seconds of vision.","Use when a rival vanishes to resume the chase."],
-    ["主动冻结敌方 5 秒，冷却 30 秒。","贴近对手再释放。破冰暖流和净化可解冻。","Freeze opposing teams for 5 seconds. 30-second cooldown.","Cast up close. Warm current and Cleanse can thaw."],
+    ["主动冰封：0.8 秒预警 + 2.5 秒冰封 + 寒霜减速，附 8 秒抗冻。冷却 30 秒。","贴近再释放；冰封中拖动可破冰，净化或暖流可秒解。","Active freeze: 0.8s warning, 2.5s freeze, chill & 8s resist. 30s CD.","Cast up close. Drag rapidly to crack ice, or Cleanse immediately."],
     ["解除冻结与本次黑洞牵引，防冻 5 秒。冷却 8 秒。","被冻结时也能按。等黑洞出现再净化。","Escape this vortex. Thaw and resist ice for 5 seconds. Cooldown 8s.","Works while frozen. Cleanse after the hole appears."],
-    ["选定落点释放黑洞，持续 5 秒，含 1.5 秒预警。","拖动预览，松手释放。自己也会被吸，净化可脱身。","Place a 5-second vortex, including a 1.5-second warning.","Drag and release. It pulls you too. Cleanse lets you escape."]]
+    ["选定落点释放黑洞，持续 8 秒，含 1.5 秒预警。","拖动预览，松手释放。自己也会被吸，净化可脱身。","Place an 8-second vortex, including a 1.5-second warning.","Drag and release. It pulls you too. Cleanse lets you escape."]]
 
 static func title(k:int,en:bool)->String:
     if k==23:k=7

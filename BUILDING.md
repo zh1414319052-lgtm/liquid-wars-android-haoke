@@ -1,11 +1,11 @@
-# 液态战争 3D · 2.18.2 构建
+# 液态战争 3D · 2.20.1 构建
 
 ## 从标签构建 Android / Build from the tag
 
-使用 Python 3.9 或更高版本，无需安装第三方包。在操作系统的本地磁盘执行以下命令。GitHub 自动生成的源码包和 Git 仓库均需补齐大型资源。下载与手动解压时使用同一版本的 [Release 附件](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.18.2)。
+使用 Python 3.9 或更高版本，无需安装第三方包。在操作系统的本地磁盘执行以下命令。GitHub 自动生成的源码包和 Git 仓库均需补齐大型资源。下载与手动解压时使用同一版本的 [Release 附件](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.20.1)。
 
 ```sh
-git clone --branch v2.18.2 --depth 1 https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke.git
+git clone --branch v2.20.1 --depth 1 https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke.git
 cd liquid-wars-android-haoke
 python3 tools/restore_android.py
 bash gradlew :fjordLite:assembleRelease --no-daemon
@@ -13,11 +13,11 @@ bash gradlew :fjordLite:assembleRelease --no-daemon
 
 | 需要的内容 | 执行命令 | 附件下载量 |
 | --- | --- | --- |
-| 安卓编译所需场景包 | `python3 tools/restore_android.py` | 127 MiB |
-| 以上内容及 Godot 工程资源、Blender 场景与贴图 | `python3 tools/restore_android.py --editor` | 639 MiB |
-| 全部内容，包含逐图生成数据与参考图 | `python3 tools/restore_android.py --all` | 1.81 GiB |
+| 安卓编译所需场景包 | `python3 tools/restore_android.py` | 145 MiB |
+| 以上内容及 Godot 工程的贴图、模型和道具原件 | `python3 tools/restore_android.py --editor` | 454 MiB |
+| 全部内容，包含 50 张地图的 Blender 场景 | `python3 tools/restore_android.py --all` | 2.30 GiB |
 
-已下载附件时，在相应命令末尾加 `--from-dir /path/to/assets`，指定保存原始文件的目录即可离线恢复。也可手动将 `fjord.pck` 放在 `app/src/main/assets/`，将其余 ZIP 解压至项目根目录。核对 [附件和逐个文件的 SHA-256 清单](tools/android-2.18.2-assets.json)。已有本地修改时建议在全新目录恢复，避免混合不同版本。
+已下载附件时，在相应命令末尾加 `--from-dir /path/to/assets`，指定保存原始文件的目录即可离线恢复。也可手动将 `fjord.pck` 放在 `app/src/main/assets/`，将其余 ZIP 解压至项目根目录。核对 [附件和逐个文件的 SHA-256 清单](tools/android-2.20.1-assets.json)。已有本地修改时建议在全新目录恢复，避免混合不同版本。
 
 The Git tag and its matching Release assets together provide the corresponding source. The commands above restore the runtime pack and build an unsigned APK. To edit the levels, run `python3 tools/restore_android.py --all`. Use `--from-dir PATH` with a folder of downloaded assets for offline restoration. The helper verifies both archives and individual files. Modified Blender references use project-relative paths.
 

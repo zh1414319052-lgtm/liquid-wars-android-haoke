@@ -1,18 +1,22 @@
-# 液态战争 3D · 霓虹电阵
+# 液态战争重制版 · Liquid Wars OS
 
-[安装与更新 · Download](https://www.haoke.org/software/f2a585b84fbf5b85)　·　[2.18.2 源码附件 · Source assets](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.18.2)　·　[编译指南 · Build](BUILDING.md)
+[安装与更新 · Download](https://www.haoke.org/software/f2a585b84fbf5b85)　·　[2.20.1 源码附件 · Source assets](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.20.1)　·　[编译指南 · Build](BUILDING.md)　·　[更新记录 · Changelog](CHANGELOG.md)
 
-**Android 2.18.2 / 95** · 2026-12-20 · 液态战争重制版 / Liquid Wars OS。安卓 8.0 起，支持 arm64-v8a、armeabi-v7a、x86_64 和 x86，需 OpenGL ES 3.0。发行模块为 `fjordLite`，采用原发布证书和包名 `com.xenris.liquidwarsos.haoke`。已安装同签名 2.16.2、2.18.0 或 2.18.1 时直接覆盖安装，保留原应用数据。独立试玩包的存档分开保存。
+**Android 2.20.1 / 99** · 2026-12-25 · 液态战争重制版 / Liquid Wars OS。安卓 8.0 起，支持 arm64-v8a、armeabi-v7a、x86_64 和 x86，需 OpenGL ES 3.0。发行模块为 `fjordLite`，沿用原发布证书和包名 `com.xenris.liquidwarsos.haoke`，已装同签名旧版可直接覆盖升级并保留存档。Windows 仍为 2.16。
 
-首页保留 50 张正顶视 3D 混战图、原版 3D 远征、据点争夺和两张经典 2D，使用 2.16.2 的桌面图标。支持单机、局域网和蓝牙对战。经典联机与新版 3D 使用各自的房间。仅主菜单前台检查签名版本信息，可在 **对战设置 → 关于与更新** 查看许可和手动检查。Windows 2.16 维持原版。
+50 张 3D 战场全部在 Blender 里重做。场地是原来的 3 倍大，每张外形不同，1 倍视图一屏看到约三分之一。粒子可以沿坡道走上高台。黑洞持续 8 秒。「缩放」按钮点一下换一档倍率，任何倍率下都能多指分兵。50 张图一览见[地图目录](docs/game/shoals/地图.md)，重做方法见[制作指南](docs/game/shoals/制作.md)。
+
+首页保留 3D 混战、原版 3D 远征、据点争夺和两张经典 2D。支持单机、局域网和蓝牙对战。仅主菜单前台检查签名版本信息，可在 **对战设置 → 关于与更新** 查看许可和手动检查。
 
 ## 从 GitHub 获取完整源码
 
-本版基于 [Liquid Wars OS](https://github.com/xenris/liquid-wars-android)，是非官方修改版，按 GPL-3.0-or-later 分发。克隆 `v2.18.2` 标签或解压对应的 GitHub 源码包，在项目根目录运行 `python3 tools/restore_android.py` 补齐安卓编译所需的 `fjord.pck`。要同时拿到全部 Godot 资源、Blender 场景、50 张地图的生成数据和参考图，请改用 `python3 tools/restore_android.py --all`。脚本逐项校验 SHA-256，已有的不同版本文件会得到保留。
+本版基于 [Liquid Wars OS](https://github.com/xenris/liquid-wars-android)，是非官方修改版，按 GPL-3.0-or-later 分发。克隆 `v2.20.1` 标签或解压对应的 GitHub 源码包，在项目根目录运行 `python3 tools/restore_android.py` 补齐安卓编译所需的 `fjord.pck`。加 `--editor` 同时还原 Godot 工程的贴图与模型，加 `--all` 再还原 50 张地图的 Blender 场景。脚本逐项校验 SHA-256，已有的不同版本文件会得到保留。
+
+2.18.2 及以前的平面版地图、逐图生成数据和参考图，仍在 [v2.18.2](https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/tag/v2.18.2) 的标签与附件里。
 
 ## 和朋友联机
 
-双方请安装 2.18.2。需要混战的玩家在首页选择同一种联机方式。首页选择的地图、阵营数、对局时间和机关设置由房主带入房间，加入者自动跟随。
+双方都要安装 2.20.0 或 2.20.1，这两版可以互相同房，与 2.19.1 及更早版本不能同房。需要混战的玩家在首页选择同一种联机方式。首页选择的地图、阵营数、对局时间和机关设置由房主带入房间，加入者自动跟随。
 
 - **局域网联机** 连接同一 Wi-Fi。房主点创建房间，客机点击附近的房间。没有发现房间时，可手动输入房主屏幕上显示的局域网 IP。
 - **蓝牙联机** 允许附近设备权限，创建蓝牙房间。其他设备查找并选择房主，按系统提示配对。已配对时可刷新配对列表。可同时连接的手机数取决于硬件。
@@ -21,10 +25,12 @@
 
 ## 开始一局
 
-- 安装发行 APK 后打开游戏，选择地图和 2 至 6 方，点 **开始混战**。拖动引导液体，围住对手转化粒子。小地图可以远距离下令，双指调整倍率。右上切到全图，再点可回到本局倍率。
+- 安装发行 APK 后打开游戏，选择地图和 2 至 6 方，点 **开始混战**。拖动引导液体，围住对手转化粒子。小地图可以远距离下令。点「缩放」换一档倍率（4×、2×、1×），按住左右滑可以细调。右上切到全图，再点可回到本局倍率。
+- 战场上同时放 2 至 10 根手指，全军平均分成几路，各跟一根手指走，任何倍率下都能用。手指要一根接一根按下，隔约 0.2 秒，三根同时落下会触发部分手机的截屏手势。
+- 粒子沿坡道走上高台，崖壁翻不过去。上坡慢、下坡快。低处咬高处时，每四次有一次落空。
 - 密集接触时电弧会向相邻对手传递。一般最多 4 跳，在第 50 图使用过载电芯后最多 8 跳。换方向断开连接，能阻止对方继续传导。胜负取决于剩余兵力。无限时要消灭全部对手。
 - 吞下主动道具会给右下角的槽充能。点亮起的图标施放冻结、净化、黑洞或半数蒸发。在 **道具图鉴** 可以逐个练习。四个主动技还可以慢放、拖动时间轴或隐藏界面观看。
-- 限时道具的基础持续时间为 **5 秒**。黑洞先点图标，再点选或拖到落点松手。选点时可取消，红色无效点不扣次数。黑洞的预警计入这 5 秒。瞬发效果、技能冷却、补给刷新和对局计时各自独立。
+- 限时道具的基础持续时间为 **5 秒**。黑洞先点图标，再点选或拖到落点松手。选点时可取消，红色无效点不扣次数。黑洞持续 **8 秒**，预警计入在内。瞬发效果、技能冷却、补给刷新和对局计时各自独立。
 - 3D 混战中从按钮区开始拖动也能指挥粒子。按钮下有己方粒子时，轻点用于指挥，按住约 0.2 秒再松开才操作按钮。
 - 每张图有各自的道具和陷阱。选图时能翻卡看提示，暂停可查看本图用法。对战设置里可分别开关经典道具和地图机制。
 - 点 **3D 远征** 选择 2 至 10 席与电脑难度。每席初始 1,000 颗。可切换擒王、地形与风暴、迷雾、开局基因，按原版轮次侦察和结算。
@@ -34,16 +40,18 @@
 
 ## Android release
 
-The 2.18.2 release opens on the top-down 3D map selector. Pick a map and two to six factions, then drag to steer. Surround opponents to convert their drops. Collect 23 power-ups, use four active abilities and select a location before releasing the black hole. Timed pickups have a five-second base duration. The original Expedition (2–10 seats) and Conquest (59 maps, 180 points or elimination) are available under Start battle. The classic button opens the original 2D maps 48 and 40. Play against the computer or select LAN or Bluetooth to host or join a local multiplayer battle. Classic rooms and 3D rooms are separate. Use 2.18.2 on all devices. In 3D, guests tap Ready before the host starts the match.
+Version 2.20.1 brings 50 rebuilt 3D arenas. Each one is three times the previous area and has its own outline, with terraces your liquid can climb by ramp. Pick an arena and two to six factions, then drag to steer. Surround opponents to convert their drops. Put two to ten fingers on the field to split the army evenly at any zoom level. Tap the zoom button to step through 4×, 2× and 1×, or hold it and slide for fine control. Collect 23 power-ups, use four active abilities and choose where the black hole lands. It lasts eight seconds. The original Expedition (2–10 seats), Conquest (59 maps, 180 points or elimination) and classic 2D maps 48 and 40 remain available.
 
-From a fresh `v2.18.2` checkout run `python3 tools/restore_android.py` to download the Godot 4.7.2 pack. Use `--all` for the complete source assets. Build with JDK 21, Android SDK 35 and NDK 28.2.13676358 using `bash gradlew :fjordLite:assembleRelease`. See [build instructions](BUILDING.md) and [licenses](THIRD_PARTY.md). A signed build with the original release certificate is required for an in-place update. No release secrets are included.
+Play against the computer or over LAN or Bluetooth. Every device needs 2.20.0 or 2.20.1. These two versions can share a room, older versions cannot join. Classic rooms and 3D rooms are separate. In 3D, guests tap Ready before the host starts the match. Two-phone LAN and Bluetooth sessions have not been play-tested on this release.
 
-| 发行信息 | 值 |
+From a fresh `v2.20.1` checkout run `python3 tools/restore_android.py` to download the Godot 4.7.2 pack. Use `--all` for the complete source assets. Build with JDK 21, Android SDK 35 and NDK 28.2.13676358 using `bash gradlew :fjordLite:assembleRelease`. See [build instructions](BUILDING.md) and [licenses](THIRD_PARTY.md). A signed build with the original release certificate is required for an in-place update. No release secrets are included.
+
+| 发行信息 · Release | 值 · Value |
 |---|---|
-| APK | 液态战争重制版_2.18.2_Android.apk · 554,032,212 bytes |
-| SHA-256 | `a08a867a619a3c36b1859b56c0b7a5284956d333013012733592e5e860bcb78e` |
-| 证书 SHA-256 | `4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede` |
-| 交付说明 | 新版界面已打包，未对换界面后的正式包进行运行测试。 |
+| APK | 液态战争重制版_2.20.1_Android.apk · 574,078,036 bytes |
+| SHA-256 | `875d6171be659fd465375ce45e4a0045d509aca7207bc938884dad792f9fafcd` |
+| 证书 SHA-256 · Certificate | `4ca5a614020e7b450a504fbf2fec33242ad071d25443604a3b8dae7c0801aede` |
+| 实测范围 | 一加 PKG110（安卓 17）覆盖安装并实测。两台手机的局域网和蓝牙对战未测。见[验证记录](docs/game/shoals/验证.md) |
 
 以下均为旧版本资料。历史链接、构建任务、功能、设备和测试数字仅对应所注版本。
 

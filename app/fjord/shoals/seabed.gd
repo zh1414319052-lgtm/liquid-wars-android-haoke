@@ -3,32 +3,38 @@
 extends Node3D
 const Shore=preload("res://shoals/roster.gd")
 const Vault=preload("res://shoals/vault.gd")
-const Track=preload("res://shoals/conduit.gdshader")
+const Track=preload("res://shoals/terrain.gdshader")
+const Relief=preload("res://shoals/relief.gd")
 const Contact=preload("res://shoals/contact.gdshader")
 const Grain=preload("res://art/wave.png")
 var row:Dictionary
 var terrain:Node3D
 var parts:Dictionary={}
 var rest:Dictionary={}
-var deck:ShaderMaterial
+var span:=Vector2(1200.,720.)
 var base:ShaderMaterial
 var motor:ShaderMaterial
-var inks:Array[ShaderMaterial]=[]
 var index:=-1
 var score:=0.
 var wet:=false
 var gear:Array[MeshInstance3D]=[]
-var rotor:Node3D
-var axis:=Vector3.ZERO
 var walking:=false
 
-# Lightmaps are single-use compressed WebP bytes, identical to the Cycles
+# Pictures are single-use compressed WebP bytes, identical to the Blender
 # export. Keep decoding away from the render thread when changing fields.
 class Exposure:
     var sheet:Image
-    func develop(bytes:PackedByteArray)->void:
+    var heights:Image
+    var tiers:Image
+    func develop(scene:PackedScene)->void:
+        sheet=open(scene.get_meta("webp"))
+        heights=open(scene.get_meta("height"))
+        tiers=open(scene.get_meta("tier"))
+        # Zooming out never shimmers: the picture carries its own mipmaps.
+        if sheet:sheet.generate_mipmaps()
+    func open(bytes:PackedByteArray)->Image:
         var pic:=Image.new()
-        if pic.load_webp_from_buffer(bytes)==OK:sheet=pic
+        return pic if pic.load_webp_from_buffer(bytes)==OK else null
 
 var prepared:int=-1
 var ticket:Exposure
@@ -36,26 +42,10 @@ var ticket:Exposure
 static func mobile_path(n:int)->String:
     return "res://mobile/field%02d.scn"%n
 
-static func compact(n:int)->bool:
-    return OS.has_feature("android") and ResourceLoader.exists(mobile_path(n))
-
-func lightmap(n:int,scene:PackedScene)->Texture2D:
-    if not scene.has_meta("webp"):
-        return load("res://shoals/earth%02d.webp"%n)
-    if ticket==null or prepared!=n:
-        ticket=Exposure.new()
-        ticket.develop(scene.get_meta("webp"))
-    var img:Image=ticket.sheet
-    ticket=null
-    prepared=-1
-    if img==null:return null
-    return ImageTexture.create_from_image(img)
-
 func decode(n:int,scene:PackedScene)->int:
     ticket=Exposure.new()
     prepared=n
-    return WorkerThreadPool.add_task(ticket.develop.bind(scene.get_meta("webp")),true,"Develop atlas")
-
+    return WorkerThreadPool.add_task(ticket.develop.bind(scene),true,"Develop atlas")
 
 static func material(source:Shader,settings:Dictionary)->ShaderMaterial:
     var shade:=ShaderMaterial.new()
@@ -71,8 +61,6 @@ func discharge()->void:
     index=-1
     parts.clear()
     rest.clear()
-    inks.clear()
-    rotor=null
     gear.clear()
     if terrain:
         remove_child(terrain)
@@ -87,59 +75,66 @@ func load_chart(n:int,liquid:ImageTexture,hues:PackedVector3Array)->bool:
     discharge()
     if n<1 or n>50 or Shore.ARENAS[n].is_empty():return false
     row=Shore.ARENAS[n]
-    var mesh:PackedScene=load(mobile_path(n) if compact(n) else "res://shoals/bay%02d.glb"%n)
-    if not mesh:return false
-    var image:=lightmap(n,mesh)
-    if not image:return false
-    terrain=mesh.instantiate()
+    var scene:PackedScene=load(mobile_path(n))
+    if not scene or not scene.has_meta("height"):return false
+    if ticket==null or prepared!=n:
+        ticket=Exposure.new()
+        ticket.develop(scene)
+    var shot:=ticket
+    ticket=null
+    prepared=-1
+    if shot.sheet==null or shot.heights==null or shot.tiers==null:return false
+    span=Vector2(row.size[0],row.size[1])
+    Relief.install(span,shot.tiers)
+    terrain=scene.instantiate()
     if not terrain:return false
     add_child(terrain)
     index=n
-    return load_circuit(image,liquid,hues)
-
-func load_circuit(image:Texture2D,liquid:ImageTexture,hues:PackedVector3Array)->bool:
-    base=material(Track,{"albedo_map":image,"field_tex":liquid,"bed":true,"tones":hues})
-    deck=material(Track,{"albedo_map":image,"field_tex":liquid})
-    for surface in [base,deck]:
-        if index==32:surface.set_shader_parameter("lacquer",.102)
-        if index==35:surface.set_shader_parameter("ash_fill",.0108)
-        elif index in [3,5]:surface.set_shader_parameter("ash_fill",.0061)
+    var ground:=MeshInstance3D.new()
+    ground.name="Bed"
+    ground.mesh=table()
+    ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    terrain.add_child(ground)
+    var dark:=Color(row.colors[0]).srgb_to_linear()
+    base=material(Track,{"albedo_map":ImageTexture.create_from_image(shot.sheet),"height_map":ImageTexture.create_from_image(shot.heights),"tier_map":Relief.texture,"field_tex":liquid,"grain":grit(),"tones":hues,"span":span,"beyond":Vector3(dark.r,dark.g,dark.b)*.35})
+    ground.material_override=base
     var key:int=row.key
-    var bounce:=Vector3(.89,1.,1.06)
-    if key in [1,13,16,24,39,49,51,52,3,26,44,53]:bounce=Vector3(1.17,.92,.83)
-    elif key in [4,7,10,17,20,21,30,36,38,56]:bounce=Vector3(1.,1.05,.94)
-    elif key in [5,12,15,29,33,48,57,58]:bounce=Vector3(.97,.87,1.12)
-    elif key in [2,23,35,43,50,54]:bounce=Vector3(.82,.981,1.09)
-    var coil:=material(Contact,{"cuts":liquid,"voltage":key==61,"bounce":bounce})
-    # A copper spool over green serpentine. With the default cold sky it
-    # reads as brushed aluminium against the shaded stone in this gorge.
-    if key==47:coil.set_shader_parameter("patina",Vector3(.886,.706,.513))
-    # Aged brass on the lunar orrery under a much bluer sky.
-    if key==57:coil.set_shader_parameter("patina",Vector3(.719,.812,.693))
     motor=material(Contact,{"cuts":liquid,"cell":true,"voltage":true}) if key==61 else Vault.paint()
     if key!=61:motor.set_shader_parameter("medallion",true)
-    inks=[base,deck,coil]
     for node:MeshInstance3D in terrain.find_children("*","MeshInstance3D",true,false):
-        var label:=String(node.name)
-        parts[label]=node
-        rest[label]=node.transform
+        parts[String(node.name)]=node
+        rest[String(node.name)]=node.transform
         node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        match label:
-            "Strata","Bed","Dial","Traces","Grooves":node.material_override=base
-            "AxleX","AxleY","AxleZ":
-                node.material_override=coil
-                rotor=node
-                axis={"AxleX":Vector3.RIGHT,"AxleY":Vector3.FORWARD,"AxleZ":Vector3.UP}[label]
-            "Charm0","Charm1":node.material_override=motor
-            _:node.material_override=deck
-    for keyname in ["Crown","Strata","Bed","Monument","Charm0","Charm1"]:
-        if not parts.has(keyname):
-            push_error("Missing %d / %s"%[index,keyname])
-            discharge()
-            return false
+        if node!=ground:node.material_override=motor
+    if not parts.has("Charm0") or not parts.has("Charm1"):
+        push_error("Missing charm in %d"%index)
+        discharge()
+        return false
     gear=[parts.Charm0,parts.Charm1]
     resets()
     return true
+
+static var sand:ImageTexture
+static func grit()->ImageTexture:
+    if not sand:
+        var pic:Image=(load("res://shoals/grain.png") as Texture2D).get_image()
+        if pic.is_compressed():pic.decompress()
+        pic.generate_mipmaps()
+        sand=ImageTexture.create_from_image(pic)
+    return sand
+
+# One sheet under the whole picture. It runs on past the edge so that the
+# gallery view never ends in a hard line.
+func table()->ArrayMesh:
+    var a:=Vector2(-2600.,-2600.)
+    var b:=span+Vector2(2600.,2600.)
+    var data:=[]
+    data.resize(Mesh.ARRAY_MAX)
+    data[Mesh.ARRAY_VERTEX]=PackedVector3Array([Vector3(a.x,0.,a.y),Vector3(b.x,0.,a.y),Vector3(b.x,0.,b.y),Vector3(a.x,0.,b.y)])
+    data[Mesh.ARRAY_INDEX]=PackedInt32Array([0,1,2,0,2,3])
+    var mesh:=ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+    return mesh
 
 func resets()->void:
     for k in rest:
@@ -151,21 +146,16 @@ func resets()->void:
         motor.set_shader_parameter("gain",.372)
         motor.set_shader_parameter("flashing",.0)
         motor.set_shader_parameter("horizon",0.)
-    for m in [base,deck]:
-        m.set_shader_parameter("cold_spot",Vector3.ZERO)
-    for m in inks:
-        m.set_shader_parameter("dug",false)
-        m.set_shader_parameter("clock",0.)
+    base.set_shader_parameter("cold_spot",Vector3.ZERO)
+    base.set_shader_parameter("dug",false)
+    base.set_shader_parameter("clock",0.)
 
 func turn(t:float,calm:bool,dug:bool)->void:
     if wet!=dug:
         wet=dug
-        for m in inks:m.set_shader_parameter("dug",wet)
+        base.set_shader_parameter("dug",wet)
     base.set_shader_parameter("clock",t*(.24 if calm else 1.))
     if index!=50:
         motor.set_shader_parameter("gain",.884)
         motor.set_shader_parameter("flashing",.37*float(not calm))
         motor.set_shader_parameter("horizon",sin(t*2.24)*20.)
-    if rotor:
-        var rest_t:Transform3D=rest[String(rotor.name)]
-        rotor.basis=rest_t.basis.rotated(axis,t*(.092 if calm else .46))

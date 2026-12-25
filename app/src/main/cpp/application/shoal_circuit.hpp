@@ -62,19 +62,28 @@ bool Shoal::advanceHex(Dot& d,bool attack){
         else if(!j)d.wallSlideSteps=0;
         return true;
     }
-    if(attack&&friendly&&friendly->health<MAX_HEALTH&&((rnd>>13)%100)<4)++friendly->health;
+    if(attack&&friendly){
+        const int healRate=isFortified(*friendly)?8:4;
+        if(((rnd>>13)%100)<healRate){
+            if(friendly->health<MAX_HEALTH)++friendly->health;
+            if(s.modes)s.modes->onDotHealedNeighbor(s,*friendly);
+        }
+    }
     return true;
 }
 
 void Shoal::bite(Dot& a,Dot& b,int face,int rank,int cap){
     auto& s=*game;auto& items=*s.items;
     const int t=a.team,enemy=b.team,now=items.elapsed;
-    if(s.allied(t,enemy)||items.active(t,Items::FREEZE)||items.active(enemy,Items::INVINCIBLE))return;
+    if(s.allied(t,enemy)||items.isFrozenSolid(t)||items.active(enemy,Items::INVINCIBLE))return;
     if(!items.canContact(s,t,b.x,b.y))return;
+    // Closed-loop Draw-Guard ("画地为牢") grants +20% deterministic defensive resilience.
+    if(!rank&&!b.isKing&&isFortified(b)&&((int(b.x)*31+int(b.y)*17+steps)%5==0))return;
     const Pt from=at(a),to=at(b);
-    // A charged jump is a single full capture. Hit the standard conversion
-    // point exactly once so statistics, alliance, squad and rescue agree.
-    if(rank)b.health=1;
+    // High ground: one bite in four from the lower side of a ramp misses.
+    if(!rank&&!b.isKing&&(int(b.x)*17+int(b.y)*29+steps)%4==0&&rise(from,to,2)>=3)return;
+    // A charged jump is a single full capture on regular drops; never one-shot a King Core.
+    if(rank&&!b.isKing)b.health=1;
     items.contact(s,b,a);
     if(b.team!=t)return;
     b.lastRelay=now;b.hexMove=-1000;b.relayTag=0;
@@ -135,7 +144,7 @@ void Shoal::relay(){
         if(!source||source->relayTag!=z.tag||source->team!=z.team)continue;
         source->relayTag=0;
         if(!safe(z.at))continue;
-        if(s.allied(z.team,z.target)||b.active(z.team,Items::FREEZE)||b.active(z.target,Items::INVINCIBLE)||b.pulling(z.team))continue;
+        if(s.allied(z.team,z.target)||b.isFrozenSolid(z.team)||b.active(z.target,Items::INVINCIBLE)||b.pulling(z.team))continue;
         // Prefer an uninterrupted branch of the struck colour. A gap,
         // teammate, any third army, incapacitation or lost anchor ends it.
         int best=-200000,face=-1;
@@ -160,12 +169,14 @@ void Shoal::relay(){
     }
 }
 
-void Shoal::renderCells(std::vector<int>& out,const bool* visible)const{
+void Shoal::renderCells(std::vector<int>& out,const bool* visible,int eye)const{
     out[16]=w;out[17]=h;
     out[19]=cascadeHits;out[20]=longest;
+    const bool fogActive=fogMode&&!openView()&&game->modes!=nullptr;
     out.reserve(out.size()+arcs.size()*8+game->dots.size()*2);
     for(auto& v:arcs){
         if(!visible[v.team]||!visible[v.target]||clock<v.time||clock-v.time>330)continue;
+        if(fogActive&&!game->allied(eye,v.team)&&!game->modes->isVisibleTo(*game,eye,v.b.x,v.b.y))continue;
         out.insert(out.end(),{screenX(v.a),screenY(v.a),screenX(v.b),screenY(v.b),v.team,clock-v.time,v.rank,v.serial});
     }
     out[23]=(int(out.size())-out[62])/8;
@@ -173,16 +184,20 @@ void Shoal::renderCells(std::vector<int>& out,const bool* visible)const{
     for(const Dot* d:game->dots){
         int t=d->team;
         if(!visible[t])continue;
+        if(fogActive&&!game->allied(eye,t)&&!game->modes->isVisibleTo(*game,eye,d->x,d->y))continue;
         // Two RGBA8 texels per independently drawn cell. Keep coordinates
         // integer all the way to the GPU. The second texel interpolates
         // only one legal edge; teleport/stun never crosses the screen.
         int age=clip((clock-d->lastRelay)/8,0,31);
         int ease=clip(24-(clock-d->hexMove),0,24);
         const uint32_t key=opticalKey(d);
-        const uint32_t pos=uint32_t(d->x)|(uint32_t(d->y)<<10)|(uint32_t(t)<<20)|
+        // A wide chart needs up to twelve bits east and eleven south. The
+        // high bits ride beside the relay flag, so first charts are unchanged.
+        const uint32_t pos=uint32_t(d->x&1023)|(uint32_t(d->y&1023)<<10)|(uint32_t(t)<<20)|
                            (uint32_t(d->health)<<23)|(uint32_t(31-age)<<27);
         const uint32_t meta=uint32_t(128+d->hexEast*ease*2)|(uint32_t(128+d->hexSouth*ease*4)<<8)|
-                            ((key&255u)<<16)|(uint32_t(d->relayTag!=0&&clock-d->lastRelay<56)<<24);
+                            ((key&255u)<<16)|(uint32_t(d->relayTag!=0&&clock-d->lastRelay<56)<<24)|
+                            (uint32_t(d->x>>10&3)<<25)|(uint32_t(d->y>>10&1)<<27);
         out.push_back(int(pos));out.push_back(int(meta));
     }
     out[18]=(int(out.size())-out[63])/2;

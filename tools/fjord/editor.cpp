@@ -34,7 +34,7 @@ int main(int argc,char* argv[]){
         int32_t cmd[5];
         if(!transfer(0,cmd,sizeof cmd)||cmd[0]==0)return 0;
         if(cmd[0]==16){
-            int n=cmd[1],count=cmd[2]%10,seat=cmd[2]/10%10000,lab=(cmd[2]/100000)%10;
+            int n=cmd[1],count=cmd[2]%10,seat=(cmd[2]/10)%10000000,lab=(cmd[2]/100000000)%10;
             if(n<1||n>50||count<2||count>6){if(!status(0))return 0;continue;}
             std::string name(argv[1]);char asset[40];std::snprintf(asset,sizeof asset,"bay%02d.bin",n);
             name=name.substr(0,name.find_last_of("/")+1)+asset;
@@ -54,7 +54,7 @@ int main(int argc,char* argv[]){
             case 17:ok=status(bay->act(cmd[1],cmd[2],cmd[3],cmd[4]));break;
             case 18:bay->advance(std::min(cmd[1],240));ok=array(bay->facts());break;
             case 19:ok=array(bay->path(0,cmd[1]));break;
-            case 20:plate.resize(Shoal::IMAGE+Shoal::QUADS);bay->paint(plate.data());ok=array(plate);break;
+            case 20:plate.resize(bay->plate());bay->paint(plate.data());ok=array(plate);break;
             }
             if(!ok)return 0;
             continue;

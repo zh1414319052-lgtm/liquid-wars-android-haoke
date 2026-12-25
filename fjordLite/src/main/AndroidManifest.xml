@@ -18,12 +18,17 @@
         <activity android:name=".activities.FjordActivity"
             android:process=":fjord" android:launchMode="singleTask"
             android:screenOrientation="landscape" android:exported="true"
-            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode">
+            android:configChanges="orientation|keyboard|keyboardHidden|navigation|touchscreen|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|colorMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".activities.ReopenActivity"
+            android:screenOrientation="landscape" android:exported="false"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|keyboard|keyboardHidden|navigation|touchscreen|screenSize|smallestScreenSize|screenLayout|density|uiMode"
+            android:theme="@style/Theme.Reopen" />
         <activity android:name=".activities.GodotGardenActivity" android:process=":garden3d"
             android:screenOrientation="landscape" android:exported="false"
             android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|uiMode"

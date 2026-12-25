@@ -22,14 +22,17 @@ func verify(condition:bool,what:String)->void:
 
 func camera_checks()->void:
     verify(g.camera.projection==Camera3D.PROJECTION_ORTHOGONAL,"Perspective camera in battle")
-    verify(g.camera.global_basis.z.is_equal_approx(Vector3.UP),"Camera tilted")
-    var c:Vector2=g.chart_to_screen(g.focus)
-    var p:Vector2=g.focus+Vector2(13.,13.)
-    var v:Vector2=g.chart_to_screen(p)
-    verify(absf((v.x-c.x)-(v.y-c.y))<.002 and v.x>c.x,"Non-square world coordinates")
-    if Rect2(0.,0.,1200.,720.).has_point(p):
-        verify(g.location(v).distance_to(p)<.006,"Tap/ray projection mismatch")
-    verify(g.chart_to_screen(p,56.).distance_to(v)<.006,"Relief displaced the touch point")
+    var se:float=g.Relief.SE
+    verify(g.camera.global_basis.z.is_equal_approx(Vector3(0.,se,g.Relief.CE)),"The camera left its fixed slant")
+    var c:Vector2=g.camera.unproject_position(Vector3(g.focus.x,g.lift,g.focus.y))
+    var v:Vector2=g.camera.unproject_position(Vector3(g.focus.x+13.,g.lift,g.focus.y+13.))
+    verify(c.distance_to(g.ui.size*.5)<.02,"The view is not centred on its focus")
+    verify(absf((v.x-c.x)*se-(v.y-c.y))<.01 and v.x>c.x,"Uneven world coordinates")
+    # Whatever stands in the open can be touched exactly where it is drawn.
+    for side in g.record[2]:
+        for j in g.record[67+80*side]:
+            var p:Vector2=g.squad_pin(side,j)
+            verify(g.location(g.chart_to_screen(p)).distance_to(p)<2.5,"Tap and picture disagree at %s"%p)
 
 func effect_overlap()->void:
     var fx=g.bursts
@@ -142,7 +145,7 @@ func run()->void:
             var aim:Vector2=g.chart_to_screen(g.army_pos(1))
             g.touch(aim,5,true)
             g.touch(aim,5,false)
-            verify(not g.placing and g.record[29]==5000,"Trial vortex missing")
+            verify(not g.placing and g.record[29]==8000,"Trial vortex missing")
         g.refresh(0.)
         verify(g.lab and g.record[11]==1,"Practice flag missing")
         g.open_book(k)

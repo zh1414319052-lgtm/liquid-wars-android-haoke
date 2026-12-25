@@ -223,9 +223,9 @@ void ModesExt::initGenes(State& s) {
     offer[1] = pool[1];
     offer[2] = pool[2];
 
-    // Assign random genes to AI seats for replay variety.
+    // Assign random genes to AI seats for replay variety. People pick their own.
     for (int t = 0; t < s.teamCount; t++) {
-        if (t == s.me) {
+        if (humanSeats ? ((humanSeats >> t) & 1u) != 0 : t == s.me) {
             genes[t] = GENE_NONE;
         } else {
             genes[t] = 1 + int(nextRng() % 5);
@@ -434,6 +434,7 @@ void ModesExt::applyPostConvertGenes(State& s, Dot& converted, int attackerTeam,
     }
     if (prevTeam >= 0 && prevTeam < MAX_TEAMS && genes[prevTeam] == GENE_FROSTBREAK) {
         if (s.items->until[prevTeam][Items::FREEZE] > s.items->elapsed) {
+            s.items->freezeBrokenMs[prevTeam] = std::min(Items::FREEZE_BREAK_CAP_MS, s.items->freezeBrokenMs[prevTeam] + 220);
             s.items->until[prevTeam][Items::FREEZE] =
                 std::max(s.items->elapsed, s.items->until[prevTeam][Items::FREEZE] - 350);
         }
@@ -446,10 +447,11 @@ bool ModesExt::handleContact(State& s, Dot& defender, Dot& attacker, int attackP
     const int defMult = defenseMultiplierPercent(s, defender);
     const int totalDefense = std::max(50, baseDefensePercent * defMult / 100);
 
+    const int baseImpact = s.localFlow ? s.localFlow->impactQuarters * 250 : 750;
     // 1) King Core has 2x defensive armor and takes multi-hit siege damage; falling converts the entire enemy army!
     if (kingActive) {
         const int kingDefense = totalDefense * 2;
-        defender.expeditionDamage += uint16_t(std::max(1, 750 * attackPercent / kingDefense));
+        defender.expeditionDamage += uint16_t(std::max(1, baseImpact * attackPercent / kingDefense));
         while (defender.expeditionDamage >= 1000) {
             defender.expeditionDamage -= 1000;
             if (defender.kingHp > 0) defender.kingHp--;
@@ -499,7 +501,7 @@ bool ModesExt::handleContact(State& s, Dot& defender, Dot& attacker, int attackP
     // 3) Unified damage with terrain/gene modifiers when any modifier is active.
     if (defMult != 100 || (flags & FLAG_GENE)) {
         int prev = defender.team;
-        defender.expeditionDamage += uint16_t(std::max(1, 750 * attackPercent / totalDefense));
+        defender.expeditionDamage += uint16_t(std::max(1, baseImpact * attackPercent / totalDefense));
         while (defender.expeditionDamage >= 1000) {
             defender.expeditionDamage -= 1000;
             if (--defender.health == 0) {
@@ -576,6 +578,13 @@ int ModesExt::rollingNetDelta(int team) const {
     int sum = 0;
     for (int i = 0; i < DELTA_BUCKETS; i++) sum += deltaRing[i][team];
     return sum;
+}
+
+int ModesExt::stragglerRemainMs(const State& s, int team) const {
+    if (team < 0 || team >= MAX_TEAMS || stragglerSinceMs[team] < 0) return 0;
+    const int clk = currentClock(s);
+    if (clk < stragglerSinceMs[team]) return 0;
+    return std::max(0, 10000 - (clk - stragglerSinceMs[team]));
 }
 
 void ModesExt::recordConversion(const State& s, int attackerTeam, int prevTeam, int x, int y) {
@@ -796,17 +805,25 @@ void ModesExt::refreshFog(const State& s, int viewer) {
     // Scale sight radius cleanly for 2D classic/large vs 3D island.
     const int R = s.garden3D ? 6 : (W > 1200 ? 8 : 11);
     const int R2 = s.garden3D ? 34 : (W > 1200 ? 64 : 121);
+    // A wide 3D chart keeps the sight distance of a first chart in world
+    // units. Its fog cells are larger and not square, so test real lengths.
+    const int yard = s.items ? s.items->yard(W) : W;
+    const bool wide = yard != W;
+    const int64_t cellX2 = int64_t(W * 16 / FOG_W) * (W * 16 / FOG_W), cellY2 = int64_t(H * 16 / FOG_H) * (H * 16 / FOG_H);
+    const int64_t reach = int64_t(yard) * 16 * 11 / FOG_W, reach2 = reach * reach;
+    const int Rx = wide ? std::max(3, 1 + yard * 11 / std::max(1, W)) : R;
+    const int Ry = wide ? std::max(3, 1 + int(int64_t(yard) * 11 * FOG_H / (int64_t(FOG_W) * std::max(1, H)))) : R;
     for (int sy = 0; sy < FOG_H; sy++) {
         for (int sx = 0; sx < FOG_W; sx++) {
             if (!occupied[sy * FOG_W + sx]) continue;
-            int y0 = std::max(0, sy - R), y1 = std::min(FOG_H - 1, sy + R);
-            int x0 = std::max(0, sx - R), x1 = std::min(FOG_W - 1, sx + R);
+            int y0 = std::max(0, sy - Ry), y1 = std::min(FOG_H - 1, sy + Ry);
+            int x0 = std::max(0, sx - Rx), x1 = std::min(FOG_W - 1, sx + Rx);
             for (int ty = y0; ty <= y1; ty++) {
                 int dy = ty - sy;
                 int dy2 = dy * dy;
                 for (int tx = x0; tx <= x1; tx++) {
                     int dx = tx - sx;
-                    if (dx * dx + dy2 <= R2) {
+                    if (wide ? int64_t(dx) * dx * cellX2 + int64_t(dy2) * cellY2 <= reach2 : dx * dx + dy2 <= R2) {
                         fogRaw[ty * FOG_W + tx] = 255;
                     }
                 }

@@ -24,7 +24,8 @@ def tasks(kinds,seed,ids):
    pref=rows[n][0]
    for count in (range(2,7) if k in ('round','rush','flip') else [6 if k in ('crowd','extreme') else pref]):
     if k in ('round','flip'): # Two full matches: switch seed, AI and starting seat.
-     length=250000;mode='pilot'
+     # A timer relic starts the three minutes again, so leave room for several.
+     length=600000;mode='pilot'
      if k=='round':level=1;seat=0
      else:level=2;seat=(n*7+1)%count
     elif k=='rush':length=24000;mode='race';seat=0;level=1

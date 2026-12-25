@@ -19,7 +19,9 @@ public final class FleetSession implements Closeable {
     public static final int LOST=1, VERSION=2, FULL=3, DESYNC=4, TIMEOUT=5, FAILED=6;
     private static final int HELLO=1, CONFIG=2, SEATS=3, READY=4, LAUNCH=5, LOADED=6,
             BEGIN=7, INPUT=8, FRAME=9, ALIVE=10, END=11, COMPLETE=12;
-    private static final int FORMAT=0x4c573301;
+    // 02: gene deal, allied strongholds and the time-up ranking changed the
+    // shared rules. Mixed builds must part at the handshake, not mid-battle.
+    private static final int FORMAT=0x4c573304;
     private static final int MAX_ORDERS=48, MAX_QUEUE=180, CHECK_PERIOD=32;
     private static final int[] EMPTY=new int[0];
     public final boolean host;
@@ -43,8 +45,8 @@ public final class FleetSession implements Closeable {
     public static final class Setup {
         public final int map,teams,level,seed,rules;
         public Setup(int map,int teams,int level,int seed,int rules) {
-            if(map<1||map>50||teams<2||teams>6||level<0||level>2||seed<0||seed>0x3fffffff||
-                    rules<0||rules>3685||rules%10>=teams||rules/10%10>8||rules/100%10>6)
+            if(map<1||map>50||teams<2||teams>6||level<0||level>3||seed<0||seed>0x3fffffff||
+                    rules<0||rules>1023685||rules%10>=teams||rules/10%10>8||rules/100%10>6)
                 throw new IllegalArgumentException("Invalid 3D room");
             this.map=map;this.teams=teams;this.level=level;this.seed=seed;this.rules=rules;
         }
@@ -307,7 +309,8 @@ public final class FleetSession implements Closeable {
     // Only the game's normal player commands may cross the wire.
     // Demo controls, replenishment, arbitrary seat ids and probes stay local.
     static boolean valid(int kind,int a,int b,int c,int teams){
-        boolean position=a>=0&&a<1200&&b>=0&&b<720;
+        // The native core clamps to the chart in play. This only bounds the wire.
+        boolean position=a>=0&&a<4000&&b>=0&&b<2400;
         boolean wing=c>=0&&c<3;
         switch(kind){
             case 1:return position&&wing;                           // move
@@ -319,18 +322,23 @@ public final class FleetSession implements Closeable {
             case 8:return a>=0&&a<teams&&b==0&&wing;               // follow opponent
             case 9:return a==0&&b==0&&c==0;                         // cancel
             case 11:return a>=0&&a<=2&&b==0&&wing;                 // regroup / supply
+            case 14:return a==0&&b==0&&c==0;                        // break-ice struggle
+            case 15:return a>=1&&a<=5&&b==0&&c==0;                  // choose gene
+            case 16:return position&&c>=0&&c<12;                    // waypoint / draw-guard
+            case 17:return a>=0&&a<=3&&b==0&&c==0;                  // quick formation
+            case 18:return c>=0&&c<32&&((c==15)||(position&&(c&15)<10)); // 10-finger simultaneous split
             default:return false;
         }
     }
     private boolean enqueue(int seat,int kind,int a,int b,int c){
-        // Collapse consecutive drags for this wing, never a split or a cast.
-        if(kind==1)for(int k=words-5;k>=0;k-=5){
+        // Collapse consecutive drags for this wing or same live finger, never a split or cast.
+        if(kind==1||(kind==18&&(c&16)!=0))for(int k=words-5;k>=0;k-=5){
             if(orders[k]!=seat)continue;
-            if(orders[k+1]!=1)break;
+            if(orders[k+1]!=kind)break;
             if(orders[k+4]!=c)continue;
             orders[k+2]=a;orders[k+3]=b;return true;
         }
-        if(received[seat]>=7||words>=orders.length-5*6)return false;
+        if(received[seat]>=16||words>=orders.length-5*6)return false;
         orders[words++]=seat;orders[words++]=kind;orders[words++]=a;orders[words++]=b;orders[words++]=c;
         received[seat]++;return true;
     }

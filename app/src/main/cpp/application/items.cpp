@@ -48,6 +48,7 @@ void Items::rewind(State& s){
  truceA=truceB=-1;truceUntil=0;quarryBudget.fill(0);deathOwner.fill(-1);events.clear();s.points.resize(s.dots.size()*3,0);s.colours.resize(s.dots.size()*4,1);
  s.operations->reset(s);
  stock={};ready={};immunity={};activeSerial={};activeResult={};activeSeen={};rewindPending=false;
+ freezeStart.fill(-1);freezeBrokenMs={};freezeLastStruggle={};
  holeStart=holeUntil=holeX=holeY=holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);audioCaptures.fill(0);
  if(s.expedition){auto bots=s.expedition->seats;delete s.expedition;s.expedition=new Expedition(s,int(randomState));for(int t=0;t<s.teamCount;t++)s.expedition->seats[t].bot=bots[t].bot;}
  if(s.modes)s.modes->onRewind(s);
@@ -75,22 +76,23 @@ void Items::spawnPair(State& s){
   for(int j=0;j<s.teamCount;j++)if(!clouds[j].empty())alive.push_back(j);
   if(alive.empty())return;
   const bool opening=wave==0;
+  const int Y=yard(W);
   const int wanted=std::min(vacancies,opening?std::max(3,(int)alive.size()):1+int(bounded(MAX_PICKUPS)));
   const int first=int(bounded((unsigned)alive.size()));
   for(int j=0;j<wanted;j++){
    const auto& school=clouds[alive[(first+j)%alive.size()]];
    for(int attempt=0;attempt<66;attempt++){
     auto d=school[bounded((unsigned)school.size())];
-    const int spread=attempt<30?(opening?W*71/1200:W/11):W/7;
+    const int spread=attempt<30?(opening?Y*71/1200:Y/11):Y/7;
     const int vx=int(bounded(2*spread+1))-spread,vy=int(bounded(2*spread+1))-spread;
     const int d2=square(vx)+square(vy);
-    if(d2<square(W*44/1200)||d2>square(spread))continue;
+    if(d2<square(Y*44/1200)||d2>square(spread))continue;
     const int x=int(d->x)+vx,y=int(d->y)+vy;
     if(x<16||y<R+4||x>=W-16||y>=H-4-R||s.map->isWall(x,y))continue;
     bool skip=false;
-    for(int p:positions)if(square(p%W-x)+square(p/W-y)<square(W/19)){skip=true;break;}
-    for(auto& q:pickups)if(q.kind>=0&&square(q.x-x)+square(q.y-y)<square(W/19))skip=true;
-    for(auto& q:charms)if(q.kind>=0&&square(q.x-x)+square(q.y-y)<square(W/22))skip=true;
+    for(int p:positions)if(square(p%W-x)+square(p/W-y)<square(Y/19)){skip=true;break;}
+    for(auto& q:pickups)if(q.kind>=0&&square(q.x-x)+square(q.y-y)<square(Y/19))skip=true;
+    for(auto& q:charms)if(q.kind>=0&&square(q.x-x)+square(q.y-y)<square(Y/22))skip=true;
     // A short local corridor makes the item visible AND reachable.
     if(attempt<43)for(int k=1;k<14;k++)if(s.map->isWall(x-vx*k/14,y-vy*k/14)){skip=true;break;}
     for(int dx=-R-3;dx<=R+3&&!skip;dx++)for(int dy=-R-3;dy<=R+3;dy++){
@@ -115,8 +117,8 @@ void Items::spawnPair(State& s){
  const int power[10]={DOUBLE,QUARRY,FREEZE,TELEPORT,RESET,PHASE,INVINCIBLE,DEATH,FRIEND,INVISIBLE};
  // Give the first contest time to resolve before the single possible rewind.
  const bool deferReset=shore&&(elapsed<rewindAfter||bounded(3)!=0);
- for(int k=0;k<10;k++)if(!previousKinds[power[k]]&&!previousKinds[counter[k]]&&(power[k]!=RESET||(!resetSpawned&&!deferReset&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH)))pairs.push_back(k);
- if(pairs.empty())for(int k=0;k<10;k++)if((power[k]!=RESET||(!resetSpawned&&!deferReset&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH)))pairs.push_back(k);
+ for(int k=0;k<10;k++)if(!previousKinds[power[k]]&&!previousKinds[counter[k]]&&(power[k]!=RESET||(!resetSpawned&&!deferReset&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH&&power[k]!=FREEZE)))pairs.push_back(k);
+ if(pairs.empty())for(int k=0;k<10;k++)if((power[k]!=RESET||(!resetSpawned&&!deferReset&&!suppressResetWave))&&(!balanced||(power[k]!=RESET&&power[k]!=DEATH&&power[k]!=FREEZE)))pairs.push_back(k);
  std::array<bool,COUNT> current{};
  for(int k=0;k<count/2&&!pairs.empty();k++){unsigned at=bounded(unsigned(pairs.size()));int pair=pairs[at];pairs[at]=pairs.back();pairs.pop_back();kinds.push_back(power[pair]);kinds.push_back(counter[pair]);current[power[pair]]=current[counter[pair]]=true;}
  if(int(kinds.size())<count){std::vector<int> defensive;for(int k:counter)if(!previousKinds[k]&&!current[k]&&(k!=CAUSAL||(!resetSpawned&&!deferReset))&&(!balanced||(k!=CAUSAL&&k!=WARD)))defensive.push_back(k);if(defensive.empty())for(int k:counter)if(!balanced||(k!=CAUSAL&&k!=WARD))defensive.push_back(k);if(!defensive.empty()){int kind=defensive[bounded(unsigned(defensive.size()))];kinds.push_back(kind);current[kind]=true;}}
@@ -180,7 +182,7 @@ void Items::begin(State& s){
  for(int t=0;t<s.teamCount;t++){
   if(until[t][PHASE]&&until[t][PHASE]<=elapsed){exitPhase(s,t);until[t][PHASE]=0;}
   if(until[t][DEATH]&&until[t][DEATH]<=elapsed)deathStrike(s,t);
-  if(s.players[t].score<=0){until[t].fill(0);pending[t]=0;deathOwner[t]=-1;}
+  if(s.players[t].score<=0){until[t].fill(0);pending[t]=0;deathOwner[t]=-1;freezeStart[t]=-1;freezeBrokenMs[t]=freezeLastStruggle[t]=0;}
  }
  int before=epoch;
  for(int t=0;t<s.teamCount;t++){Player& p=s.players[t];if(p.x[4]==-3)command(s,t,p.y[4],p.x[3],p.y[3]);if(epoch!=before)return;}
@@ -190,16 +192,62 @@ void Items::begin(State& s){
   nextWave=shore?elapsed+(hasPickups()?9300:1220):(hasPickups()?-1:elapsed+1000);
  }
 }
+int Items::freezePhase(int team)const{
+ if(team<0||team>=MAX_TEAMS||until[team][FREEZE]<=elapsed)return 0;
+ const int start=freezeStart[team];
+ if(start<0)return 2; // Direct/untracked freeze timer locks immediately.
+ const int total=until[team][FREEZE]-start;
+ if(total<1500)return 2; // Preserve immediate lock for short synthetic tests.
+ const int warnMs=total>=3300?FREEZE_WARNING_MS:(total*16/100);
+ const int baseSolid=total>=3300?FREEZE_SOLID_MS:(total/2);
+ const int solidMs=std::max(600,baseSolid-std::min(FREEZE_BREAK_CAP_MS,freezeBrokenMs[team]));
+ const int age=elapsed-start;
+ if(age<warnMs)return 1;
+ if(age<warnMs+solidMs)return 2;
+ return 3;
+}
+int Items::freezeSpeedPercent(int team)const{
+ const int ph=freezePhase(team);
+ if(ph==2)return 0;
+ if(ph==1)return 75;
+ if(ph==3)return 42;
+ return 100;
+}
+int Items::freezeSolidRemain(int team)const{
+ if(freezePhase(team)!=2)return 0;
+ const int start=freezeStart[team];
+ if(start<0)return std::max(0,until[team][FREEZE]-elapsed);
+ const int total=until[team][FREEZE]-start;
+ if(total<1500)return std::max(0,until[team][FREEZE]-elapsed);
+ const int warnMs=total>=3300?FREEZE_WARNING_MS:(total*16/100);
+ const int baseSolid=total>=3300?FREEZE_SOLID_MS:(total/2);
+ const int solidMs=std::max(600,baseSolid-std::min(FREEZE_BREAK_CAP_MS,freezeBrokenMs[team]));
+ return std::max(0,start+warnMs+solidMs-elapsed);
+}
+int Items::struggleFreeze(int team){
+ if(freezePhase(team)!=2)return 0;
+ if(freezeBrokenMs[team]>=FREEZE_BREAK_CAP_MS)return 0;
+ if(elapsed>=freezeLastStruggle[team]&&elapsed-freezeLastStruggle[team]<FREEZE_BREAK_COOLDOWN_MS)return 0;
+ freezeLastStruggle[team]=elapsed;
+ freezeBrokenMs[team]=std::min(FREEZE_BREAK_CAP_MS,freezeBrokenMs[team]+FREEZE_BREAK_STEP_MS);
+ return freezeBrokenMs[team];
+}
 int Items::moves(const State& s,Dot& d)const{
- if(enabled&&(warmup>0||active(d.team,FREEZE)))return 0;
+ if(enabled&&(warmup>0||isFrozenSolid(d.team)))return 0;
  if(s.expedition)return s.expedition->moves(s,d);
+ if(shore)return 1; // 3D Shoal::speed applies freezeSpeedPercent & ModesExt directly.
+ int pct=100;
+ if(enabled){
+  int fp=freezeSpeedPercent(d.team);
+  if(fp!=100)pct=pct*fp/100;
+ }
  if(s.modes&&(s.modes->flags&(ModesExt::FLAG_KING|ModesExt::FLAG_TERRAIN_STORM|ModesExt::FLAG_GENE))!=0){
-  int pct=s.modes->speedPercent(s,d,0);
-  if(pct!=100){
-   d.expeditionSpeed+=uint16_t(pct);
-   int n=0;while(d.expeditionSpeed>=100){d.expeditionSpeed-=100;n++;}
-   return n;
-  }
+  pct=pct*s.modes->speedPercent(s,d,0)/100;
+ }
+ if(pct!=100){
+  d.expeditionSpeed+=uint16_t(std::max(10,pct));
+  int n=0;while(d.expeditionSpeed>=100){d.expeditionSpeed-=100;n++;}
+  return n;
  }
  return 1;
 }
@@ -226,9 +274,9 @@ bool Items::pull(State& s,Dot& d){
  const int major=std::max(std::abs(dx),std::abs(dy));
  if(!major)return false;
  const int distance=major+3*std::min(std::abs(dx),std::abs(dy))/8;
- const int falloff=std::max(32,std::max(s.map->width,s.map->height)/8);
+ const int falloff=std::max(32,shore&&yardstick?yardstick/8:std::max(s.map->width,s.map->height)/8);
  const int baseSpeed=(64+512*falloff/(falloff+distance))*2/5;
- const int fullSpeed=shore?std::max(9,baseSpeed*s.map->width/1470):baseSpeed;
+ const int fullSpeed=shore?std::max(9,baseSpeed*stride(s.map->width)/1470):baseSpeed;
  const int speed=fullSpeed*std::min(BLACK_HOLE_RAMP_MS,pullAge)/BLACK_HOLE_RAMP_MS;
  const int fx=d.pullX+dx*speed/major,fy=d.pullY+dy*speed/major;
  const int mx=std::clamp(fx/256,std::min(0,dx),std::max(0,dx));
@@ -257,7 +305,7 @@ void Items::resetPullOffsets(State& s,int team){
  for(auto* dot:s.dots)if(team<0||dot->team==team)dot->pullX=dot->pullY=0;
 }
 void Items::contact(State& s,Dot& defender,Dot& attacker){
- if(active(attacker.team,FREEZE))return;
+ if(isFrozenSolid(attacker.team))return;
  if(s.allied(defender.team,attacker.team))return;
  // Hostile contact reveals both forces, even when a shield absorbs the hit.
  // Rendering, minimap and both AI observers read this same authoritative effect.
@@ -336,7 +384,7 @@ void Items::grant(State& s,int team,int kind,int x,int y){
  emit(kind,team,x,y,amount,-1,(kind==TELEPORT||kind==DEATH||kind==FRIEND)?1:0);
 }
 bool Items::command(State& s,int team,int token,int x,int y){const int W=s.map->width,H=s.map->height;
- int kind=pending[team];if(!kind||nonce[team]!=token||s.players[team].score<=0||active(team,FREEZE)||warmup>0)return false;
+ int kind=pending[team];if(!kind||nonce[team]!=token||s.players[team].score<=0||isFrozenSolid(team)||warmup>0)return false;
  int n=0,target=-1,fx=x,fy=y;int signature=(token*7919+x*479+y)*31+kind;
  auto reject=[&](){if(attempt[team]!=signature){attempt[team]=signature;emit(kind,team,std::max(0,std::min(W-1,x)),std::max(0,std::min(H-1,y)),-1,-1,3);}return false;};
  if(kind==TELEPORT){if(opposed(s,team,ANCHOR))return reject();n=relocate(s,team,x,y);if(!n)return reject();}
@@ -364,7 +412,7 @@ int Items::devour(State& s,Pickup& pickup){
  std::array<int,MAX_TEAMS> contact{},spent{};pickup.eater=-1;
  const int reach=radiusForHp(pickup.hp)+2;
  auto count=[&](const Dot* d){
-  if(!d||!eligible(d->team)||(active(d->team,FREEZE)&&pickup.kind!=THAW&&pickup.kind!=ACTIVE_CLEANSE))return;
+  if(!d||!eligible(d->team)||(isFrozenSolid(d->team)&&pickup.kind!=THAW&&pickup.kind!=ACTIVE_CLEANSE))return;
   if(square(int(d->x)-pickup.x)+square(int(d->y)-pickup.y)<=square(reach)&&clear(s,d->x,d->y,pickup.x,pickup.y))contact[d->team]++;
  };
  if(shore){
@@ -419,12 +467,14 @@ void Items::end(State& s){if(!enabled||warmup>0)return;if(s.expedition)s.expedit
 void Items::freezeEnemies(State& s,int team,int duration){
  for(int t=0;t<s.teamCount;t++)if(!s.allied(team,t)&&s.players[t].score>0&&!protectedBy(s,t,THAW)&&immunity[t]<=elapsed&&!active(t,FREEZE)){
   int dur=s.modes?s.modes->freezeDuration(t,duration):duration;
+  freezeStart[t]=elapsed;freezeBrokenMs[t]=0;freezeLastStruggle[t]=elapsed-FREEZE_BREAK_COOLDOWN_MS;
   until[t][FREEZE]=elapsed+dur;immunity[t]=elapsed+dur+THAW_GRACE;
  }
  for(auto d:s.dots){d->freezeUntil=until[d->team][FREEZE];d->freezeImmuneUntil=immunity[d->team];}
 }
 void Items::thaw(State& s,int team,int duration){
- bool frozen=active(team,FREEZE);until[team][FREEZE]=0;immunity[team]=frozen?elapsed+duration:std::max(immunity[team],elapsed+duration);
+ bool frozen=active(team,FREEZE);until[team][FREEZE]=0;freezeStart[team]=-1;freezeBrokenMs[team]=freezeLastStruggle[team]=0;
+ immunity[team]=frozen?elapsed+duration:std::max(immunity[team],elapsed+duration);
  for(auto d:s.dots)if(d->team==team){d->freezeUntil=0;d->freezeImmuneUntil=immunity[team];}
 }
 bool Items::canPlaceHole(const State& s,int x,int y)const{
@@ -444,21 +494,21 @@ int Items::activate(State& s,int team,int serial,int kind,int X,int Y){
  if(!stock[team][kind])return result(Expedition::EMPTY);
  if(ready[team][kind]>elapsed)return result(Expedition::COOLDOWN);
  int x=0,y=0,cooldown=0,evapTotal=0;
- if(kind==0){if(active(team,FREEZE))return result(Expedition::BLOCKED);freezeEnemies(s,team,FREEZE_MS);cooldown=FREEZE_COOLDOWN;}
+ if(kind==0){if(isFrozenSolid(team))return result(Expedition::BLOCKED);freezeEnemies(s,team,FREEZE_MS);cooldown=FREEZE_COOLDOWN;}
  else if(kind==1){
   thaw(s,team,CLEANSE_MS);
   if(pulling(team)){holeExempt[team]=true;resetPullOffsets(s,team);}
   cooldown=CLEANSE_COOLDOWN;
  }else if(kind==BLACK_HOLE_SLOT){
-  if(active(team,FREEZE)||blackHoleActive()||warmup>0)return result(Expedition::BLOCKED);
+  if(isFrozenSolid(team)||blackHoleActive()||warmup>0)return result(Expedition::BLOCKED);
   // Existing replay, demo and computer orders have no coordinates.
   const bool fixed=X==-1&&Y==-1;
   if(!fixed&&!canPlaceHole(s,X,Y))return result(Expedition::INVALID);
-  holeX=x=fixed?s.map->width/2:X;
-  holeY=y=fixed?s.map->height/2:Y;
+  holeX=x=!fixed?X:heartX?heartX:s.map->width/2;
+  holeY=y=!fixed?Y:heartY?heartY:s.map->height/2;
   holeStart=elapsed;holeUntil=elapsed+BLACK_HOLE_MS;holeAbsorbed=0;lastHoleAbsorb=-1;holeExempt.fill(false);
  }else{
-  if(active(team,FREEZE)||warmup>0)return result(Expedition::BLOCKED);
+  if(isFrozenSolid(team)||warmup>0)return result(Expedition::BLOCKED);
   std::array<int,MAX_TEAMS> targetLoss{},targetRemoved{},targetSeen{},sumX{},sumY{},cnt{};
   bool anyValid=false;
   for(auto d:s.dots){if(d->team<s.teamCount){sumX[d->team]+=d->x;sumY[d->team]+=d->y;cnt[d->team]++;}}

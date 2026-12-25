@@ -7,7 +7,7 @@ const Field=preload("res://shoals/seabed.gd")
 const Vault=preload("res://shoals/vault.gd")
 const Tank=preload("res://shoals/waters.gd")
 const SLOTS=[20,21,22,7]
-const CENTRE:=Vector3(600.,0.,360.)
+const Relief=preload("res://shoals/relief.gd")
 const UP:=Vector3.UP
 const FLAT:=Basis(Vector3.RIGHT,Vector3.BACK,Vector3.DOWN)
 const FROST:=Color("54ceff")
@@ -76,7 +76,8 @@ var opening:=-999999
 var closed:=-999999
 var swallowed:=0
 var previous_pull:=0
-var well_at:=CENTRE
+var centre:=Vector3(600.,0.,360.)
+var well_at:=centre
 var warning_left:=0
 var last_thaw:=PackedInt32Array()
 var last_ice:=PackedInt32Array()
@@ -164,7 +165,8 @@ func reset()->void:
     shadow.visible=false
     pit.visible=false
     opening=-999999
-    well_at=CENTRE
+    centre=Vector3(ground.span.x*.5,0.,ground.span.y*.5)
+    well_at=centre
     closed=-999999
     previous_pull=0
     warning_left=0
@@ -244,6 +246,7 @@ func bloom(p:Vector3,width:float,c:Color,value:float)->void:
 func scroll(p:Vector3,end:Vector3,w:float,c:Color,brightness:float,type:float,age:float,key:float,gravity:float)->void:
     var d:=end-p
     if d.length_squared()<.26 or w<.07:return
+    d.y+=Relief.at(end.x,end.z)-Relief.at(p.x,p.z)
     var axis:=UP if absf(d.normalized().y)<.97 else Vector3.RIGHT
     var side:=d.cross(axis).normalized()
     var pose:=Basis(d,side*w,d.normalized().cross(side))
@@ -251,7 +254,7 @@ func scroll(p:Vector3,end:Vector3,w:float,c:Color,brightness:float,type:float,ag
 
 func halo(p:Vector3,r:float,c:Color,v:float,form:float,age:float,phase:=.0,tilt:=.0,flash:=.0)->void:
     if r<.19 or v<.004:return
-    var base:=FLAT
+    var base:=Relief.lie(p.x,p.z)*FLAT if r<90. else FLAT
     if tilt:base=base.rotated(Vector3.RIGHT,tilt)
     base.x*=r
     base.y*=r
@@ -277,7 +280,7 @@ func statue(p:Vector3,idx:int,w:float,age:float,who:int,bright:float)->void:
     var shader:=coatings[cast_count]
     shader.set_shader_parameter("flashing",bright)
     shader.set_shader_parameter("horizon",age*740.-391.)
-    vault.mount(gem,idx,w,frame,sway,p)
+    vault.mount(gem,idx,w,frame,sway,p+UP*Relief.at(p.x,p.z))
     cast_count+=1
 
 func showpiece(at:Vector3,k:int,u:float,q:int,power:=1.,shimmer:=true)->void:
@@ -369,8 +372,9 @@ func vortex()->void:
     var size:=((29.+30.*step)+11.*inhale+amount*4.)*fade
     size*=1.+.133*pow(sin(smoothstep(1.45,2.24,age)*PI),2.)
     var center:=well_at+UP*16.1+eye*15.
-    shadow.transform=Transform3D(FLAT.scaled(Vector3.ONE*maxf(1.,(101.+47.*inhale)*fade)),well_at+UP*2.16)
-    pit.transform=Transform3D(frame.scaled(Vector3.ONE*maxf(1.,size)),center)
+    var base:=Relief.at(well_at.x,well_at.z)
+    shadow.transform=Transform3D(FLAT.scaled(Vector3.ONE*maxf(1.,(101.+47.*inhale)*fade)),well_at+UP*(2.16+base))
+    pit.transform=Transform3D(frame.scaled(Vector3.ONE*maxf(1.,size)),center+UP*base)
     for mat:ShaderMaterial in [pool,horizon]:
         mat.set_shader_parameter("opacity",lightness)
         mat.set_shader_parameter("spin",spin)
@@ -784,7 +788,7 @@ func timepiece(p:Vector3,u:float,r:float,locked:bool)->void:
 func rewind_field()->void:
     if not s[10]:return
     var age:=ramp(1.-s[10]/3003.)
-    var point:=CENTRE if close(CENTRE,1.) else Vector3(look.x,.0,look.z)
+    var point:=centre if close(centre,1.) else Vector3(look.x,.0,look.z)
     var size:=minf(camera.size*.326,148.)
     timepiece(point,age,size*(.38+.62*pop(age*2.65)),false)
     showpiece(point,4,age*1.65,0,.69)
@@ -913,7 +917,7 @@ func coin(point:Vector3,u:float,salt:int,w:float)->void:
     token.mesh=model.mesh
     token.basis=base.basis.rotated(UP,spin).scaled(Vector3.ONE*breadth)
     token.material_override=ground.motor
-    token.position=point+UP*32.+frame.y*scale_up*(8.+11.*u)
+    token.position=point+UP*(32.+Relief.at(point.x,point.z))+frame.y*scale_up*(8.+11.*u)
     token.visible=true
     token_count+=1
 
@@ -1104,7 +1108,7 @@ func actions(i:int)->void:
         if tag==FALL and (mine or visible_here):voices.append(["sink",p,-4.])
     if tag in [CACHE,USE,TAKE,THROW,FALL,REWIND]:current_events.append(i)
     if tag==REWIND:
-        if first:voices.append(["power04",CENTRE,.0])
+        if first:voices.append(["power04",centre,.0])
         rewind_field()
         return
     if age>1.95:return
@@ -1189,7 +1193,7 @@ func step(data:PackedInt32Array,view:Camera3D,calm:bool)->void:
     camera=view
     frame=view.basis
     eye=frame.z
-    look=view.position-eye*1350.
+    look=view.position-eye*Relief.AWAY
     scoping=view.size*view.get_viewport().get_visible_rect().size.aspect()*.5
     quiet=calm
     scale_up=clampf(view.size/338.,.74,1.59)
@@ -1220,8 +1224,7 @@ func step(data:PackedInt32Array,view:Camera3D,calm:bool)->void:
     last_id=top
     if cold_spot.z>0. or reflecting:
         reflecting=cold_spot.z>0.
-        for panel in [ground.base,ground.deck]:
-            panel.set_shader_parameter("cold_spot",cold_spot)
+        ground.base.set_shader_parameter("cold_spot",cold_spot)
     cloud_factor=broad_glow
     enduring()
     cloud_factor=broad_glow

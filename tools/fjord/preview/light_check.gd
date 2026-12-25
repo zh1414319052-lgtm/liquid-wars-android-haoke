@@ -62,9 +62,9 @@ func run()->void:
         use(2)
         for duration in [245,752,1311,1776,2387,3561,5360,7028,9511,10221,10863]:
             at(duration)
-            await snap("hole%d"%duration,g.MID,258.)
-            if duration in [1776,5360]:await snap("wide%d"%duration,g.MID,g.full_size(),true)
-            if duration==3561:await snap("void",g.MID,152.)
+            await snap("hole%d"%duration,g.centre,258.)
+            if duration in [1776,5360]:await snap("wide%d"%duration,g.centre,g.full_size(),true)
+            if duration==3561:await snap("void",g.centre,152.)
     if want("ice"):
         ready()
         g.command(g.TRY_ITEM,11,2)
@@ -73,7 +73,7 @@ func run()->void:
             at(duration)
             if duration<=1299:await snap("ice%d"%duration,g.army_pos(0),225.)
             await snap("victim%d"%duration,g.army_pos(1),177.)
-            if duration in [385,881]:await snap("cold%d"%duration,g.MID,g.full_size(),true)
+            if duration in [385,881]:await snap("cold%d"%duration,g.centre,g.full_size(),true)
             if duration==385:await snap("repel",g.army_pos(2),187.)
     if want("cure"):
         ready()
@@ -100,7 +100,7 @@ func run()->void:
             if duration==469:
                 await snap("shield",g.army_pos(2),163.)
                 await snap("charm",g.army_pos(3),163.)
-                await snap("golden",g.MID,g.full_size(),true)
+                await snap("golden",g.centre,g.full_size(),true)
     if want("relic"):
         for k in 20:
             if k in [2,4,7]:continue
@@ -121,7 +121,7 @@ func run()->void:
         use(1)
         use(3)
         at(450)
-        await snap("chaos",g.MID,g.full_size(),true)
+        await snap("chaos",g.centre,g.full_size(),true)
     g.queue_free()
     for k in 5:await process_frame
     print("Choreography • ",shot_count," frames, ",faults," errors")

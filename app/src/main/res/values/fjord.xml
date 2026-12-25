@@ -11,4 +11,9 @@
   <style name="Theme.Fjord" parent="Theme.LiqurdWars">
     <item name="android:windowDisablePreview">true</item>
   </style>
+  <style name="Theme.Reopen" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@color/fjord_dusk</item>
+    <item name="android:windowDisablePreview">true</item>
+  </style>
+  <color name="fjord_dusk">#071E30</color>
 </resources>

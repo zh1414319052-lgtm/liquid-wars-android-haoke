@@ -2,7 +2,7 @@
 // Pick a visual anchor for the local camera. This is never an AI objective,
 // a collision centre, a steering input, or a teleport destination.
 void Shoal::frameSchools(){
-    constexpr int X=30,Y=18,S=X+1,A=S*(Y+1);
+    const int X=W/40,Y=H/40,S=X+1,A=S*(Y+1);
     auto index=[](int team,int group){return team*WINGS+group;};
     bool split[TEAMS]={};
     int liveGroups=0;

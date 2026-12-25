@@ -12,7 +12,8 @@ const Fireworks=preload("res://shoals/fireworks.gd")
 const Hud=preload("res://shoals/hud.gd")
 const Sound=preload("res://shoals/audio.gd")
 const Guide=preload("res://shoals/relics.gd")
-const MID:=Vector2(600,360)
+const Relief=preload("res://shoals/relief.gd")
+var centre:=Vector2(600,360)
 const LOBBY:="lobby"
 const PLAY:="play"
 const PAUSE:="pause"
@@ -24,7 +25,7 @@ const ITEMS:="items"
 const CABINET:="cabinet"
 const OPTIONS:="options"
 const EXIT:="exit"
-const LIMITS:=[120,30,60,180,300,600,0]
+const LIMITS:=[180,30,60,120,300,600,0]
 const TOTALS:=[1000,100,200,400,800,1500,2000,3000,4500]
 const ORDER:=1
 const DIVIDE:=2
@@ -39,8 +40,20 @@ const DEMO:=10
 const FOLLOW:=11
 const PROBE_HOLE:=12
 const PLACE_HOLE:=13
+const STRUGGLE_ICE:=14
+const CHOOSE_GENE:=15
+const WAYPOINT_PATH:=16
+const FORMATION:=17
+const FINGER_TOUCH:=18
 const BUTTON_DRAG:=10.
 const GUARD_TIME:=.195
+# The zoom button steps through these: close, middle, a third of the chart.
+const LENSES:=[4.,2.,1.]
+# A finger resting this long on a button is an order when others hold the field.
+const REST_TIME:=.35
+const PATH_LIMIT:=24
+# A room accepts 16 orders per player and step. Leave a few for the rest.
+const PATH_LIMIT_ONLINE:=12
 @onready var sun:DirectionalLight3D=$Sun
 @onready var camera:Camera3D=$Camera
 var bridge
@@ -76,16 +89,60 @@ var seconds:=0
 var starting:=0
 var classic_items:=true
 var scenery:=true
+var item_mode:=0 # 0=标准全道具, 1=平衡竞技, 2=无道具
+var king_mode:=false
+var gene_mode:=false
+var fog_mode:=false
+var storm_mode:=false
+var ally_mode:=false
+var spectate_mode:=false
+var conquest_mode:=false
+var gesture_split:=false
+var prefs:="user://bay.ini"
+var next_hold:=0.
+var slide_told:=false
+var zoom_slid:={}
+var finger_offset:=0
+var tutorial_done:=false
+var climbed:=false
+var below:=false
+var opt_tab:=0
+var tactical_pause:=false
+var draw_mode:=false
+var draw_points:Array[Vector2]=[]
+var draw_tip:=centre
+var draw_gap:=1.
+var plan_since:=-1.
+var plan_routes:={}
+var form_open:=false
+var tutorial_step:=0
+var wing_aims:Array[Vector2]=[centre,centre,centre]
+var wing_stamps:Array[float]=[-10.,-10.,-10.]
+var multi_hint_shown:=false
+var grab_hints:=0
+var finger_slots:={}
+var live_finger_spots:={}
+var live_finger_stamps:={}
+var flank_serial:=0
+var flank_pos:=centre
+var flank_tier:=0
+var flank_until:=0.
+var rout_serial:=0
+var king_serial:=0
+var last_struggle_at:=0.
 var dice:=0
 var presentation:=0.
 var unspent:=0.
 var pace:=1.
-var focus:=MID
-var pivot:=MID
+var focus:=centre
+var pivot:=centre
 var extent:=764.
 var desired:=764.
 var angle:=90.
 var pitch:=90.
+var lift:=0.
+var pinch_middle:=Vector2.ZERO
+var edge_since:=0.
 var yaw:=0.
 var follow_cam:=true
 var see_all:=false
@@ -139,13 +196,15 @@ var watch_until:=-1
 var guard_tips:=0.
 var guarded:={}
 var restore_view:=false
+# Aiming shows the whole chart, more than the widest view of a round.
+var restore_all:=false
 var restore_height:=184.
 var play_zoom:=162.
-var restore_point:=MID
+var restore_point:=centre
 var tool_at:=-10.
 var previous_tool:=0
 var menu_time:=0.
-var sample_point:=MID
+var sample_point:=centre
 var return_gallery:=LOBBY
 var desktop_test:=false
 var show_tools:=false
@@ -221,6 +280,15 @@ func announce()->void:
 func local(zh:String,en_text:String)->String:
     return en_text if en else zh
 
+# Said once per launch, when the player's liquid first walks up a ramp.
+func climb_hint()->void:
+    if observing() or record[64+row_offset]==0:return
+    var here:=Relief.at(army_pos(my_side).x,army_pos(my_side).y)
+    if here<6.:below=true
+    elif below and here>=30. and info_until<=presentation:
+        climbed=true
+        say(local("占住高台！敌人上坡更慢，也更难咬到你","High ground! Rivals climb slowly and bite less"),2.4)
+
 func say(text:String,duration:=1.88,warn:=false)->void:
     info=text
     info_until=presentation+duration
@@ -229,31 +297,50 @@ func say(text:String,duration:=1.88,warn:=false)->void:
 func load_options()->void:
     if desktop_test:return
     var cfg:=ConfigFile.new()
-    if cfg.load("user://bay.ini")!=OK:return
-    for key in ["muted","quiet","contrast","classic_items","scenery","follow_cam"]:
+    if cfg.load(prefs)!=OK:
+        # Fresh players start with the balanced 3D item pool and direct multi-finger split enabled.
+        item_mode=1
+        classic_items=true
+        gesture_split=true
+        return
+    for key in ["muted","quiet","contrast","classic_items","scenery","follow_cam","king_mode","gene_mode","fog_mode","storm_mode","ally_mode","spectate_mode","conquest_mode","gesture_split","tutorial_done"]:
         set(key,bool(cfg.get_value("preferences",key,get(key))))
-    for key in ["chosen","sides","color","number","seconds","level","starting"]:
+    for key in ["chosen","sides","color","number","seconds","level","starting","item_mode","finger_offset"]:
         set(key,int(cfg.get_value("preferences",key,get(key))))
+    if not cfg.has_section_key("preferences","item_mode"):
+        item_mode=1 if classic_items else 2
+    if int(cfg.get_value("preferences","prefs_v",0))<2201:
+        # Up to 2.20.0 the button that said zoom stored this as off.
+        gesture_split=true
     sides=clampi(sides,2,6)
     starting=clampi(starting,0,sides-1)
     color=posmod(color,6)
     number=posmod(number,TOTALS.size())
     seconds=posmod(seconds,LIMITS.size())
-    level=clampi(level,0,2)
+    level=clampi(level,0,3)
+    item_mode=clampi(item_mode,0,2)
+    classic_items=(item_mode!=2)
+    finger_offset=clampi(finger_offset,0,2)
     if chosen not in range(1,51) or Roster.ARENAS[chosen].is_empty():chosen=50
 
 func save_options()->void:
     if desktop_test:return
     var cfg:=ConfigFile.new()
-    for key in ["muted","quiet","contrast","classic_items","scenery","follow_cam","chosen","sides","color","number","seconds","level","starting"]:
+    cfg.set_value("preferences","prefs_v",2201)
+    for key in ["muted","quiet","contrast","classic_items","scenery","follow_cam","chosen","sides","color","number","seconds","level","starting","item_mode","king_mode","gene_mode","fog_mode","storm_mode","ally_mode","spectate_mode","conquest_mode","gesture_split","finger_offset","tutorial_done"]:
         cfg.set_value("preferences",key,get(key))
-    cfg.save("user://bay.ini")
+    cfg.save(prefs)
 
 func change(next:String)->void:
     if phase==PLAY and next!=PLAY:
         if placing:finish_placement(false)
         if watch_until>=0:leave_overview()
+        # The simulation must hear about it too, or the lifted fingers
+        # would keep pulling the army apart behind the menu.
+        lift_fingers()
+        draw_points.clear()
     guarded.clear()
+    zoom_slid.clear()
     if phase==REEL and next!=REEL:reel.clear()
     if phase==ITEMS and next!=ITEMS:cabinet.close()
     if phase==CABINET and drawer:
@@ -265,6 +352,9 @@ func change(next:String)->void:
     touches.clear()
     tracked.clear()
     held_at.clear()
+    finger_slots.clear()
+    live_finger_spots.clear()
+    live_finger_stamps.clear()
     active_drag=-1
     pinch_distance=0.
     info=""
@@ -273,7 +363,17 @@ func change(next:String)->void:
     ui.queue_redraw()
 
 func settings_code()->int:
-    return mini(starting,sides-1)+number*10+seconds*100+int(not scenery)*1000+int(not classic_items)*2000
+    var opts:=int(not scenery)
+    if item_mode==2:opts|=2
+    elif item_mode==1:opts|=4
+    if king_mode:opts|=8
+    if gene_mode:opts|=16
+    if fog_mode:opts|=32
+    if storm_mode:opts|=64
+    if ally_mode and sides>=3:opts|=128
+    if spectate_mode and not online:opts|=256
+    if conquest_mode:opts|=512
+    return mini(starting,sides-1)+number*10+seconds*100+opts*1000
 
 func end_link()->void:
     if not online:return
@@ -347,6 +447,19 @@ func load_round(demo:=false,practice:=false,same_seed:=false)->bool:
     if not bridge.bay(id,count,difficulty if not demo else 1,map_seed,params,practice or demo):return false
     lab=practice
     chooser=false
+    tactical_pause=false
+    plan_since=-1.
+    plan_routes.clear()
+    wing_stamps.fill(-10.)
+    draw_mode=false
+    draw_points.clear()
+    form_open=false
+    flank_serial=0
+    flank_until=0.
+    rout_serial=0
+    king_serial=0
+    below=false
+    tutorial_step=1 if (not demo and not practice and not online and not desktop_test and not tutorial_done and not spectate_mode) else 0
     previous_tool=0
     tool_at=-10.
     pace=1.
@@ -357,6 +470,7 @@ func load_round(demo:=false,practice:=false,same_seed:=false)->bool:
     water.clear()
     water.environment_tint(Color(Roster.ARENAS[id].colors[1]))
     if not chart.load_chart(id,water.sheet,water.hues):return false
+    measure()
     terrain_reset()
     var snap:Array=[]
     if demo:
@@ -390,6 +504,9 @@ func load_round(demo:=false,practice:=false,same_seed:=false)->bool:
     else:
         play_zoom=starting_span(count,record[38])
         aim_camera(target,play_zoom,90.,true)
+        if spectating():
+            whole()
+            aim_camera(pivot,desired,90.,true)
     if practice:
         bridge.helm(DEMO,1,0,0)
         if pending_trial>=0:trial(pending_trial)
@@ -411,6 +528,11 @@ func terrain_reset()->void:
     watching=my_side
     division_pending=-1
     aim_stamp=-10.
+    wing_stamps=[-10.,-10.,-10.]
+    multi_hint_shown=false
+    finger_slots.clear()
+    live_finger_spots.clear()
+    live_finger_stamps.clear()
     yaw=0.
     relay_best=0
     relay_stamp=-2000
@@ -439,19 +561,19 @@ func showpiece()->Vector2:
         if total>.0:return near/total
     if record[2]==2:return (army_pos(0)+army_pos(1))*.5
     var best:=-100000.
-    var result:=MID
+    var result:=centre
     for i in record[2]:
         var k:=64+80*i
         if record[k]<20 or record[k+2]:continue
         var p:=army_pos(i)
-        var rank:=minf(60.,record[k]*.054)-.115*p.distance_to(MID)
+        var rank:=minf(60.,record[k]*.054)-.115*p.distance_to(centre)
         for j in record[2]:
             if j==i or record[64+j*80]<25 or record[66+j*80]:continue
             rank+=maxf(0.,280.-p.distance_to(army_pos(j)))
         if rank>best:
             result=p
             best=rank
-    return result.lerp(MID,.126)
+    return result.lerp(centre,.126)
 
 func aspect()->float:
     var s:=get_viewport().get_visible_rect().size
@@ -465,14 +587,20 @@ func aim_camera(at:Vector2,height:float,_degrees:float,snap:=false)->void:
         focus=pivot
         extent=desired
         angle=90.
+        lift=Relief.at(focus.x,focus.y)
         place_camera()
 
+# Every chart has a size of its own.
+func measure()->void:
+    centre=chart.span*.5
+    water.fit(chart.span)
+
 func place_camera()->void:
-    # Facing straight down has a singular look_at basis for Vector3.UP.
-    # Lock world X to screen right and Z to screen down, including zoom.
+    # One fixed slant for every chart. The ground is a picture taken from
+    # this very angle, so only the place and the zoom may change.
     camera.size=extent
-    camera.position=Vector3(focus.x,1350.,focus.y)
-    camera.basis=Basis(Vector3.RIGHT,Vector3.FORWARD,Vector3.UP)
+    camera.basis=Basis(Vector3.RIGHT,Vector3(0.,Relief.CE,-Relief.SE),Vector3(0.,Relief.SE,Relief.CE))
+    camera.position=Vector3(focus.x,lift,focus.y)+camera.basis.z*Relief.AWAY
 
 # Give larger deployments room for flanks and the first nearby pickup.
 # Never touch the practice stills or the player's zoom during a round.
@@ -480,12 +608,19 @@ func starting_span(count:int,units:int)->float:
     var height:=162. if count<3 else 184. if count==3 else 220.+(count-4)*13.
     return minf(326.,height*clampf(sqrt(float(units)/1000.)*.89,1.,1.52))
 
+# Zoomed all the way out in a round, a third of the chart fits the screen.
+# The rest is reached by marching there, by the radar or by a two-finger pan.
 func full_size()->float:
-    return maxf(764.,1280./aspect())
+    if phase==VIEW:return entire()
+    return clampf(sqrt(chart.span.x*chart.span.y*Relief.SE/3./aspect()),420.,entire())
+
+# The whole chart, for the gallery and for choosing a target anywhere.
+func entire()->float:
+    return maxf(chart.span.y*Relief.SE+116.,(chart.span.x+116.)/aspect())
 
 func whole()->void:
     see_all=true
-    aim_camera(MID,full_size(),90.,quiet)
+    aim_camera(centre if observing() else resting_point(),full_size(),90.,quiet)
 
 # Only commit a black hole on a valid one-finger release. A preview
 # reads collision state from the engine and never spends a charge.
@@ -499,7 +634,7 @@ func aim_hole()->void:
     if record[50]<=0:
         say(local("先吞下黑洞","Find a black hole"))
         return
-    if record[86+row_offset] or record[29]>0 or record[54]>0 or record[10]>0:
+    if record[601]==2 or record[29]>0 or record[54]>0 or record[10]>0:
         say(local("场上已有黑洞","A vortex is already open") if record[29] else local("暂时无法释放","Cannot cast yet"))
         return
     if watch_until>=0:leave_overview()
@@ -507,11 +642,12 @@ func aim_hole()->void:
     hole_pointer=-1
     hole_point=Vector2i(-1,-1)
     hole_clear=false
-    placed_from_local=not see_all
+    placed_from_local=true
+    restore_all=see_all
     restore_height=desired
     restore_point=pivot
     see_all=true
-    aim_camera(MID,full_size(),90.,true)
+    aim_camera(centre,entire(),90.,true)
     info_until=0.
     # Any other fingers already down belong to the old controls.
     for i in touch_buttons:touch_buttons[i]="blocked"
@@ -524,7 +660,7 @@ func preview_hole(pos:Vector2,id:int)->void:
     info_until=0.
     var spot:=unbounded_location(pos)
     var target:=Vector2i(spot.round())
-    if not Rect2(0.,0.,1200.,720.).has_point(spot) or not Rect2(Vector2.ZERO,ui.size).has_point(pos) or ui.under(pos)=="cancel_hole":
+    if not Rect2(Vector2.ZERO,chart.span).has_point(spot) or not Rect2(Vector2.ZERO,ui.size).has_point(pos) or ui.under(pos)=="cancel_hole":
         target=Vector2i(-1,-1)
     if target==hole_point:return
     hole_point=target
@@ -534,7 +670,7 @@ func leave_overview()->void:
     watch_until=-1
     if not placed_from_local:return
     placed_from_local=false
-    see_all=false
+    see_all=restore_all
     aim_camera(restore_point,restore_height,90.,quiet)
     stay=.11
 
@@ -547,7 +683,8 @@ func finish_placement(cast:bool)->void:
     if cast and placed_from_local:
         # Let the player see the warning and the beginning of the pull.
         # Never pull the camera back underneath a moving finger.
-        watch_until=record[0]+1650
+        # In practice there is nothing else to watch, so stay until it is over.
+        watch_until=record[0]+(8200 if lab else 1650)
     else:leave_overview()
 
 func release_hole(pos:Vector2,id:int)->void:
@@ -573,33 +710,98 @@ func gear_target(start:bool)->void:
     if start==chooser:return
     chooser=start
     if chooser:
-        restore_view=not see_all
+        restore_view=true
+        restore_all=see_all
         restore_height=desired
         restore_point=pivot
-        if restore_view:
-            see_all=true
-            aim_camera(MID,full_size(),90.,true)
+        see_all=true
+        aim_camera(centre,entire(),90.,true)
     elif restore_view:
-        see_all=false
+        see_all=restore_all
         aim_camera(restore_point,restore_height,90.,quiet)
         stay=.14
     restore_view=restore_view and chooser
 
+# Fingers on the field keep the view where it is. Only its size changes.
+func resting_point()->Vector2:
+    return pivot if active_drag>=0 or not live_finger_spots.is_empty() else current_focus()
+
+func lens()->float:
+    return full_size()/maxf(1.,desired)
+
+# One tap goes one view further out, and from the widest back to the closest.
+func step_zoom()->void:
+    if chooser or placing:return
+    var now:=lens()
+    var next:float=LENSES[0]
+    if now<.96:next=1.
+    else:
+        for z in LENSES:
+            if z<=now/1.4:
+                next=z
+                break
+    magnify(next/now)
+    if not slide_told:
+        slide_told=true
+        say(local("点一下换一档 · 按住左右滑可细调","Tap for the next view. Hold and slide for any other"),2.2)
+
+# The ground moves under a resting finger while the view changes size. Send
+# the army after the finger, or the next tremble would make it jump there.
+func hold_orders()->void:
+    if phase!=PLAY or placing or chooser or record[24] or observing() or presentation<next_hold:return
+    if absf(extent-desired)<.4 and focus.distance_to(pivot)<.4:return
+    next_hold=presentation+.1
+    for id in finger_slots:
+        if touch_buttons.get(id,"")!="multi" or not touches.has(id):continue
+        if finger_spot(touches[id],id).distance_to(live_finger_spots.get(finger_slots[id],Vector2.INF))>1.5:push_finger(id,touches[id])
+    if tracked.has(active_drag) and touches.has(active_drag) and touch_buttons.get(active_drag,"") in ["","aim"]:steer(touches[active_drag],active_drag)
+
 func local_view()->void:
     see_all=false
-    aim_camera(current_focus(),play_zoom,90.,quiet)
+    aim_camera(resting_point(),play_zoom,90.,quiet)
 
 func chart_to_screen(p:Vector2,y:=0.)->Vector2:
-    return camera.unproject_position(Vector3(p.x,y,p.y))
+    return camera.unproject_position(Vector3(p.x,y+Relief.at(p.x,p.y),p.y))
 
+# Where the finger meets the floor at the height the camera looks at.
+func flat_location(screen:Vector2)->Vector2:
+    var o:=camera.project_ray_origin(screen)
+    var d:=camera.project_ray_normal(screen)
+    var v:=o-d*(o.y-lift)/d.y
+    return Vector2(v.x,v.z)
+
+# Where the finger meets the terrain that is drawn under it.
 func unbounded_location(screen:Vector2)->Vector2:
     var o:=camera.project_ray_origin(screen)
     var d:=camera.project_ray_normal(screen)
     var v:=o-d*o.y/d.y
-    return Vector2(v.x,v.z)
+    return Relief.meet(v.x,v.z)
 
 func location(screen:Vector2)->Vector2:
-    return unbounded_location(screen).clamp(Vector2.ZERO,Vector2(1199.,719.))
+    return unbounded_location(screen).clamp(Vector2.ZERO,chart.span-Vector2.ONE)
+
+func spectating()->bool:
+    return record.size()>=832 and record[663]!=0
+
+# No army to command: a pure observer, or a player who is already out.
+func observing()->bool:
+    return spectating() or (record.size()>=832 and record[64+row_offset]==0)
+
+func allied_with(side:int)->bool:
+    return side>=0 and side!=my_side and (record[600]&512)!=0 and record[826+side]==record[826+my_side]
+
+func fall_text(loser:int,winner:int,king:bool)->String:
+    var a:=loser+1
+    var b:=winner+1
+    if winner<0:return local("第 %d 方溃散","Team %d collapsed")%a
+    if not spectating():
+        if loser==my_side:
+            return (local("你的王核失守，全军归顺第 %d 方","Your King fell. Your army joins team %d") if king else local("你的残部溃散，归顺第 %d 方","Your last drops rout to team %d"))%b
+        if allied_with(loser):
+            return (local("盟友第 %d 方王核失守！","Your ally, team %d, lost its King!") if king else local("盟友第 %d 方残部溃散","Your ally, team %d, has routed"))%a
+        if winner==my_side:
+            return (local("斩首成功！第 %d 方全军归顺你","King captured! Team %d joins you") if king else local("第 %d 方残军溃散，全员归顺你","Team %d routs and joins you"))%a
+    return (local("第 %d 方斩首第 %d 方，全军归顺","Team %d captured the King of team %d") if king else local("第 %d 方收编第 %d 方残军","Team %d absorbed the rout of team %d"))%[b,a]
 
 # The centre of mass still drives simulation. When a command stretches
 # troops around a headland, the group pin and camera follow its main lobe.
@@ -618,7 +820,7 @@ func main_group(side:int)->int:
 
 func current_focus()->Vector2:
     var k:=64+watching*80
-    if not record[k] or record[k+2]:return MID
+    if not record[k] or record[k+2]:return centre
     if watching!=my_side:return squad_pin(watching,main_group(watching))
     var j:=104+row_offset+9*group
     if group<record[35] and record[j]>0:
@@ -637,16 +839,19 @@ func step_camera(dt:float)->void:
             sample_point=showpiece()
             stay=.48
         if not quiet:pivot=sample_point-Vector2(minf(197.,desired*aspect()*.183),0.)
-    elif phase==PLAY and not see_all and follow_cam and not pinned and active_drag<0:
+    elif phase==PLAY and not (see_all and (observing() or placing or chooser or watch_until>=0)) and follow_cam and not pinned and active_drag<0 and tracked.is_empty() and live_finger_spots.is_empty():
         if stay>0.:stay-=dt
         else:
             pivot=current_focus()
             tracking=true
-    # Leave room for the outer casing while bounding pan in both photo and play.
+    if phase==PLAY:edge_scroll(dt)
+    # Stop a little past the coast. The buttons and the radar cover the
+    # corners, so the outer rows of the chart must clear them.
     var half_w:=desired*aspect()*.5
-    var half_h:=desired*.5
-    pivot.x=clampf(pivot.x,minf(600.,half_w-296.),maxf(600.,1496.-half_w))
-    pivot.y=clampf(pivot.y,minf(360.,half_h-140.),maxf(360.,860.-half_h))
+    var half_h:=desired*.5/Relief.SE
+    var spare:=48.+desired*.09
+    pivot.x=clampf(pivot.x,minf(centre.x,half_w-spare),maxf(centre.x,chart.span.x+spare-half_w))
+    pivot.y=clampf(pivot.y,minf(centre.y,half_h-spare),maxf(centre.y,chart.span.y+spare-half_h))
     var fraction:=1.-exp(-chase*dt)
     var shift:=(pivot-focus)*fraction
     if tracking and absf(extent-desired)<.14*desired:
@@ -656,8 +861,29 @@ func step_camera(dt:float)->void:
     focus+=shift
     var rise:=1.-exp(-10.*dt)
     extent=lerpf(extent,desired,rise)
+    lift=lerpf(lift,Relief.at(focus.x,focus.y),1.-exp(-4.*dt))
     angle=90.
     place_camera()
+    hold_orders()
+
+# Holding an order near the rim of the screen moves the view that way, so a
+# march can go further than one screen without lifting the finger.
+func edge_scroll(dt:float)->void:
+    var key:String=touch_buttons.get(active_drag,"none") if active_drag>=0 else "none"
+    if observing() or placing or chooser or record[24] or not key in ["","aim"] or not touches.has(active_drag) or not tracked.has(active_drag):
+        edge_since=0.
+        return
+    var pos:Vector2=touches[active_drag]
+    var rim:=ui.size.y*.115
+    var push:=Vector2(maxf(0.,1.-(ui.size.x-pos.x)/rim)-maxf(0.,1.-pos.x/rim),maxf(0.,1.-(ui.size.y-pos.y)/rim)-maxf(0.,1.-pos.y/rim))
+    if push.length()<.05:
+        edge_since=0.
+        return
+    edge_since+=dt
+    if edge_since<.22:return
+    pivot+=push.limit_length(1.)*desired*.78*dt
+    stay=.9
+    steer(pos,active_drag)
 
 func survey(id:int,detail:int)->void:
     change(VIEW)
@@ -668,10 +894,11 @@ func survey(id:int,detail:int)->void:
     if not chart.load_chart(id,water.sheet,water.hues):
         home()
         return
+    measure()
     loot.reset()
     chart.resets()
     yaw=0.
-    if detail==0:aim_camera(MID,full_size(),90.,true)
+    if detail==0:aim_camera(centre,entire(),90.,true)
     elif detail==1:aim_camera(chart.pt(7),222.,90.,true)
     else:
         # An inspectable, reproducible live simulation. Each team receives
@@ -698,10 +925,10 @@ func survey(id:int,detail:int)->void:
             bridge.helm(DEMO,1,0,0)
             bridge.helm(ACTIVE,0,0,0)
             record=bridge.tide(post)
-        if not snap.is_empty():aim_camera(Vector2(snap[1],snap[2]),float(snap[3]) if detail!=3 and detail!=6 else full_size(),90.,true)
+        if not snap.is_empty():aim_camera(Vector2(snap[1],snap[2]),float(snap[3]) if detail!=3 and detail!=6 else entire(),90.,true)
         elif detail==4:aim_camera(army_pos(0),156.,90.,true)
-        elif detail==2:aim_camera(MID,124.,90.,true)
-        else:aim_camera(MID,full_size(),90.,true)
+        elif detail==2:aim_camera(centre,124.,90.,true)
+        else:aim_camera(centre,entire(),90.,true)
         water.feed(record,bridge.ocean(),record[0]*.001)
         if post:
             # The full-field casting view also shows the actual item wave.
@@ -722,7 +949,7 @@ func refresh(dt:float)->void:
         terrain_reset()
         say(local("时间回溯，重新集结","Rewind · Regroup"),2.64)
     if phase==PLAY:
-        if placing and (not record[64+row_offset] or not record[50] or record[29] or record[24] or record[86+row_offset] or record[1]!=-1):
+        if placing and (not record[64+row_offset] or not record[50] or record[29] or record[24] or record[601]==2 or record[1]!=-1):
             finish_placement(false)
         if watch_until>=0 and active_drag<0 and (record[0]>=watch_until or not record[64+row_offset]):
             leave_overview()
@@ -735,7 +962,18 @@ func refresh(dt:float)->void:
         if record[131+row_offset]>relay_best:
             relay_best=record[131+row_offset]
             relay_stamp=record[0]
-        if record[64+row_offset]==0 and record[1]==-1:
+        if record[605]>flank_serial:
+            flank_serial=record[605]
+            flank_pos=Vector2(record[607],record[608])
+            flank_tier=record[610]
+            flank_until=presentation+1.35
+        if record[611]>rout_serial:
+            rout_serial=record[611]
+            say(fall_text(record[612],record[613],false),2.4,record[612]==my_side and not spectating())
+        if record[625]>king_serial:
+            king_serial=record[625]
+            say(fall_text(record[626],record[627],true),2.8,true)
+        if observing() and record[1]==-1:
             if record[64+watching*80]==0 or record[66+watching*80]:
                 for i in record[2]:
                     if record[64+i*80] and not record[66+i*80]:
@@ -764,7 +1002,7 @@ func refresh(dt:float)->void:
         if online:bridge.finishRoom()
         change(FINAL)
         sound.set_battle(false)
-        sound.cue("win" if record[1]==my_side else "lose")
+        sound.cue("win" if spectating() or record[1]==my_side or allied_with(record[1]) else "lose")
 
 func _process(delta:float)->void:
     if not ready_to_steer:return
@@ -785,11 +1023,20 @@ func _process(delta:float)->void:
     if frozen:return
     var dt:=minf(delta,.113)
     presentation+=dt
+    settle_buttons()
     if phase==PLAY or phase==LOBBY or (online and phase==PAUSE):
         if phase==LOBBY and (record[1]!=-1 or presentation-menu_time>22. or (record[0]>10000 and (record[64+row_offset]<40 or record[144]<40))):
             load_round(true)
             return
-        unspent+=dt*1000.*(.59 if phase==LOBBY else pace)
+        if phase==PLAY and tactical_pause and not online:
+            if presentation>=next_line:
+                next_line=presentation+.128
+                plan_preview()
+            step_camera(dt)
+            ui.queue_redraw()
+            return
+        # Cards cost reading time. Let the field crawl underneath them.
+        unspent+=dt*1000.*(.59 if phase==LOBBY else pace*(.35 if tutorial_step>0 and not online else 1.))
         var ticks:=mini(16,int(unspent/7.))
         if ticks>0:
             unspent-=ticks*7.
@@ -799,6 +1046,7 @@ func _process(delta:float)->void:
                 push_error("Lost field data")
                 return
             refresh(dt)
+            if phase==PLAY and not climbed and not lab and tutorial_step==0:climb_hint()
     elif phase==ITEMS:
         if active_drag==-1:
             if cabinet.spin.length_squared()>.00006:
@@ -842,14 +1090,11 @@ func open_book(i:int)->void:
 func open_chart(id:int,show_only:bool)->void:
     if opening or id<1 or id>50 or Roster.ARENAS[id].is_empty():return
     if id!=chart.index:
-        # Keep the page painted while the GLB and its irradiance map stream
+        # Keep the page painted while the ground picture and its heights stream
         # in. Retain both resources until the chart has installed them.
         opening=id
         ui.queue_redraw()
-        var queue:Array[String]=["res://shoals/bay%02d.glb"%id,"res://shoals/earth%02d.webp"%id]
-        if Seabed.compact(id):
-            queue.clear()
-            queue.append(Seabed.mobile_path(id))
+        var queue:Array[String]=[Seabed.mobile_path(id)]
         var keep:Array[Resource]=[]
         var failed:=false
         for asset in queue:
@@ -863,9 +1108,9 @@ func open_chart(id:int,show_only:bool)->void:
             if status==ResourceLoader.THREAD_LOAD_LOADED:
                 keep.append(ResourceLoader.load_threaded_get(asset))
             else:failed=true
-        if not failed and queue.size()==1:
+        if not failed:
             var sheet:=keep[0] as PackedScene
-            if sheet==null or not sheet.has_meta("webp"):
+            if sheet==null or not sheet.has_meta("height"):
                 failed=true
             else:
                 var request:=chart.decode(id,sheet)
@@ -913,7 +1158,15 @@ func back()->void:
             home()
             open_book(highlight)
         PLAY:
-            if placing:finish_placement(false)
+            if tutorial_step>0:
+                tutorial_step=0
+                tutorial_done=true
+                save_options()
+            elif placing:finish_placement(false)
+            elif draw_mode:
+                draw_mode=false
+                draw_points.clear()
+            elif form_open:form_open=false
             elif chooser:gear_target(false)
             elif record[24]:bridge.helm(SKIP_TARGET,0,0,0)
             else:change(PAUSE)
@@ -924,7 +1177,7 @@ func command(cmd:int,a:int=0,b:int=0,c:int=0)->int:
     if online:
         if waiting:return -1
         if not record[64+row_offset]:return -1
-        if cmd==ACTIVE and (record[48+a]<=0 or record[52+a] or (record[86+row_offset] and a!=1)):
+        if cmd==ACTIVE and (record[48+a]<=0 or record[52+a] or (record[601]==2 and a!=1)):
             say(local("道具还未就绪","Power not ready"),1.34)
             return -1
         if cmd==DIVIDE and division_pending>=0:return -1
@@ -935,7 +1188,7 @@ func command(cmd:int,a:int=0,b:int=0,c:int=0)->int:
         ACTIVE:
             if record[48+a]<=0:say(local("先吃下","Find ")+Guide.title(Guide.SLOTS[a],en),1.6)
             elif record[52+a]>0:say(local("冷却还剩 %d 秒","Ready in %d s")%ceili(record[52+a]/1000.),1.5)
-            elif record[86+row_offset] and a!=1:say(local("被冻结了，可以使用净化","Frozen · You can still Cleanse"),1.7,true)
+            elif record[601]==2 and a!=1:say(local("冰封中 · 拖动破冰或点净化","Frozen · Drag to break ice or Cleanse"),1.7,true)
             elif a==2:say(local("场上已有黑洞","A vortex is already open"),1.6)
             else:say(local("对手仍有保护","Opponents are protected"),1.6)
         CAST:say(local("这里暂时无法发动","Cannot trigger here yet"))
@@ -944,6 +1197,22 @@ func command(cmd:int,a:int=0,b:int=0,c:int=0)->int:
         FOLLOW:say(local("附近没有道具","No pickups in play"),1.4)
         _:pass
     return result
+
+# Orders given while the clock stands still have nothing moving to show
+# for them. Keep every planned route on the board until the player resumes.
+func plan_preview()->void:
+    plan_routes.clear()
+    if not record[64+row_offset]:return
+    for j in mini(3,record[35]):
+        if wing_stamps[j]>=plan_since:plan_routes[j]=bridge.lane(j)
+
+func mark_wings()->void:
+    # A formation picks its own targets. Show where each wing is heading.
+    if online or not record[64+row_offset]:return
+    for j in mini(3,record[35]):
+        var u:=104+row_offset+9*j
+        wing_aims[j]=Vector2(record[u+3],record[u+4])
+        wing_stamps[j]=presentation
 
 func press(key:String)->void:
     if online and key in ["play","again","roll","training","try","restock","robots","speed","options","glimpse","cabinet"]:return
@@ -959,6 +1228,7 @@ func press(key:String)->void:
         if key in ["gear","pause","item","back"]:leave_overview()
     var parts:=key.split("/")
     var n:=int(parts[1]) if parts.size()>1 else 0
+    if phase==PLAY and spectating() and parts[0] in ["power","split","group","stop","food","auto","draw_route","formation","form","gene","gear","trig","skip","tact_pause","zoom"]:return
     if not parts[0] in ["power","inspect","orbit","radar","item","play","trig"]:sound.cue("tap")
     match parts[0]:
         "back":back()
@@ -966,7 +1236,74 @@ func press(key:String)->void:
         "home":home()
         "options":
             previous=phase
+            opt_tab=0
             change(OPTIONS)
+        "opt_tab":opt_tab=clampi(n,0,1)
+        "mode":
+            match n:
+                0:king_mode=not king_mode
+                1:gene_mode=not gene_mode
+                2:fog_mode=not fog_mode
+                3:storm_mode=not storm_mode
+                4:ally_mode=not ally_mode
+                5:conquest_mode=not conquest_mode
+                6:spectate_mode=not spectate_mode
+            save_options()
+            if n==4 and ally_mode and sides<3:say(local("结盟需要三方以上，当前是两方对战","Alliances need three or more teams"),2.2)
+        "gesture_split":
+            gesture_split=not gesture_split
+            if not gesture_split:clear_all_live_fingers()
+            save_options()
+        "zoom":step_zoom()
+        "finger_offset":
+            finger_offset=clampi(n,0,2)
+            save_options()
+        "tut_next":
+            if tutorial_step>=4:
+                tutorial_step=0
+                tutorial_done=true
+                save_options()
+            else:tutorial_step+=1
+        "tut_skip":
+            tutorial_step=0
+            tutorial_done=true
+            save_options()
+        "tut_open":
+            tutorial_step=1
+            if phase==PAUSE:change(PLAY)
+            elif phase==OPTIONS:change(previous)
+        "tact_pause":
+            if not online:
+                tactical_pause=not tactical_pause
+                plan_routes.clear()
+                if tactical_pause:
+                    plan_since=presentation
+                    info_until=0.
+                else:
+                    # Flash the plan once more as the army sets off.
+                    for j in 3:
+                        if wing_stamps[j]>=plan_since:wing_stamps[j]=presentation
+                    if aim_stamp>=plan_since:aim_stamp=presentation
+                    plan_since=-1.
+        "draw_route":
+            draw_mode=not draw_mode
+            form_open=false
+            draw_points.clear()
+            if draw_mode:say(local("单指画线行军，画成闭合圈即「画地为牢」","Draw route, or draw a closed loop to Fortify"),2.2)
+        "formation":
+            form_open=not form_open
+            draw_mode=false
+        "form":
+            form_open=false
+            if command(FORMATION,n)>0:
+                if not online:
+                    group=0
+                    trail=bridge.lane(group) if record[64+row_offset] else PackedInt32Array()
+                    mark_wings()
+                say([local("全军合兵集结","Forces merged"),local("两翼钳形包抄","2-Wing Pincer"),local("三路半月围杀","3-Wing Concave"),local("原地画地固守 +20%防","Fortified Hold +20% DEF")][clampi(n,0,3)],1.6)
+        "gene":
+            if command(CHOOSE_GENE,n)>0:
+                say(local("液态基因已激活","Liquid gene activated"),1.6)
         "play":load_round()
         "again":load_round(false,lab,true)
         "roll":load_round(false,lab)
@@ -1048,7 +1385,9 @@ func press(key:String)->void:
             match n:
                 0:number=(number+1)%TOTALS.size()
                 1:seconds=(seconds+1)%LIMITS.size()
-                2:classic_items=not classic_items
+                2:
+                    item_mode=(item_mode+1)%3
+                    classic_items=(item_mode!=2)
                 3:scenery=not scenery
                 4:starting=(starting+1)%sides
             save_options()
@@ -1060,17 +1399,20 @@ func press(key:String)->void:
             follow_cam=not follow_cam
             if follow_cam and see_all:local_view()
             save_options()
-        "speed":pace=1. if pace>1. else .5 if pace==1. else 1.5
+        "speed":pace=1.5 if is_equal_approx(pace,1.) else 2. if is_equal_approx(pace,1.5) else .5 if pace>1.8 else 1.
         "auto":command(PILOT,1-record[34])
         "lock":
             if record[24]==8:
                 command(RESOLVE,n)
-            elif record[64+row_offset]==0 and record[64+n*80] and not record[66+80*n]:
-                watching=n
-                local_view()
+            elif observing():
+                if record[64+n*80] and not record[66+80*n]:
+                    watching=n
+                    local_view()
             elif n==my_side:
                 if not see_all:aim_camera(current_focus(),desired,pitch)
                 else:local_view()
+            elif record[66+80*n] and record[64+n*80]:
+                say(local("看不见这支队伍，先派兵侦察","Out of sight. Scout them first."),1.5)
             elif command(TRACK,n,0,group)>0:
                 say(local("自动追击","Pursuing"),1.26)
         "stop":command(FOLLOW,0,0,group)
@@ -1121,8 +1463,17 @@ func update_palette()->void:
     save_options()
 
 func steer(pos:Vector2,id:int,from_radar:=false)->void:
+    if phase==PLAY and observing():
+        # Nothing to command, so the radar moves the camera instead.
+        if from_radar:
+            pivot=ui.map_pos(pos)
+            stay=5.
+        return
     if not record[64+row_offset] or phase!=PLAY:return
-    var spot:Vector2=ui.map_pos(pos) if from_radar else location(pos)
+    var aim_screen:=pos
+    if not from_radar and finger_offset>0 and id!=99:
+        aim_screen.y-=[0.,28.,54.][finger_offset]
+    var spot:Vector2=ui.map_pos(pos) if from_radar else location(aim_screen)
     if record[24]==3:
         if command(RESOLVE,int(spot.x),int(spot.y))>0:sound.cue("dash")
         touch_buttons[id]="blocked"
@@ -1137,13 +1488,15 @@ func steer(pos:Vector2,id:int,from_radar:=false)->void:
             touch_buttons[id]="blocked"
         return
     if not tracked.has(id):tracked[id]=group
-    var wing:int=tracked[id]
-    if spot.distance_to(aim_at)<1.7 and presentation-aim_stamp<.088:return
+    var wing:int=clampi(int(tracked[id]),0,maxi(0,record[35]-1))
+    if spot.distance_to(wing_aims[wing])<1.7 and presentation-wing_stamps[wing]<.075:return
     if command(ORDER,int(spot.x),int(spot.y),wing)>0:
         aim_stamp=presentation
         aim_at=spot
+        wing_aims[wing]=spot
+        wing_stamps[wing]=presentation
         guide_hand=-1.
-        if from_radar and not see_all:
+        if from_radar:
             stay=1.26
             pivot=spot
         if (presentation-tip_idle)>.23:
@@ -1152,24 +1505,84 @@ func steer(pos:Vector2,id:int,from_radar:=false)->void:
 
 func safe_button(key:String)->bool:
     if phase!=PLAY or placing:return false
-    return key in ["speed","pause","all","auto","food","stop","gear","split","restock","robots","roll"] or key.begins_with("power/") or key.begins_with("lock/") or key.begins_with("split/") or key.begins_with("group/") or key.begins_with("item/")
+    return key in ["speed","pause","tact_pause","zoom","draw_route","formation","all","auto","food","stop","gear","split","restock","robots","roll"] or key.begins_with("power/") or key.begins_with("lock/") or key.begins_with("split/") or key.begins_with("group/") or key.begins_with("item/") or key.begins_with("form/")
 
 # Read exactly the visible unit positions used for the board. Called only
 # once on a button press, never per frame. This cannot expose hidden rivals.
 func occupied(pos:Vector2)->bool:
-    if record.size()<832 or not record[64+row_offset] or not record[16]:return false
+    if observing() or not record[16]:return false
     var px:=extent/maxf(1.,ui.size.y)
-    var pitch_world:=1200./record[16]
-    var at:Vector2=(focus+(pos-ui.size*.5)*px)/pitch_world
+    var pitch_world:float=chart.span.x/record[16]
+    var at:=unbounded_location(pos)/pitch_world
     var radius:=17.*px/pitch_world+1.5
     for z in range(record[63],record.size(),2):
         var data:=record[z]
-        var y:=(data>>10)&1023
+        var more:=record[z+1]
+        var y:=((data>>10)&1023)|(((more>>27)&1)<<10)
         if ((data>>20)&7)!=my_side or absf(at.y-y)>radius:continue
-        if absf(at.x-(data&1023))<=radius:return true
+        if absf(at.x-((data&1023)|(((more>>25)&3)<<10)))<=radius:return true
     return false
 
+func alloc_finger_slot(id:int)->int:
+    if finger_slots.has(id):return int(finger_slots[id])
+    var taken:={}
+    for v in finger_slots.values():taken[int(v)]=true
+    for s in 10:
+        if not taken.has(s):
+            finger_slots[id]=s
+            return s
+    return -1
+
+func finger_spot(pos:Vector2,id:int)->Vector2:
+    if finger_offset>0 and id!=99:pos.y-=[0.,28.,54.][finger_offset]
+    return location(pos)
+
+func push_finger(id:int,pos:Vector2)->void:
+    if phase!=PLAY or record.size()<832 or not record[64+row_offset]:return
+    var slot:=alloc_finger_slot(id)
+    if slot<0:return
+    var spot:=finger_spot(pos,id)
+    if live_finger_spots.has(slot) and spot.distance_to(live_finger_spots[slot])<1.5 and presentation-float(live_finger_stamps.get(slot,-10.))<.05:
+        return
+    if command(FINGER_TOUCH,int(spot.x),int(spot.y),16|slot)>0:
+        live_finger_spots[slot]=spot
+        live_finger_stamps[slot]=presentation
+        guide_hand=-1.
+
+func release_finger_slot(id:int)->void:
+    if not finger_slots.has(id):return
+    var slot:int=int(finger_slots[id])
+    finger_slots.erase(id)
+    live_finger_spots.erase(slot)
+    live_finger_stamps.erase(slot)
+    if phase==PLAY and record.size()>=832 and record[64+row_offset]>0:
+        command(FINGER_TOUCH,0,0,slot)
+
+# Lift the later fingers first. The army falls back to the oldest one, the
+# same way it does when the player lets go by hand.
+func lift_fingers()->void:
+    var ids:=finger_slots.keys()
+    ids.sort_custom(func(a,b):return finger_slots[a]>finger_slots[b])
+    for id in ids:release_finger_slot(id)
+
+func clear_all_live_fingers()->void:
+    if finger_slots.is_empty() and live_finger_spots.is_empty():return
+    finger_slots.clear()
+    live_finger_spots.clear()
+    live_finger_stamps.clear()
+    if phase==PLAY and record.size()>=832 and record[64+row_offset]>0:
+        command(FINGER_TOUCH,0,0,15)
+
+# Some phones take three fingers that land together for a screenshot and call
+# every touch off. Fingers that land a fifth of a second apart are left alone.
+# The game cannot refuse that, so it says what happened, twice at most.
+func grabbed_by_phone()->void:
+    if phase!=PLAY or not gesture_split or touches.size()<3 or grab_hints>=2:return
+    grab_hints+=1
+    say(local("手机的三指截屏抢走了触控 · 手指一根接一根按下就不会","Phone screenshot gesture took over. Put fingers down one by one"),3.6)
+
 func cancel_finger(id:int)->void:
+    release_finger_slot(id)
     if hole_pointer==id:
         hole_pointer=-1
         hole_clear=false
@@ -1182,6 +1595,7 @@ func cancel_finger(id:int)->void:
     touches.erase(id)
     tracked.erase(id)
     held_at.erase(id)
+    zoom_slid.erase(id)
 
 # The presentation step is capped on a slow device. A deliberate hold
 # must still take the same physical time at every frame rate and speed.
@@ -1189,11 +1603,57 @@ func held_time(id:int)->float:
     var h:Array=held_at[id]
     return maxf(presentation-h[1],(Time.get_ticks_usec()-h[2])*.000001)
 
+func on_field(key:String)->bool:
+    return key in ["","orbit","pinch","multi","inspect","aim","hole","radar"]
+
+# A finger on a button is not among them. It stays with its button until it
+# moves away or rests there.
 func field_fingers()->Array:
     var ids:=[]
     for id in touch_buttons:
-        if touch_buttons[id] in ["","orbit","pinch","inspect","aim","hole","radar"] or safe_button(touch_buttons[id]):ids.append(id)
+        if on_field(touch_buttons[id]):ids.append(id)
     return ids
+
+# Two or more fingers on the field divide the army. Where nothing can be
+# divided, or by choice in the settings, they pinch. A new finger on the field
+# also claims those already waiting on a button, but never one that zooms.
+func gather(claim:=false)->bool:
+    var fingers:=field_fingers()
+    if claim:
+        for id in touch_buttons:
+            if touch_buttons[id]!="zoom" and safe_button(touch_buttons[id]):fingers.append(id)
+        fingers.sort()
+    if fingers.size()<2:return false
+    if phase==PLAY and gesture_split and not chooser and not record[24] and not draw_mode and not observing():
+        var was_multi:bool=live_finger_spots.size()>=2
+        for fid in fingers:
+            guarded.erase(fid)
+            touch_buttons[fid]="multi"
+            push_finger(fid,touches[fid])
+        if not was_multi and live_finger_spots.size()>=2:
+            sound.cue("split")
+            if not multi_hint_shown:
+                multi_hint_shown=true
+                say(local("多指分兵 · 最多 10 指同时拉路","Split active · up to 10 fingers"),2.0)
+        return true
+    if phase in [PLAY,VIEW,ITEMS]:
+        pinch_distance=maxf(8.,touches[fingers[0]].distance_to(touches[fingers[1]]))
+        pinch_middle=(touches[fingers[0]]+touches[fingers[1]])*.5
+        for finger in fingers:
+            guarded.erase(finger)
+            touch_buttons[finger]="pinch"
+        return true
+    return false
+
+# Buttons cover part of the field. Beside other fingers a tap there is a
+# button, a finger that stays is one more order.
+func settle_buttons()->void:
+    if phase!=PLAY or not gesture_split or placing or chooser or record[24] or draw_mode or observing():return
+    for id in touch_buttons.keys():
+        var key:String=touch_buttons[id]
+        if key=="zoom" or not safe_button(key) or held_time(id)<REST_TIME or field_fingers().is_empty():continue
+        touch_buttons[id]=""
+        gather()
 
 func touch(pos:Vector2,id:int,down:bool)->void:
     if down:
@@ -1208,7 +1668,7 @@ func touch(pos:Vector2,id:int,down:bool)->void:
             reel.running=false
             return
         if phase==PLAY and placing:
-            if touch_buttons.size()>1:
+            if touch_buttons.values().filter(func(k):return k!="blocked").size()>1:
                 for other in touch_buttons:touch_buttons[other]="blocked"
                 hole_pointer=-1
                 hole_clear=false
@@ -1217,14 +1677,17 @@ func touch(pos:Vector2,id:int,down:bool)->void:
                 hole_point=Vector2i(-1,-1)
                 preview_hole(pos,id)
             return
-        var fingers:=field_fingers()
-        if fingers.size()>=2 and phase in [PLAY,VIEW,ITEMS]:
-            pinch_distance=maxf(8.,touches[fingers[0]].distance_to(touches[fingers[1]]))
-            for finger in fingers:
-                guarded.erase(finger)
-                touch_buttons[finger]="pinch"
+        if on_field(key) and gather(true):return
+        if phase==PLAY and draw_mode and key=="":
+            touch_buttons[id]="draw_path"
+            active_drag=id
+            draw_points=[location(pos)]
+            draw_tip=draw_points[0]
+            draw_gap=1.
             return
-        if phase==PLAY and (safe_button(key) or key=="radar") and not chooser and not record[24] and occupied(pos):
+        # Troops under a button take a quick tap, except where the view itself
+        # is changed or where other fingers already lead them.
+        if phase==PLAY and (safe_button(key) or key=="radar") and not key in ["zoom","all"] and field_fingers().size()<=int(key=="radar") and not chooser and not record[24] and occupied(pos):
             guarded[id]=true
         if key=="inspect" and phase==ITEMS:
             active_drag=id
@@ -1247,6 +1710,10 @@ func touch(pos:Vector2,id:int,down:bool)->void:
             release_hole(pos,id)
         elif phase==PLAY and old=="cancel_hole":
             if distance<BUTTON_DRAG and ui.under(pos)==old:finish_placement(false)
+        elif old=="draw_path":
+            commit_draw_path(pos,id)
+        elif old=="multi":
+            release_finger_slot(id)
         elif old=="pinch":
             for finger in field_fingers():touch_buttons[finger]="blocked"
             pinch_distance=0.
@@ -1265,12 +1732,14 @@ func touch(pos:Vector2,id:int,down:bool)->void:
                 steer(pos,id)
                 guard_hint()
             elif not tracked.has(id) or distance>3.:steer(pos,id,old=="radar")
+        elif old=="zoom":
+            if not zoom_slid.has(id) and distance<BUTTON_DRAG:press(old)
         elif safe_button(old):
             var clipped:bool=guarded.has(id) and elapsed<GUARD_TIME
             if distance>=BUTTON_DRAG or clipped:
                 # A drag routed through the edge is always a field order.
                 # A quick tap on liquid covered by a button goes to it too.
-                if not chooser and not record[24]:steer(pos,id)
+                if not chooser and not record[24] and live_finger_spots.is_empty():steer(pos,id)
                 if clipped and distance<BUTTON_DRAG:guard_hint()
             elif ui.under(pos)==old:press(old)
         elif old=="inspect":
@@ -1294,12 +1763,10 @@ func magnify(change_factor:float)->void:
         cabinet.pose()
         stay=presentation+2.
     elif phase==PLAY or phase==VIEW:
-        desired=clampf(desired/change_factor,66.,full_size())
+        desired=clampf(desired/change_factor,66.,entire() if chooser else full_size())
         see_all=desired>full_size()-4.
-        if see_all:whole()
-        else:
-            pitch=90.
-            if phase==PLAY and not chooser:play_zoom=desired
+        pitch=90.
+        if not see_all and phase==PLAY and not chooser:play_zoom=desired
 
 func drag(pos:Vector2,id:int)->void:
     if not touch_buttons.has(id):return
@@ -1308,6 +1775,20 @@ func drag(pos:Vector2,id:int)->void:
     touches[id]=pos
     if key=="hole":
         preview_hole(pos,id)
+        return
+    if key=="draw_path":
+        draw_tip=location(pos)
+        if draw_points.is_empty() or draw_tip.distance_to(draw_points[-1])>=maxf(6.,extent*.035)*draw_gap:
+            add_path_point(draw_tip)
+        return
+    if phase==PLAY and record[601]==2 and motion.length()>=7. and presentation-last_struggle_at>=.20:
+        if command(STRUGGLE_ICE)>0:
+            last_struggle_at=presentation
+            sound.cue("tap")
+    if key=="zoom":
+        # Slide right to come closer, left to see more.
+        if pos.distance_to(held_at[id][0])>=BUTTON_DRAG:zoom_slid[id]=true
+        if zoom_slid.has(id):magnify(exp(motion.x*.006))
         return
     if key=="radar" and guarded.has(id) and pos.distance_to(held_at[id][0])<BUTTON_DRAG:return
     if (safe_button(key) or (key=="radar" and guarded.has(id))) and pos.distance_to(held_at[id][0])>=BUTTON_DRAG:
@@ -1319,15 +1800,26 @@ func drag(pos:Vector2,id:int)->void:
             return
         touch_buttons[id]=""
         key=""
+        if gather():return
         active_drag=id
+    if key=="multi":
+        if not chooser and not record[24]:push_finger(id,pos)
+        return
     if key=="pinch":
         var fingers:=field_fingers()
         if fingers.size()<2:return
         var d:=maxf(8.,touches[fingers[0]].distance_to(touches[fingers[1]]))
         if pinch_distance>4.:magnify(clampf(d/pinch_distance,.73,1.38))
         pinch_distance=d
+        # The same two fingers carry the chart along.
+        var between:Vector2=(touches[fingers[0]]+touches[fingers[1]])*.5
+        if phase!=ITEMS and not placing:
+            slide(between-pinch_middle)
+            focus-=Vector2(between.x-pinch_middle.x,(between.y-pinch_middle.y)/Relief.SE)*extent/maxf(1.,ui.size.y)
+            stay=2.6
+        pinch_middle=between
         return
-    if id!=active_drag:return
+    if id!=active_drag and not (gesture_split and phase==PLAY and key in ["","aim"]):return
     if phase==REEL and key=="scan":
         reel.seek=ui.scrub_frame(pos.x)
         return
@@ -1339,16 +1831,89 @@ func drag(pos:Vector2,id:int)->void:
         cabinet.spin=spin*31.
         cabinet.roll(spin)
     elif phase==PLAY and key in ["","radar","aim"]:
+        if observing():
+            if key=="radar":steer(pos,id,true)
+            else:
+                slide(motion)
+                stay=5.
+            return
         if record[24] or chooser:return
         if pos.distance_to(held_at[id][0])<5. and not tracked.has(id):return
         steer(pos,id,key=="radar")
     elif phase==VIEW:
-        pivot+=motion*(-extent/maxf(1.,get_viewport().get_visible_rect().size.y))
+        slide(motion)
+
+func slide(motion:Vector2)->void:
+    pivot-=Vector2(motion.x,motion.y/Relief.SE)*extent/maxf(1.,ui.size.y)
+
+# A long stroke halves its own detail instead of losing its end.
+func add_path_point(pt:Vector2)->void:
+    if draw_points.size()>=PATH_LIMIT:
+        var kept:Array[Vector2]=[]
+        for i in range(0,draw_points.size(),2):kept.append(draw_points[i])
+        draw_points=kept
+        draw_gap*=2.
+    draw_points.append(pt)
+
+# One rule for the hint under the finger and for the order on release.
+# The stroke must have gone out and come back: a short straight swipe also
+# ends near its first point, but it is a march and not a fence.
+func path_closed()->bool:
+    if draw_points.is_empty():return false
+    var tail:=int(draw_tip.distance_to(draw_points[-1])>=maxf(4.,extent*.02))
+    if draw_points.size()+tail<4:return false
+    var gap:=draw_tip.distance_to(draw_points[0])
+    var reach:=0.
+    for p in draw_points:reach=maxf(reach,p.distance_to(draw_points[0]))
+    return gap<=clampf(extent*.26,38.,115.) and gap<=reach*.62
+
+func march_points(points:Array[Vector2],limit:int)->Array[Vector2]:
+    if points.size()<=limit:return points
+    var out:Array[Vector2]=[]
+    for i in limit:out.append(points[roundi(float(i)*(points.size()-1)/(limit-1))])
+    return out
+
+func commit_draw_path(pos:Vector2,id:int)->void:
+    draw_tip=location(pos)
+    var closed:=path_closed()
+    if draw_points.is_empty() or draw_tip.distance_to(draw_points[-1])>=maxf(4.,extent*.02):
+        add_path_point(draw_tip)
+    elif draw_points.size()>1:draw_points[-1]=draw_tip
+    draw_points=march_points(draw_points,PATH_LIMIT_ONLINE if online else PATH_LIMIT)
+    if closed:
+        for idx in draw_points.size():
+            var flag:=0 if idx==0 else 2 if idx==draw_points.size()-1 else 1
+            var p:=draw_points[idx]
+            command(WAYPOINT_PATH,int(p.x),int(p.y),group+flag*4)
+        sound.cue("move")
+        say(local("画地为牢 · 阵地驻守 +20%防御 / 2倍回血","Fortified Guard · +20% DEF / 2x Heal"),2.)
+    elif draw_points.size()>=2:
+        for idx in draw_points.size():
+            var flag:=0 if idx==0 else 1
+            var p:=draw_points[idx]
+            command(WAYPOINT_PATH,int(p.x),int(p.y),group+flag*4)
+        sound.cue("move")
+        say(local("已绘制分队行军路线","March route plotted"),1.4)
+    else:
+        steer(pos,id,false)
+    if draw_points.size()>=2:
+        # Mark where this wing ends up: the last point, or inside the fence.
+        var goal:=draw_points[-1]
+        if closed:
+            goal=Vector2.ZERO
+            for p in draw_points:goal+=p/draw_points.size()
+        wing_aims[group]=goal
+        wing_stamps[group]=presentation
+    draw_mode=false
+    draw_points.clear()
+    if not online and record[64+row_offset]:trail=bridge.lane(group)
 
 func _input(event:InputEvent)->void:
     if not ready_to_steer or opening:return
     if event is InputEventScreenTouch:
-        if event.canceled:cancel_finger(event.index)
+        if event.canceled:
+            grabbed_by_phone()
+            cancel_finger(event.index)
         else:touch(event.position,event.index,event.pressed)
     elif event is InputEventScreenDrag:drag(event.position,event.index)
     elif event is InputEventMouseButton:

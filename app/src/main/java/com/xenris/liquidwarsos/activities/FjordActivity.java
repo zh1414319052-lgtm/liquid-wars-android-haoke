@@ -55,8 +55,31 @@ public final class FjordActivity extends LocalizedActivity implements GodotHost 
     private com.xenris.liquidwarsos.updates.MenuUpdateHost updates;
     private final AtomicBoolean wantsBack=new AtomicBoolean(false);
     private final AtomicBoolean lostFocus=new AtomicBoolean(false);
+    /** This process has already run the engine once and cannot do so again. */
+    private static boolean spent;
+    private boolean started;
+    private static final int LAST_CALL_MS=350;
+    /** The instrumented window shares the test runner process instead. */
+    private boolean ownProcess(){
+        try{
+            return (getPackageName()+":fjord").equals(
+                    getPackageManager().getActivityInfo(getComponentName(),0).processName);
+        }catch(android.content.pm.PackageManager.NameNotFoundException ignored){
+            // If we cannot establish isolation, never end an unknown process.
+            return false;
+        }
+    }
     @Override public void onCreate(Bundle saved){
         super.onCreate(null);
+        if(spent&&ownProcess()){
+            // Reopened while the last window is still closing.
+            startActivity(new android.content.Intent(this,ReopenActivity.class)
+                    .putExtra(ReopenActivity.PROCESS,android.os.Process.myPid()));
+            finish();
+            overridePendingTransition(0,0);
+            return;
+        }
+        spent=started=true;
         if(OFFICIAL){
             updates=new com.xenris.liquidwarsos.updates.MenuUpdateHost(this,true);
             updates.setBlocked(true);
@@ -143,18 +166,13 @@ public final class FjordActivity extends LocalizedActivity implements GodotHost 
         disconnectRoom();
         if(updates!=null)updates.close();
         super.onDestroy();
+        if(!started)return;
         NativeInterface.fjordStop();
         NativeInterface.uninit();
-        // A second Godot runtime needs a fresh process. The instrumented
-        // window shares the test runner process and must let it report first.
-        try {
-            String process=getPackageManager().getActivityInfo(getComponentName(),0).processName;
-            if((getPackageName()+":fjord").equals(process)){
-                android.os.Process.killProcess(android.os.Process.myPid());
-            }
-        } catch(android.content.pm.PackageManager.NameNotFoundException ignored) {
-            // If we cannot establish isolation, never kill an unknown process.
-        }
+        // A second Godot runtime needs a fresh process. Wait a moment first, so
+        // a window that is already on its way here can move to a new one.
+        if(ownProcess())new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                ()->android.os.Process.killProcess(android.os.Process.myPid()),LAST_CALL_MS);
     }
     public final class Link extends GodotPlugin {
         

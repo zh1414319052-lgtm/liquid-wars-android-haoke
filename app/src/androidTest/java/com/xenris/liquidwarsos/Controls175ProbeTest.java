@@ -21,7 +21,7 @@ public class Controls175ProbeTest {
    int[] initial=NativeInterface.itemSnapshot();int at=147+StaticBits.team*10,mx=initial[at+2],my=initial[at+3],ww=gl[0].camera.width,hh=gl[0].camera.height;byte[] floor=NativeInterface.modelTerrain();
    int[] dx={1,-1,0,0},dy={0,0,1,-1};int direction=0,best=-1;
    for(int d=0;d<4;d++){int clear=0;for(int step=1;step<=240;step++){int x=mx+dx[d]*step,y=my+dy[d]*step;if(x<1||x>=ww-1||y<1||y>=hh-1||floor[y*ww+x]!=0)break;clear++;}if(clear>best){best=clear;direction=d;}}
-   float dp=context().getResources().getDisplayMetrics().density;StickLayout l=new StickLayout(hb.width(),hb.height(),dp);float px=hb.left+l.leftX,py=hb.top+l.y;long down=SystemClock.uptimeMillis();
+   float dp=context().getResources().getDisplayMetrics().density;JoystickProbeGeometry l=JoystickProbeGeometry.read(scene,hb);float px=hb.left+l.leftX,py=hb.top+l.y;long down=SystemClock.uptimeMillis();
    touch(down,0,px,py);touch(down,2,px+dx[direction]*l.travel,py-dy[direction]*l.travel);
    double maxLead=0;int firstX=-1,firstY=-1;JSONArray trace=new JSONArray();long begin=SystemClock.uptimeMillis();int simBegin=initial[0];boolean pauseStable=false;
    for(int step=0;step<840;step++){
@@ -35,7 +35,7 @@ public class Controls175ProbeTest {
    }
    picture("controls175-"+map+"-paced.jpg");touch(down,1,px+dx[direction]*l.travel,py-dy[direction]*l.travel);short[][] released=targets(scene);SystemClock.sleep(130);Assert.assertArrayEquals("release retains point",released[0],targets(scene)[0]);
    int[] last=NativeInterface.itemSnapshot();int movement=dx[direction]*(last[at+2]-mx)+dy[direction]*(last[at+3]-my);Assert.assertTrue("real particles moved "+movement,movement>3);Assert.assertTrue("no ever-growing target lead "+maxLead,maxLead<=43);
-   long hand=SystemClock.uptimeMillis();touch(hand,0,hb.left+l.rightX,py);SystemClock.sleep(80);Assert.assertArrayEquals("switch hand no jump",released[0],targets(scene)[0]);touch(hand,1,hb.left+l.rightX,py);
+   long hand=SystemClock.uptimeMillis();touch(hand,0,hb.left+l.rightX,hb.top+l.rightY);SystemClock.sleep(80);Assert.assertArrayEquals("switch hand no jump",released[0],targets(scene)[0]);touch(hand,1,hb.left+l.rightX,hb.top+l.rightY);
    records.put(new JSONObject().put("map",map).put("initial_mass_x",mx).put("initial_mass_y",my).put("direction",new JSONArray().put(dx[direction]).put(dy[direction])).put("initial_clear_line_cells",best).put("simulated_ms",last[0]-simBegin).put("wall_ms",SystemClock.uptimeMillis()-begin).put("army_forward_cells",movement).put("max_forward_lead_cells",maxLead).put("paused_time_holds",pauseStable).put("trace",trace));
   }
   write("controls175-paced.json",new JSONObject().put("status","PASS").put("real_touch",true).put("real_core_7ms_steps",true).put("controlled_steps_not_normal_worker",true).put("maps",records).put("models",0));
@@ -44,7 +44,7 @@ public class Controls175ProbeTest {
   try(ActivityScenario<GameActivity> scene=ActivityScenario.launch(prepare(54,17554,400,false,false))){
    MyGLSurfaceView[] gl={null};ItemOverlay[] h={null};Rect hb=new Rect();scene.onActivity(a->{gl[0]=a.findViewById(R.id.mySurfaceView);h[0]=a.findViewById(R.id.item_overlay);h[0].getGlobalVisibleRect(hb);h[0].resetControl();});readyGL(gl[0],4);
    long started=SystemClock.uptimeMillis()+10000;while(NativeInterface.playTimeMillis()==0&&SystemClock.uptimeMillis()<started)SystemClock.sleep(25);Assert.assertTrue("opening countdown completed naturally",NativeInterface.playTimeMillis()>0);
-   int[] before=NativeInterface.itemSnapshot();int at=147+StaticBits.team*10,sign=before[at+2]<800?1:-1;float dp=context().getResources().getDisplayMetrics().density;StickLayout l=new StickLayout(hb.width(),hb.height(),dp);
+   int[] before=NativeInterface.itemSnapshot();int at=147+StaticBits.team*10,sign=before[at+2]<800?1:-1;float dp=context().getResources().getDisplayMetrics().density;JoystickProbeGeometry l=JoystickProbeGeometry.read(scene,hb);
    long down=SystemClock.uptimeMillis();touch(down,0,hb.left+l.leftX,hb.top+l.y);touch(down,2,hb.left+l.leftX+sign*l.travel,hb.top+l.y);
    JSONArray trace=new JSONArray();double maxLead=0;
    for(int k=0;k<30;k++){SystemClock.sleep(100);int[] snap=NativeInterface.itemSnapshot();short[][] xy=targets(scene);double lead=sign*(xy[0][0]-snap[at+2]);maxLead=Math.max(maxLead,lead);trace.put(new JSONArray().put(snap[0]).put(snap[at+2]).put(snap[at+3]).put(xy[0][0]).put(xy[1][0]).put(snap[at+9]));}

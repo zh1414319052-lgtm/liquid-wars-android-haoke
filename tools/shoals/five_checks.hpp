@@ -3,6 +3,7 @@
 // Intentional constants ensure changing the rule cannot change its oracle.
 #include "operations.hpp"
 #include "expedition.hpp"
+#include "modes_ext.hpp"
 static void classic_target(int id){
     assets.root="app/src/main/assets";
     auto game=std::make_unique<State>(0,id,2026,100);
@@ -23,9 +24,9 @@ static void classic_target(int id){
     check(!b.blackHoleActive()&&b.stock[0][2]==2,"2D: miss used a charge");
     place(x,y,0);place(x,y,0);
     check(b.blackHoleActive()&&b.stock[0][2]==1&&b.holeX==x&&b.holeY==y&&b.last.x==x&&b.last.y==y,"2D: placed at wrong point");
-    check(b.holeUntil-b.holeStart==5000,"2D: vortex duration");
-    for(int i=0;i<714;i++)b.begin(s);
-    check(b.blackHoleActive()&&b.elapsed==4998,"2D: vortex ended early");
+    check(b.holeUntil-b.holeStart==8000,"2D: vortex duration");
+    for(int i=0;i<1142;i++)b.begin(s);
+    check(b.blackHoleActive()&&b.elapsed==7994,"2D: vortex ended early");
     b.begin(s);
     check(!b.blackHoleActive()&&!b.holeX&&!b.holeY,"2D: vortex left behind");
     std::cout<<"Classic scene "<<id<<" placement + time OK\n";
@@ -65,9 +66,9 @@ static void check_legacy_modes(){
         check(!b.blackHoleActive()&&b.stock[0][2]==2,"Invalid charge consumed");
         check(e.command(s,0,4,102,3,x,y)==Expedition::OK,"Targeted command");
         check(e.command(s,0,4,102,3,x,y)==Expedition::STALE,"Duplicate charge");
-        check(b.blackHoleActive()&&b.stock[0][2]==1&&b.holeX==x&&b.holeY==y&&b.holeUntil-b.holeStart==5000,"Wrong point or duration");
-        for(int i=0;i<714;i++)b.begin(s);
-        check(b.blackHoleActive()&&b.elapsed==4998,"Early expiry");
+        check(b.blackHoleActive()&&b.stock[0][2]==1&&b.holeX==x&&b.holeY==y&&b.holeUntil-b.holeStart==8000,"Wrong point or duration");
+        for(int i=0;i<1142;i++)b.begin(s);
+        check(b.blackHoleActive()&&b.elapsed==7994,"Early expiry");
         b.begin(s);
         check(!b.blackHoleActive()&&!b.holeX&&!b.holeY,"Late expiry");
         check(e.command(s,0,5,Expedition::BLACK_HOLE,3,0,0)==Expedition::OK&&b.holeX==s.map->width/2&&b.holeY==s.map->height/2,"Old computer orders");
@@ -106,7 +107,74 @@ static void run_five(int id){
         b.begin(s);
         check(b.elapsed==now+5005&&!live(),"long"+item);
         if(n==20||n==21)check(b.ready[0][n-20]==now+(n==20?30000:8000),"cooldown"+item);
-        if(n==20||n==2)check(b.immunity[1]==now+10000,"thaw grace"+item);
+        if(n==20||n==2)check(b.immunity[1]==now+13000,"thaw grace"+item);
+    }
+    // v2.19 verification: 3-stage freeze + break-ice + 8s resistance, balanced pool, endgame fair,
+    // Draw-Guard, formations, tactical modes (King/Gene/Fog/Storm/Ally/Conquest), and Master AI.
+    {
+        // 1) Staged Freeze Rework (0.8s warning -> 2.5s solid w/ struggle break -> chill -> 8s resist)
+        S f(bytes.data(),2,1,9219,10,false);
+        auto& s=*f.game;auto& b=*s.items;b.nextWave=INT_MAX;
+        for(auto& a:f.army)a.pilot=false;
+        f.advance(2);
+        b.freezeEnemies(s,0,I::FREEZE_MS);
+        check(b.freezePhase(1)==1&&b.freezeSpeedPercent(1)==75,"v219 freeze warning phase"+why);
+        check(f.facts(1)[601]==1,"v219 facts freeze warning"+why);
+        f.advance(120); // +840ms -> inside solid phase
+        check(b.freezePhase(1)==2&&b.freezeSpeedPercent(1)==0,"v219 freeze solid phase"+why);
+        int remBefore=b.freezeSolidRemain(1);
+        check(f.act(S::STRUGGLE_ICE,0,0,0,1)>0&&b.freezeBrokenMs[1]==I::FREEZE_BREAK_STEP_MS,"v219 struggle break ice"+why);
+        check(b.freezeSolidRemain(1)==remBefore-I::FREEZE_BREAK_STEP_MS,"v219 struggle shaved solid time"+why);
+        // Repeat struggles with cooldown gaps up to cap 1000ms
+        for(int k=0;k<4;k++){f.advance(34);f.act(S::STRUGGLE_ICE,0,0,0,1);}
+        check(b.freezeBrokenMs[1]==I::FREEZE_BREAK_CAP_MS,"v219 struggle cap 1000ms"+why);
+        f.advance(140); // solid should now have transitioned to chill (phase 3, 42% speed)
+        check(b.freezePhase(1)==3&&b.freezeSpeedPercent(1)==42,"v219 freeze chill phase"+why);
+        verify(f);
+    }
+    {
+        // 2) Balanced Item Pool (opts=4 -> start=4010)
+        S f(bytes.data(),3,1,9220,4010,false);
+        auto& s=*f.game;auto& b=*s.items;
+        check(f.balancedItems&&(f.modesFlags&ModesExt::FLAG_BALANCED_ITEMS),"v219 balanced flag"+why);
+        for(int w=0;w<12;w++){
+            for(auto& p:b.pickups)p=I::Pickup{};
+            b.elapsed=15000+w*12000;
+            b.nextWave=b.elapsed;
+            b.begin(s);
+            for(const auto& p:b.pickups){
+                if(p.kind<0)continue;
+                check(p.kind!=I::RESET&&p.kind!=I::DEATH&&p.kind!=I::FREEZE&&p.kind!=I::ACTIVE_EVAPORATE,
+                      "v219 banned item in balanced pool"+why);
+            }
+        }
+        verify(f);
+    }
+    {
+        // 3) Draw-Guard ("画地为牢") + Quick Formations + Tactical Modes (King+Gene+Storm+Ally+Conquest) + Master AI
+        // opts = 8(king)+16(gene)+64(storm)+128(ally)+512(conquest) = 728 -> start = 728010
+        S f(bytes.data(),4,3,9221,728010,false);
+        auto& s=*f.game;
+        check(f.level==3&&f.kingMode&&f.geneMode&&f.stormMode&&f.allyMode&&f.conquestMode,"v219 mode flags"+why);
+        check(s.allied(0,1)&&s.allied(2,3)&&!s.allied(0,2),"v219 2v2 alliances"+why);
+        check(s.modes&&s.modes->findKing(s,0)!=nullptr,"v219 king spawned"+why);
+        check(f.act(S::CHOOSE_GENE,ModesExt::GENE_SIPHON,0,0,0)>0&&s.modes->genes[0]==ModesExt::GENE_SIPHON,"v219 gene choice"+why);
+        check(f.act(S::FORMATION,2,0,0,0)>0&&f.army[0].groups==3,"v219 concave 3-wing formation"+why);
+        check(f.act(S::WAYPOINT_PATH,f.W/2-80,f.H/2-60,0,0)>0&&f.act(S::WAYPOINT_PATH,f.W/2+20,f.H/2-60,4,0)>0&&f.act(S::WAYPOINT_PATH,f.W/2-40,f.H/2,8,0)>0,"v219 draw-guard loop"+why);
+        check(f.army[0].unit[0].fortified&&f.facts()[629]!=0&&f.facts()[758]>0,"v219 fortified state in facts"+why);
+        f.advance(200);
+        auto v=f.facts();
+        check(v.size()==size_t(v[63]+2*v[18])&&v[615]>0&&v[632]==S::CONQUEST_TARGET&&v[826]==v[827],"v219 facts layout intact"+why);
+        verify(f);
+    }
+    {
+        // 4) Fog of War hides distant enemy drops cleanly
+        S f(bytes.data(),2,3,9222,32010,false);
+        check(f.fogMode,"v219 fog flag"+why);
+        f.advance(20);
+        auto v=f.facts(0);
+        check(v.size()==size_t(v[63]+2*v[18])&&v[18]<f.count(0)+f.count(1),"v219 fog conceals distant rival"+why);
+        verify(f);
     }
     {
         S f(bytes.data(),3,1,448,10,true);
@@ -128,11 +196,11 @@ static void run_five(int id){
         f.advance(2);
         const auto dest=f.chart(f.dock[1].pos);
         const auto point=f.physical(dest);
-        check(S::dist(dest,{600,360})>10000,"remote target required"+why);
+        check(S::dist(dest,{f.W/2,f.H/2})>10000,"remote target required"+why);
         auto aim=[&](int k){return f.act(k,dest.x,dest.y);};
         b.stock[0][2]=2;
-        check(f.act(S::PLACE_HOLE,-1,-1)<0&&f.act(S::PLACE_HOLE,1200,360)<0
-            &&f.act(S::PLACE_HOLE,0,0)<0&&f.act(S::PLACE_HOLE,600,720)<0,"accepted miss"+why);
+        check(f.act(S::PLACE_HOLE,-1,-1)<0&&f.act(S::PLACE_HOLE,f.W,f.H/2)<0
+            &&f.act(S::PLACE_HOLE,0,0)<0&&f.act(S::PLACE_HOLE,f.W/2,f.H)<0,"accepted miss"+why);
         check(aim(S::PROBE_HOLE)==1&&!b.blackHoleActive()&&b.stock[0][2]==2,"probe consumed charge"+why);
         auto& q=b.pickups[0];q.kind=I::QUARRY;q.x=point.x;q.y=point.y;
         check(aim(S::PROBE_HOLE)<0&&aim(S::PLACE_HOLE)<0&&!b.blackHoleActive()&&b.stock[0][2]==2,"occupied while aiming"+why);
@@ -143,7 +211,7 @@ static void run_five(int id){
         check(aim(S::PLACE_HOLE)>0&&aim(S::PLACE_HOLE)<0&&b.stock[0][2]==1&&f.army[0].use[2]==1,"charge accounting"+why);
         check(b.holeX==point.x&&b.holeY==point.y&&b.last.x==point.x&&b.last.y==point.y,"displaced centre"+why);
         auto view=f.facts(2);
-        check(view[29]==5000&&view[32]==1500&&view[598]==dest.x&&view[599]==dest.y,"radar point"+why);
+        check(view[29]==8000&&view[32]==1500&&view[598]==dest.x&&view[599]==dest.y,"radar point"+why);
         check(b.pulling(0)&&b.pulling(1)&&b.pulling(2),"sides"+why);
         b.stock[0][1]=1;
         check(f.act(S::ACTIVE,1)>0&&!b.pulling(0)&&b.pulling(2),"escape"+why);
@@ -154,11 +222,31 @@ static void run_five(int id){
         b.begin(s);
         check(b.pull(s,**it)&&b.holeAbsorbed==1,"no suction at remote core"+why);
         s.dots.erase(it);
-        for(int i=215;i<714;i++)b.begin(s);
-        check(b.blackHoleActive()&&b.holeUntil-b.elapsed==2,"vortex ended early"+why);
+        for(int i=215;i<1142;i++)b.begin(s);
+        check(b.blackHoleActive()&&b.holeUntil-b.elapsed==6,"vortex ended early"+why);
         b.begin(s);view=f.facts();
         check(!b.blackHoleActive()&&!view[598]&&!view[599]&&!b.holeExempt[0],"stale well"+why);
         verify(f);
     }
-    std::cout<<"16 timed pickups, three powers, gear and targeted vortex OK on "<<id<<"\n";
+    {
+        // 5) Classic-style 10-finger simultaneous balanced splitting!
+        S f(bytes.data(),2,1,9223,0,false);
+        for(auto& a:f.army)a.pilot=false;
+        for(int fi=0;fi<10;fi++){
+            int fx=160+fi*95,fy=180+(fi%2)*320;
+            check(f.act(S::FINGER_TOUCH,fx,fy,16|fi,0)>0,"v219 10-finger touch down"+why);
+        }
+        auto v=f.facts(0);
+        check(v[640]==1023&&v[641]==10,"v219 10-finger mask & count"+why);
+        int perSlot[10]={};
+        for(const Dot* d:f.game->dots)if(d->team==0&&d->fingerSlot>=0&&d->fingerSlot<10)perSlot[d->fingerSlot]++;
+        for(int fi=0;fi<10;fi++)check(perSlot[fi]==f.count(0)/10,"v219 10-finger exact equal partition"+why);
+        f.advance(40);
+        // Lift fingers 9..1, leaving only finger 0 -> cleans up multi-finger back to unified army
+        for(int fi=9;fi>=1;fi--)check(f.act(S::FINGER_TOUCH,0,0,fi,0)>0,"v219 10-finger lift"+why);
+        check(f.facts(0)[641]==1,"v219 single finger remaining"+why);
+        check(f.act(S::FINGER_TOUCH,0,0,0,0)>0&&f.facts(0)[641]==0,"v219 all fingers lifted"+why);
+        verify(f);
+    }
+    std::cout<<"16 timed pickups, three powers, gear, 10-finger split and targeted vortex OK on "<<id<<"\n";
 }

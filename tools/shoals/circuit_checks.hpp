@@ -84,32 +84,57 @@ void run_wells(int id){
             s.field[spot.x][spot.y]=d;
             s.players[team].score++;
         };
+        // The first charts have an open centre. On a wide one look for level
+        // ground beside the heart. A cell is as large there as on a first chart.
         auto mid=S::Pt{f.w/2,f.h/2};
+        int side=1;
+        const bool wide=f.W>S::BASE_W;
+        const auto px=[&](int n){return wide?n*side:n;};
+        if(wide){
+            // Level ground first, then a lane with a ramp in it.
+            int best=INT_MAX;
+            for(int pass=0;pass<3&&best==INT_MAX;pass++)
+            for(int y=20;y<f.h-20;y+=5)for(int x=20;x<f.w-20;x+=5)for(int q:{1,-1}){
+                const int rank=S::dist({x,y},f.featuresAt[0].pos);if(rank>=best)continue;
+                bool open=true;const int level=f.height({x,y});
+                for(int v=-6;v<=6&&open;v+=2)for(int u=-86;u<=110&&open;u++){
+                    const S::Pt at{x+u*q,y+v};
+                    open=at.x>2&&at.x<f.w-2&&at.y>2&&at.y<f.h-2&&f.safe(at)&&std::abs(f.height(at)-level)<9+36*pass;
+                }
+                if(open){best=rank;mid={x,y};side=q;}
+            }
+            check(best<INT_MAX,"no level ground for a well");
+        }
+        const auto eye=f.chart(mid);
+        const auto go=[&](int n){return wide?eye.x+side*std::min(236,n-600):n;};
         for(int k=-3;k<=3;k++){
             for(int j=0;j<5;++j){
-                mk({mid.x+(test==0?0:test==1?27:74)+j,mid.y+k},0);
-                mk({mid.x-77-j,mid.y+k},1);
+                mk({mid.x+px(test==0?0:test==1?27:74)+j*side,mid.y+k},0);
+                mk({mid.x-px(77)-j*side,mid.y+k},1);
             }
         }
         f.advance(10);
         f.act(S::DEMO,1);
-        f.act(S::ORDER,test==0?600:test==1?669:test==2?1020:738,360);
-        f.act(S::ORDER,156,360,0,1);
-        check(f.act(S::ACTIVE,2)>0,"vortex cast");
+        f.act(S::ORDER,go(test==0?600:test==1?669:test==2?1020:738),eye.y);
+        f.act(S::ORDER,wide?eye.x-side*190:156,eye.y,0,1);
+        check((wide?f.act(S::PLACE_HOLE,eye.x,eye.y):f.act(S::ACTIVE,2))>0,"vortex cast");
         f.advance(210);
         check(f.count(0)==35&&f.count(1)==35&&bag.holeAbsorbed==0,"warning damages mass");
         f.advance(34);
-        if(test!=3)f.act(S::ORDER,1030,360);
+        if(test!=3)f.act(S::ORDER,go(1030),eye.y);
         if(test==1){check(f.act(S::ACTIVE,1)>0,"cleanse");check(!bag.pulling(0)&&bag.pulling(1),"other force escaped");}
         f.advance(470);verify(f);
-        check(bag.blackHoleActive(),"vortex ended before 5s");
-        std::cout<<test<<" after 4998ms "<<f.count(0)<<" / "<<f.count(1)<<" absorbed "<<bag.holeAbsorbed<<" centre "<<f.chart(f.army[0].center).x<<std::endl;
+        check(bag.blackHoleActive(),"vortex ended early");
+        std::cout<<test<<" after 4998ms "<<f.count(0)<<" / "<<f.count(1)<<" absorbed "<<bag.holeAbsorbed<<" centre "<<f.chart(f.army[0].center).x<<" cell "<<f.army[0].center.x<<" of "<<f.w<<" from "<<mid.x<<" mark "<<px(74)<<std::endl;
         if(test==0)check(f.count(0)<10,"core released pinned mass");
         if(test==1||test==2)check(f.count(0)==35,"outside escape lost mass");
-        if(test==2)check(f.army[0].center.x>mid.x+74,"outer band unsteerable");
-        if(test==3)check(f.army[0].center.x<mid.x+74,"no inward pull");
+        if(test==2)check((f.army[0].center.x-mid.x)*side>px(74)*side,"outer band unsteerable");
+        if(test==3)check((f.army[0].center.x-mid.x)*side<px(74)*side,"no inward pull");
+        // Cast on step 10 of the round, 714 steps ago. It lasts 1,143 steps.
+        f.advance(428);
+        check(bag.blackHoleActive(),"vortex ended before 8s");
         f.advance(1);
-        check(!bag.blackHoleActive(),"vortex exceeded 5s");
+        check(!bag.blackHoleActive(),"vortex exceeded 8s");
         f.advance(763);
         check(!bag.blackHoleActive()&&!bag.pulling(1),"well timer");
         verify(f);

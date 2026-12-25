@@ -5,6 +5,7 @@ extends Node3D
 const Vault=preload("res://shoals/vault.gd")
 const Bay=preload("res://shoals/seabed.gd")
 const Waters=preload("res://shoals/waters.gd")
+const Relief=preload("res://shoals/relief.gd")
 const SIGIL=preload("res://shoals/circle.gdshader")
 var halos:Array[MeshInstance3D]=[]
 var shades:Array[ShaderMaterial]=[]
@@ -86,7 +87,8 @@ func tick(s:PackedInt32Array,t:float,camera:Camera3D,quiet:bool,survey:bool,sett
         var hp:=clampf(s[k+3]/1200.,0.,1.)
         var chewed:=1.-hp
         var tip:=Vector2(s[k],s[k+1]) if native else Vector2(s[k+1],s[k+2])
-        var ground:=Vector3(tip.x,1.78,tip.y)
+        var floor_y:=Relief.at(tip.x,tip.y)
+        var ground:=Vector3(tip.x,1.78+floor_y,tip.y)
         if active[i]!=kind or centers[i].distance_squared_to(ground)>1.:
             active[i]=kind
             centers[i]=ground
@@ -101,9 +103,9 @@ func tick(s:PackedInt32Array,t:float,camera:Camera3D,quiet:bool,survey:bool,sett
         var d:=(.71+.29*sqrt(hp))*pop
         var radius:=(19.8 if native else 15.4)*zoom
         h.position=ground
-        h.scale=Vector3.ONE*radius
+        h.basis=Relief.lie(tip.x,tip.y).scaled(Vector3.ONE*radius)
         var up:=1.42+cos(local_time)*bob*1.8
-        var hover:=Vector3(tip.x,16.7+up*1.7+7.*chewed,tip.y)
+        var hover:=Vector3(tip.x,floor_y+16.7+up*1.7+7.*chewed,tip.y)
         if native:
             var neutral:Transform3D=chart.rest["Charm%d"%(i-6)]
             body.basis=neutral.basis.rotated(Vector3.UP,(.105*sin(local_time) if chart.index==50 else .21*sin(local_time))*bob).scaled(Vector3.ONE*(.97+.12*zoom)*d)
@@ -134,8 +136,8 @@ func tick(s:PackedInt32Array,t:float,camera:Camera3D,quiet:bool,survey:bool,sett
             elif s[47] in [4,11]:swatch=Vector3(.74,.92,.22)
             else:swatch=Vector3(1.,.27,.12)
         if owner!=-1:swatch=waters.hues[owner]
-        p.position=Vector3(s[k],.92,s[k+1])
-        p.scale=Vector3.ONE*float(chart.row.radius)
+        p.position=Vector3(s[k],.92+Relief.at(s[k],s[k+1]),s[k+1])
+        p.basis=Relief.lie(s[k],s[k+1],30.).scaled(Vector3.ONE*float(chart.row.radius))
         m.set_shader_parameter("opacity",1. if phase!=0 else .69)
         m.set_shader_parameter("clock",t)
         m.set_shader_parameter("quiet",1.-bob)

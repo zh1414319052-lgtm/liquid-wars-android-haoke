@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 export ANDROID_ADB_SERVER_PORT="${FJORD_STUDIO_ADB_PORT:-5149}"
 EDITOR_BIN="${FJORD_GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
-dest="${FJORD_PREVIEW:-$PWD/build/ClassicsStudio}"
+dest="${FJORD_PREVIEW:-$PWD/build/WideStudio}"
 if [ ! -x "$EDITOR_BIN" ];then echo "Set FJORD_GODOT to a Godot 4.7 or 4.8 executable.";exit 2;fi
 if [ -e "$dest" ] && [ ! -f "$dest/.fjord-preview" ];then
  echo "Select a new FJORD_PREVIEW directory. This one contains unrelated files.";exit 2
@@ -12,7 +12,8 @@ fi
 bash tools/fjord/build-native.sh --desktop
 mkdir -p "$dest/preview"
 touch "$dest/.fjord-preview"
-rsync -a --exclude=.godot/ --exclude=export_presets.cfg --exclude='*.tmp' --exclude=.DS_Store app/fjord/ "$dest/"
+# Blender's full pictures stay out: the game reads the packed fields.
+rsync -a --exclude=.godot/ --exclude=export_presets.cfg --exclude='*.tmp' --exclude=.DS_Store --exclude='bay*.glb*' --exclude='earth*' --exclude='height*' --exclude='tier*' --exclude='tokens/' app/fjord/ "$dest/"
 cp tools/fjord/preview/*.gd "$dest/preview/"
 cp app/src/main/assets/shoals/bay??.bin "$dest/preview/"
 cp build/fjord/editor "$dest/preview/fjord-core"
@@ -30,20 +31,27 @@ echo "Ready to import $dest/project.godot"
 case "${1:-}" in
  --prepare) ;;
  --check|--check-all)
-    trace="$(mktemp -t fjord-check)"
-    trap 'rm -f "$trace"' EXIT
-    "$EDITOR_BIN" --headless --audio-driver Dummy --path "$dest" --script res://preview/check.gd -- --fjord-test 2>&1 | tee "$trace"
-    if grep -iE 'ERROR:|WARNING:|SCRIPT ERROR' "$trace" || ! grep -q 'Fjord preview · OK' "$trace";then exit 1;fi
+    logs="$(mktemp -d -t fjord-check)"
+    trap 'rm -rf "$logs"' EXIT
+    # One name, the line that proves a complete run, then any options.
+    probe() {
+        local name="$1" proof="$2";shift 2
+        "$EDITOR_BIN" --headless --audio-driver Dummy --path "$dest" --script "res://preview/$name.gd" -- --fjord-test "$@" >"$logs/$name.txt" 2>&1 || true
+        if grep -qiE 'ERROR:|WARNING:|SCRIPT ERROR' "$logs/$name.txt" || ! grep -qE "$proof" "$logs/$name.txt";then
+            echo "FAILED $name";tail -25 "$logs/$name.txt";touch "$logs/failed"
+        else echo "PASS $name · $(grep -E "$proof" "$logs/$name.txt"|tail -1)";fi
+    }
+    probe check 'Fjord preview · OK' &
     if [ "$1" = "--check-all" ];then
-        "$EDITOR_BIN" --headless --audio-driver Dummy --path "$dest" --script res://preview/loop.gd -- --fjord-test 2>&1 | tee "$trace"
-        if grep -iE 'ERROR:|WARNING:|SCRIPT ERROR' "$trace" || ! grep -q 'Classic • all' "$trace";then exit 1;fi
-        "$EDITOR_BIN" --headless --audio-driver Dummy --path "$dest" --script res://preview/control_check.gd -- --fjord-test 2>&1 | tee "$trace"
-        if grep -iE 'ERROR:|WARNING:|SCRIPT ERROR' "$trace" || ! grep -q 'Controls · .* issues 0$' "$trace";then exit 1;fi
-        "$EDITOR_BIN" --headless --audio-driver Dummy --path "$dest" --script res://preview/placement_check.gd -- --fjord-test 2>&1 | tee "$trace"
-        if grep -iE 'ERROR:|WARNING:|SCRIPT ERROR' "$trace" || ! grep -q 'Placement · .* errors 0$' "$trace";then exit 1;fi
-        "$EDITOR_BIN" --headless --audio-driver Dummy --path "$dest" --script res://preview/glimpse_check.gd -- --fjord-test --extended 2>&1 | tee "$trace"
-        if grep -iE 'ERROR:|WARNING:|SCRIPT ERROR' "$trace" || ! grep -q 'Close-ups · 20 tested, .* errors 0$' "$trace";then exit 1;fi
+        probe placement_check 'Placement · .* errors 0$' &
+        probe detail_check 'Details · .* errors 0$' &
+        wait
+        probe control_check 'Controls · .* issues 0$' &
+        probe glimpse_check 'Close-ups · 20 tested, .* errors 0$' --extended &
+        probe loop 'Classic • all' &
     fi
+    wait
+    [ ! -e "$logs/failed" ]
     ;;
  --play) exec "$EDITOR_BIN" --path "$dest" ;;
  *) exec "$EDITOR_BIN" --editor --path "$dest" ;;

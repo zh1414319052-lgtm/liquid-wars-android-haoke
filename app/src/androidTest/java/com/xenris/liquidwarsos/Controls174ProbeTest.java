@@ -17,13 +17,13 @@ public class Controls174ProbeTest {
   JSONArray rows=new JSONArray();for(int map:new int[]{54,1})try(ActivityScenario<GameActivity> scene=ActivityScenario.launch(prepare(map,17354,400,true,false))){
    frozen(scene);MyGLSurfaceView[] gl={null};ItemOverlay[] h={null};Rect b=new Rect(),hb=new Rect();
    scene.onActivity(a->{gl[0]=a.findViewById(R.id.mySurfaceView);h[0]=a.findViewById(R.id.item_overlay);gl[0].getGlobalVisibleRect(b);h[0].getGlobalVisibleRect(hb);gl[0].camera.focus(map==54?800:400,map==54?480:240);});readyGL(gl[0],map==54?4:0);
-   float dp=context().getResources().getDisplayMetrics().density;StickLayout l=new StickLayout(hb.width(),hb.height(),dp);Assert.assertEquals(64*dp,l.radius,.01f);long hash=NativeInterface.stateHash();
+   float dp=context().getResources().getDisplayMetrics().density;JoystickProbeGeometry l=JoystickProbeGeometry.read(scene,hb);Assert.assertEquals(Math.min(JoystickPlacement.RADIUS_DP*dp,hb.height()*.29f)*l.scale,l.radius,.01f);long hash=NativeInterface.stateHash();
    tap(b.left+b.width()*.5f,b.top+b.height()*.45f);SystemClock.sleep(150);short[][] base=targets(scene);
    long down=SystemClock.uptimeMillis();touch(down,0,hb.left+l.leftX,hb.top+l.y);SystemClock.sleep(80);Assert.assertArrayEquals("grabbing never jumps",base[0],targets(scene)[0]);
    touch(down,2,hb.left+l.leftX+l.travel,hb.top+l.y);SystemClock.sleep(530);touch(down,1,hb.left+l.leftX+l.travel,hb.top+l.y);short[][] full=targets(scene);
    int fullDelta=full[0][0]-base[0][0];Assert.assertTrue("moves beyond former 88-cell tether: "+fullDelta,fullDelta>100);Assert.assertEquals("no vertical drift",base[1][0],full[1][0]);SystemClock.sleep(140);Assert.assertArrayEquals(full[0],targets(scene)[0]);
-   long next=SystemClock.uptimeMillis();touch(next,0,hb.left+l.rightX,hb.top+l.y);SystemClock.sleep(60);Assert.assertArrayEquals("switch hands retains target",full[0],targets(scene)[0]);
-   touch(next,2,hb.left+l.rightX,hb.top+l.y-l.travel*.25f);SystemClock.sleep(470);picture("controls174-"+map+"-fine-stick.jpg");touch(next,1,hb.left+l.rightX,hb.top+l.y-l.travel*.25f);short[][] fine=targets(scene);
+   long next=SystemClock.uptimeMillis();touch(next,0,hb.left+l.rightX,hb.top+l.rightY);SystemClock.sleep(60);Assert.assertArrayEquals("switch hands retains target",full[0],targets(scene)[0]);
+   touch(next,2,hb.left+l.rightX,hb.top+l.rightY-l.travel*.25f);SystemClock.sleep(470);picture("controls174-"+map+"-fine-stick.jpg");touch(next,1,hb.left+l.rightX,hb.top+l.rightY-l.travel*.25f);short[][] fine=targets(scene);
    int fineDelta=fine[1][0]-full[1][0];Assert.assertEquals("vertical stick no x drift",full[0][0],fine[0][0]);Assert.assertTrue("fine push slower: "+fineDelta,fineDelta>=3&&fineDelta<30);
    SystemClock.sleep(100);Assert.assertArrayEquals(fine[1],targets(scene)[1]);Assert.assertEquals(hash,NativeInterface.stateHash());
    long frames=gl[0].framesDrawn();scene.onActivity(a->{gl[0].onPause();gl[0].onResume();});long deadline=SystemClock.uptimeMillis()+7000;while(gl[0].framesDrawn()<=frames&&SystemClock.uptimeMillis()<deadline)SystemClock.sleep(25);Assert.assertTrue("EGL must present a new render",gl[0].framesDrawn()>frames);readyGL(gl[0],map==54?4:0);Assert.assertArrayEquals(fine[0],targets(scene)[0]);picture("controls174-"+map+"-larger-sticks.jpg");

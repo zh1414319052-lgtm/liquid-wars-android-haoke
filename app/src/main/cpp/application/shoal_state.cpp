@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "state.hpp"
+#include "modes_ext.hpp"
 #include <climits>
 Map::Map(int w,int h,const uint8_t* packed)
     :imageMapData(nullptr),imageMapWidth(w),imageMapHeight(h),imageMapWidthRatio(1),imageMapHeightRatio(1),
@@ -17,4 +18,5 @@ State::State(int seed,Map* arena,int count,LocalFlow* flow,int sides)
     items->enabled=false;
     items->nextWave=INT_MAX;
     operations=new Operations(*this);
+    modes=new ModesExt(seed);
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shoal.hpp"
+#include "modes_ext.hpp"
 #include "move.hpp"
 #include "combat.hpp"
 #include "expedition.hpp"
@@ -23,7 +24,12 @@ bool Shoal::valid(const uint8_t* bytes,int length){
     if(!bytes||length<HEADER||std::memcmp(bytes,"SHL1",4))return false;
     int32_t v[128];std::memcpy(v,bytes,HEADER);
     const int w=v[1],h=v[2];
-    if(w<1600||w>3200||w%40||h!=w*3/5||length!=HEADER+w*h/4)return false;
+    // Zero keeps the first 1200 x 720 charts readable.
+    const int W=v[116]?v[116]:BASE_W,H=v[117]?v[117]:BASE_H;
+    if(W<BASE_W||W>4000||H<BASE_H||H>2400||W%40||H%40||W*H>2800000)return false;
+    if(w<1200||w>4000||w%8||h%8||h!=int(int64_t(w)*H/W))return false;
+    if(v[118]<0||v[118]>1||(v[118]&&!v[116]))return false;
+    if(length!=HEADER+w*h/4+(v[118]?W/8*(H/8):0))return false;
     if(v[3]<1||v[3]>50||v[4]<0||v[4]>9||v[5]<0||v[5]>17||v[6]<0||v[6]>15)return false;
     if(v[7]<7000||v[7]>30000||v[8]<700||v[8]>5000||v[9]<800||v[9]>12500||v[8]+v[9]>=v[7])return false;
     if(v[10]!=Items::EFFECT_MS||v[11]<28||v[11]>154||v[16]<10||v[16]>500)return false;
@@ -36,10 +42,10 @@ bool Shoal::valid(const uint8_t* bytes,int length){
     };
     for(int x=0;x<w;x++)if(!wall(x,0)||!wall(x,h-1))return false;
     for(int y=0;y<h;y++)if(!wall(0,y)||!wall(w-1,y))return false;
-    if(v[20]!=W/2||v[21]!=H/2)return false;
+    if(!v[116]&&(v[20]!=W/2||v[21]!=H/2))return false;
     for(int k=20;k<116;k+=2){
         if(v[k]<2||v[k]>=W-2||v[k+1]<2||v[k+1]>=H-2)return false;
-        const int x=(v[k]*w+600)/1200,y=(v[k+1]*w+600)/1200;
+        const int x=(v[k]*w+W/2)/W,y=(v[k+1]*w+W/2)/W;
         if(wall(x,y)!=(k==34))return false;
         // Each formation owns a sufficiently large, completely disjoint inner disc.
         if(k>=36&&k<76){
@@ -56,34 +62,71 @@ bool Shoal::valid(const uint8_t* bytes,int length){
 }
 
 Shoal::Shoal(const uint8_t* bytes,int total,int difficulty,int setup,int start,bool lab):
-    teams(clip(total,2,TEAMS)),level(clip(difficulty,0,2)),seed(setup),seat(clip(start%10,0,teams-1)),practice(lab){
+    teams(clip(total,2,TEAMS)),level(clip(difficulty,0,3)),seed(setup),seat(clip(start%10,0,teams-1)),practice(lab){
     int32_t v[128];std::memcpy(v,bytes,HEADER);
+    survey(v[116]?v[116]:BASE_W,v[117]?v[117]:BASE_H);
     w=v[1];h=v[2];number=v[3];weather=v[5];relic=v[6];period=v[7];
     warn=v[8];life=v[9];span=v[10];radius=v[11];power=v[16];key=v[17];
-    // The default matches the two featured legacy maps, 1,000 liquid
-    // particles per seat for two minutes. Options remain local to this round.
+    // 1,000 liquid particles per seat for three minutes: the charts are three
+    // times the area of the first ones. Options remain local to this round.
     constexpr int troop[]={1000,100,200,400,800,1500,2000,3000,4500};
-    constexpr int length[]={120,30,60,180,300,600,0};
+    constexpr int length[]={180,30,60,120,300,600,0};
     amount=troop[clip(start/10%10,0,8)];
     int seconds=length[clip(start/100%10,0,6)];
     limit=practice||!seconds?INT_MAX:seconds*1000;
-    features=practice||!(start/1000&1);
+    startOpts=practice?0:(start/1000);
+    features=practice||!(startOpts&1);
     gearEnabled=features;
-    normalItems=practice||!(start/1000&2);
+    normalItems=practice||!(startOpts&2);
+    balancedItems=!practice&&normalItems&&((startOpts&4)!=0);
+    kingMode=!practice&&((startOpts&8)!=0);
+    geneMode=!practice&&((startOpts&16)!=0);
+    fogMode=!practice&&((startOpts&32)!=0);
+    stormMode=!practice&&((startOpts&64)!=0);
+    allyMode=!practice&&teams>=3&&((startOpts&128)!=0);
+    spectateMode=!practice&&((startOpts&256)!=0);
+    conquestMode=!practice&&((startOpts&512)!=0);
+    modesFlags=0;
+    if(!normalItems)modesFlags|=ModesExt::FLAG_NO_ITEMS;
+    else if(balancedItems)modesFlags|=ModesExt::FLAG_BALANCED_ITEMS;
+    if(kingMode)modesFlags|=ModesExt::FLAG_KING;
+    if(geneMode)modesFlags|=ModesExt::FLAG_GENE;
+    if(fogMode)modesFlags|=ModesExt::FLAG_FOG;
+    if(stormMode)modesFlags|=ModesExt::FLAG_TERRAIN_STORM;
+    if(!practice)modesFlags|=ModesExt::FLAG_ENDGAME_FAIR;
     // Keep the entire route and all islands even in two-colour matches.
     // Cell density scales deterministically with mass, avoiding both a
     // pinprick default army and saturation on a 27,000-unit board.
     fineWidth=w;
-    int extra=amount>=4000?320:amount>=2700?200:amount>=1800?120:amount>=1300?60:0;
-    w=clip(((fineWidth+50)/100)*20+extra,440,960);h=w*3/5;
+    const int fineHeight=h;
+    if(!v[116]){
+        int extra=amount>=4000?320:amount>=2700?200:amount>=1800?120:amount>=1300?60:0;
+        w=clip(((fineWidth+50)/100)*20+extra,440,960);h=w*3/5;
+    }else{
+        // Three times the room: a cell keeps the size it has on a first
+        // chart, and even 27,000 units still leave most of the water open.
+        // Whole steps of W/40 cells keep both sides exact.
+        const int step=amount>=4000?24:amount>=2700?21:amount>=1800?19:17;
+        w=W/40*step;h=H/40*step;
+    }
     std::vector<uint8_t> walls((w*h+7)/8),dig(walls.size());
     const uint8_t* high=bytes+HEADER;
-    const uint8_t* local=high+fineWidth*(fineWidth*3/5)/8;
+    const uint8_t* local=high+fineWidth*fineHeight/8;
     for(int y=0;y<h;y++)for(int x=0;x<w;x++){
-        const int cx=((x*2+(y&1))*fineWidth+w)/(2*w),cy=(y*fineWidth+w/2)/w;
+        const int cx=std::min(fineWidth-1,((x*2+(y&1))*fineWidth+w)/(2*w)),cy=std::min(fineHeight-1,(y*fineWidth+w/2)/w);
         const int k=cy*fineWidth+cx,p=y*w+x;
         if((high[k>>3]>>(k&7))&1)walls[p>>3]|=uint8_t(1<<(p&7));
         if((local[k>>3]>>(k&7))&1)dig[p>>3]|=uint8_t(1<<(p&7));
+    }
+    if(v[118]){
+        // Bilinear in whole numbers, so every phone builds the same slopes.
+        const uint8_t* tier=local+fineWidth*fineHeight/8;
+        relief.resize(w*h);
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            const int u=clip((x*W*32/w-128)/1,0,(COLS-1)*256-1),q=clip((y*H*32/h-128)/1,0,(ROWS-1)*256-1);
+            const int i=u>>8,j=q>>8,a=u&255,b=q&255;const uint8_t* c=tier+j*COLS+i;
+            relief[y*w+x]=uint8_t(((c[0]*(256-a)+c[1]*a)*(256-b)+(c[COLS]*(256-a)+c[COLS+1]*a)*b+32768)>>16);
+        }
     }
     Map* map=new Map(w,h,walls.data());
     map->protectCoast(dig.data());
@@ -91,9 +134,11 @@ Shoal::Shoal(const uint8_t* bytes,int total,int difficulty,int setup,int start,b
     game.reset(new State(seed,map,amount,this,teams));
     state=game.get();
     game->items->enabled=true;game->items->shore=true;
+    game->items->yardstick=(w*BASE_W+W/2)/W;
     game->aiDifficulty=level;
     auto pos=[&](int k){return physical({v[k],v[k+1]});};
     for(int i=0;i<3;i++)featuresAt[i].pos=pos(20+i*2);
+    game->items->heartX=featuresAt[0].pos.x;game->items->heartY=featuresAt[0].pos.y;
     for(int i=0;i<2;i++){
         trap[i].pos=pos(26+i*2);trap[i].axis={v[12+i*2],v[13+i*2]};
         stash[i].pos=pos(30+i*2);
@@ -104,6 +149,21 @@ Shoal::Shoal(const uint8_t* bytes,int total,int difficulty,int setup,int start,b
         game->birthX[t]=dock[t].pos.x;game->birthY[t]=dock[t].pos.y;
     }
     deploy();standard();
+}
+
+void Shoal::survey(int width,int height){
+    W=width;H=height;COLS=W/8;ROWS=H/8;N=COLS*ROWS;
+    FW=W*2/5;FH=H*2/5;IMAGE=FW*FH*4;TX=FW/TS;TY=FH/TS;
+}
+
+// Climb between two spots, carried on a few cells past both ends so the
+// gentle step between neighbours still reads as a slope.
+int Shoal::rise(Pt from,Pt to,int reach)const{
+    if(relief.empty())return 0;
+    const int dx=to.x-from.x,dy=to.y-from.y;
+    const int x0=clip(from.x-dx*reach,0,w-1),y0=clip(from.y-dy*reach,0,h-1);
+    const int x1=clip(to.x+dx*reach,0,w-1),y1=clip(to.y+dy*reach,0,h-1);
+    return int(relief[y1*w+x1])-int(relief[y0*w+x0]);
 }
 
 Shoal::~Shoal(){if(state==game.get())state=nullptr;}
@@ -155,11 +215,30 @@ void Shoal::deploy(){
     game->items->capture(*game);
 }
 
+void Shoal::setupAlliances(){
+    for(int t=0;t<MAX_TEAMS;t++)game->alliances[t]=t;
+    if(!allyMode||teams<3)return;
+    if(teams==3){game->alliances[0]=0;game->alliances[1]=0;game->alliances[2]=1;}
+    else if(teams==4){game->alliances[0]=0;game->alliances[1]=0;game->alliances[2]=1;game->alliances[3]=1;}
+    else if(teams==5){game->alliances[0]=0;game->alliances[1]=0;game->alliances[2]=1;game->alliances[3]=1;game->alliances[4]=2;}
+    else {game->alliances[0]=0;game->alliances[1]=0;game->alliances[2]=1;game->alliances[3]=1;game->alliances[4]=2;game->alliances[5]=2;}
+}
+
 void Shoal::standard(){
     auto& items=*game->items;
     shuffle=uint32_t(seed)*747796405u+uint32_t(1131+number*79+items.epoch*359);
     if(!shuffle)shuffle=1237;
     era=items.epoch;clock=0;
+    setupAlliances();
+    strongholds={};conquestPoints={};
+    game->me=viewerSeat;
+    if(game->modes){
+        // A rewind restores the army, not the choice of gene. Items has
+        // already kept it; do not deal a fresh hand on top of that.
+        game->modes->humanSeats=network?unsigned(playerMask):0u;
+        if(items.epoch>0&&game->modes->flags==modesFlags)game->modes->onRewind(*game);
+        else game->modes->configure(*game,modesFlags);
+    }
     items.nextWave=normalItems?1190+int(items.bounded(820)):INT_MAX;
     items.rewindAfter=std::min(46000,limit/3);
     items.wave=0;lastWave=0;appeared=0;
@@ -173,7 +252,7 @@ void Shoal::standard(){
     for(auto& site:stash){auto p=site.pos;site=Site{};site.pos=p;}
     for(auto& a:trap){auto p=a.pos,d=a.axis;a=Rift{};a.pos=p;a.axis=d;}
     for(int t=0;t<teams;t++){
-        const bool autopilot=!(playerMask&(1<<t))||army[t].pilot;
+        const bool autopilot=(spectateMode&&!network)||!(playerMask&(1<<t))||army[t].pilot;
         army[t]=Fleet{};auto& a=army[t];a.pilot=autopilot;
         a.start=a.center=dock[t].pos;a.peak=count(t);
         a.think=520+random(530)+t*15;
@@ -243,9 +322,19 @@ void Shoal::chartLanes(){
         }
     }
     revision=game->map->revision();gridTime=clock;
-    for(int t=0;t<teams;t++)for(int k=0;k<army[t].groups;k++){
-        auto& g=army[t].unit[k];
-        if(g.water){g.water.reset();aim(t,k,g.wish,g.watch,g.follow);}
+    for(int t=0;t<teams;t++){
+        for(int k=0;k<army[t].groups;k++){
+            auto& g=army[t].unit[k];
+            if(g.water){g.water.reset();aim(t,k,g.wish,g.watch,g.follow,true);}
+        }
+        for(int fi=0;fi<MAX_FINGERS;fi++){
+            auto& lf=army[t].fingers[fi];
+            if(lf.active){
+                const int end=coast[cell(lf.wish)];
+                lf.goal=safe(lf.wish)&&dist(node(end),lf.wish)<sq(size(19))?lf.wish:node(end);
+                lf.water=stream(end);
+            }
+        }
     }
 }
 
@@ -257,50 +346,60 @@ std::shared_ptr<Shoal::Stream> Shoal::stream(int goal){
     m->target=goal;
     std::vector<int>& cost=m->cost;
     auto& parent=m->prev;
-    cost.assign(N,INT_MAX);parent.assign(N,-1);m->path.resize(N);
+    cost.assign(N,INT_MAX);parent.assign(N,-1);m->path.assign(N,-1);
+    int hop[8];for(int d=0;d<8;d++)hop[d]=dx[d]+dy[d]*COLS;
     // Integer Dial queue. With edge costs in [10,23], 32 buckets suffice.
-    std::array<std::vector<int>,32> bins;
+    auto& bins=buckets;
     int waiting=1;
-    bins[0].push_back(goal);cost[goal]=0;parent[goal]=int16_t(goal);
+    bins[0].push_back(goal);cost[goal]=0;parent[goal]=goal;
     for(int visit=0;waiting;visit++){
         auto& bin=bins[visit%32];
+        // Edges cost at least 10, so this bucket never grows while it is read.
         for(int i:bin){
             --waiting;
             if(cost[i]!=visit)continue;
-            for(int d=0;d<8;d++)if(edges[i]&(1<<d)){
-                int j=i+dx[d]+dy[d]*COLS;
+            for(unsigned way=edges[i];way;way&=way-1){
+                const int d=__builtin_ctz(way),j=i+hop[d];
                 const int value=visit+(d<4?10:14)+margin[j];
                 if(value>=cost[j])continue;
-                cost[j]=value;parent[j]=int16_t(i);bins[value%32].push_back(j);++waiting;
+                cost[j]=value;parent[j]=i;bins[value%32].push_back(j);++waiting;
             }
         }
         bin.clear();
     }
-    for(int i=0;i<N;i++){
-        int j=coast[i];auto a=node(j);
-        for(int step=0;step<6&&j!=goal;step++){
-            int k=parent[j];
-            if(k<0)break;
-            if(step>0){
-                Pt b=node(k);
-                if(!safe({(a.x+b.x)/2,(a.y+b.y)/2})||
-                   !safe({(a.x+2*b.x)/3,(a.y+2*b.y)/3})||
-                   !safe({(a.x*2+b.x)/3,(a.y*2+b.y)/3}))break;
-            }
-            j=k;
-        }
-        m->path[i]=int16_t(j);
-    }
-    streams.push_front(m);if(streams.size()>18)streams.pop_back();
+    streams.push_front(m);if(streams.size()>36)streams.pop_back();
     return m;
 }
 
-void Shoal::aim(int t,int k,Pt p,int track,int follow){
+// The straight run ahead of one cell. Worked out on the first visit: a school
+// crosses a small part of a wide chart. It reads the walls as built, never a
+// dug tunnel, so every phone gets the same answer whenever it asks.
+int Shoal::ahead(Stream& m,int i)const{
+    const auto open=[&](int x,int y){return !game->map->builtWall(x,y);};
+    int& kept=m.path[i];
+    if(kept>=0)return kept;
+    int j=coast[i];auto a=node(j);
+    for(int step=0;step<6&&j!=m.target;step++){
+        int k=m.prev[j];
+        if(k<0)break;
+        if(step>0){
+            Pt b=node(k);
+            if(!open((a.x+b.x)/2,(a.y+b.y)/2)||
+               !open((a.x+2*b.x)/3,(a.y+2*b.y)/3)||
+               !open((a.x*2+b.x)/3,(a.y*2+b.y)/3))break;
+        }
+        j=k;
+    }
+    return kept=j;
+}
+
+void Shoal::aim(int t,int k,Pt p,int track,int follow,bool keepPlan){
     auto& a=army[t];auto& g=a.unit[k];
     p.x=clip(p.x,1,w-2);p.y=clip(p.y,1,h-2);
     const int end=coast[cell(p)];
     g.wish=p;g.goal=safe(p)&&dist(node(end),p)<sq(size(19))?p:node(end);
     g.watch=track;g.follow=follow;g.defending=false;
+    if(!keepPlan){g.fortified=false;g.waypoints.clear();}
     if(!g.water||g.water->target!=end)g.water=stream(end);
 }
 
@@ -308,6 +407,7 @@ void Shoal::divide(int t,int k,int ratio){
     auto& a=army[t];
     const int old=a.groups;
     a.groups=clip(k,1,WINGS);
+    for(int j=0;j<WINGS;j++){a.unit[j].fortified=false;a.unit[j].waypoints.clear();}
     for(int j=old;j<a.groups;j++)a.unit[j]=a.unit[0];
     int chosen=0;
     for(auto d:game->dots)if(d->team==t){
@@ -315,6 +415,291 @@ void Shoal::divide(int t,int k,int ratio){
         else d->squad=uint8_t(chosen%a.groups);
         ++chosen;
     }
+}
+
+bool Shoal::isFortified(const Dot& d)const{
+    const auto& a=army[d.team];
+    const auto& g=a.unit[d.squad<a.groups?d.squad:0];
+    return g.fortified&&g.fortRadius>0&&dist(at(d),g.fortCenter)<=sq(g.fortRadius);
+}
+
+void Shoal::clearLiveFingers(int t){
+    auto& a=army[t];
+    if(!a.fingerMask&&!a.lastFingerMask)return;
+    for(auto& lf:a.fingers)lf=LiveFinger{};
+    a.fingerMask=a.fingerCount=a.lastFingerMask=a.lastFingerCount=0;
+    for(auto* d:game->dots)if(d->team==t)d->fingerSlot=-1;
+}
+
+void Shoal::rebalanceLiveFingers(int t,const int (&slots)[MAX_FINGERS],int k){
+    std::vector<Dot*> teamDots;
+    teamDots.reserve(size_t(std::max(1,count(t))));
+    for(Dot* d:game->dots)if(d->team==t)teamDots.push_back(d);
+    const int n=int(teamDots.size());
+    if(n==0||k<=0)return;
+    if(n<=k){
+        for(int i=0;i<n;i++)teamDots[size_t(i)]->fingerSlot=int8_t(slots[i%k]);
+        return;
+    }
+    const auto& a=army[t];
+    float tx[MAX_FINGERS],ty[MAX_FINGERS];
+    int quota[MAX_FINGERS]={};
+    for(int j=0;j<k;j++){
+        tx[j]=float(a.fingers[slots[j]].goal.x);
+        ty[j]=float(a.fingers[slots[j]].goal.y);
+        quota[j]=n/k+(j<(n%k)?1:0);
+    }
+    float minX=1e9f,maxX=-1e9f,minY=1e9f,maxY=-1e9f;
+    std::vector<float> dists(size_t(n)*size_t(k));
+    for(int i=0;i<n;i++){
+        const float dx0=float(teamDots[size_t(i)]->x),dy0=float(teamDots[size_t(i)]->y);
+        if(dx0<minX)minX=dx0;if(dx0>maxX)maxX=dx0;
+        if(dy0<minY)minY=dy0;if(dy0>maxY)maxY=dy0;
+        for(int j=0;j<k;j++){
+            const float ddx=tx[j]-dx0,ddy=ty[j]-dy0;
+            dists[size_t(i)*size_t(k)+size_t(j)]=std::sqrt(ddx*ddx+ddy*ddy);
+        }
+    }
+    const float span=std::max(28.0f,std::hypot(maxX-minX,maxY-minY));
+    float bias[MAX_FINGERS]={};
+    int cnt[MAX_FINGERS]={};
+    std::vector<int> assign(size_t(n),0);
+    // 8-pass capacity-constrained Power Diagram: spatially clean, non-crossing equal sectors for up to 10 fingers.
+    float step=span*0.48f;
+    for(int iter=0;iter<8;iter++){
+        for(int j=0;j<k;j++)cnt[j]=0;
+        for(int i=0;i<n;i++){
+            const size_t base=size_t(i)*size_t(k);
+            int bestJ=0;float bestVal=dists[base]+bias[0];
+            for(int j=1;j<k;j++){
+                const float val=dists[base+size_t(j)]+bias[j];
+                if(val<bestVal){bestVal=val;bestJ=j;}
+            }
+            assign[size_t(i)]=bestJ;cnt[bestJ]++;
+        }
+        bool balanced=true;
+        for(int j=0;j<k;j++){
+            const int diff=cnt[j]-quota[j];
+            if(std::abs(diff)>1)balanced=false;
+            bias[j]+=step*(float(diff)/float(std::max(1,quota[j])));
+        }
+        if(balanced)break;
+        step*=0.68f;
+    }
+    // Exact quota clamp: move lowest-penalty border drops from overfilled to underfilled fingers.
+    std::vector<std::pair<float,int>> candidates;
+    candidates.reserve(size_t(n));
+    for(int pass=0;pass<k*2;pass++){
+        int over=-1,under=-1;
+        for(int j=0;j<k;j++){
+            if(cnt[j]>quota[j]&&(over<0||cnt[j]-quota[j]>cnt[over]-quota[over]))over=j;
+            if(cnt[j]<quota[j]&&(under<0||quota[j]-cnt[j]>quota[under]-cnt[under]))under=j;
+        }
+        if(over<0||under<0)break;
+        candidates.clear();
+        for(int i=0;i<n;i++){
+            if(assign[size_t(i)]!=over)continue;
+            const size_t base=size_t(i)*size_t(k);
+            const float delta=(dists[base+size_t(under)]+bias[under])-(dists[base+size_t(over)]+bias[over]);
+            candidates.emplace_back(delta,i);
+        }
+        const int need=std::min(cnt[over]-quota[over],quota[under]-cnt[under]);
+        if(need<=0||candidates.empty())break;
+        const int take=std::min(need,int(candidates.size()));
+        if(take<int(candidates.size())){
+            std::nth_element(candidates.begin(),candidates.begin()+take,candidates.end(),
+                [](const std::pair<float,int>& lhs,const std::pair<float,int>& rhs){
+                    return lhs.first!=rhs.first?lhs.first<rhs.first:lhs.second<rhs.second;
+                });
+        }
+        for(int m=0;m<take;m++)assign[size_t(candidates[size_t(m)].second)]=under;
+        cnt[over]-=take;cnt[under]+=take;
+    }
+    for(int i=0;i<n;i++)teamDots[size_t(i)]->fingerSlot=int8_t(slots[assign[size_t(i)]]);
+}
+
+void Shoal::syncLiveFingers(){
+    for(int t=0;t<teams;t++){
+        auto& a=army[t];
+        if(count(t)<=0){
+            if(a.fingerMask||a.lastFingerMask)clearLiveFingers(t);
+            continue;
+        }
+        if(a.fingerCount<2){
+            if(a.lastFingerCount>=2){
+                for(Dot* d:game->dots)if(d->team==t)d->fingerSlot=-1;
+            }
+            a.lastFingerMask=a.fingerMask;
+            a.lastFingerCount=a.fingerCount;
+            continue;
+        }
+        int slots[MAX_FINGERS]={};int k=0;
+        for(int fi=0;fi<MAX_FINGERS;fi++){
+            if(a.fingerMask&(1<<fi))slots[k++]=fi;
+        }
+        bool need=(a.fingerMask!=a.lastFingerMask)||(k!=a.lastFingerCount);
+        if(!need&&steps-a.lastFingerRebalance>=10){
+            for(int j=0;j<k;j++){
+                const int sl=slots[j];
+                if(std::abs(a.fingers[sl].goal.x-a.lastFingerGoal[sl].x)+std::abs(a.fingers[sl].goal.y-a.lastFingerGoal[sl].y)>=size(95)){
+                    need=true;break;
+                }
+            }
+        }
+        int slotCounts[MAX_FINGERS]={};
+        int unassigned=0,totalTeam=0;
+        if(!need){
+            for(Dot* d:game->dots){
+                if(d->team!=t)continue;
+                totalTeam++;
+                if(d->fingerSlot>=0&&d->fingerSlot<MAX_FINGERS&&(a.fingerMask&(1<<d->fingerSlot)))slotCounts[d->fingerSlot]++;
+                else unassigned++;
+            }
+            if(unassigned*8>std::max(1,totalTeam))need=true;
+        }
+        if(need){
+            rebalanceLiveFingers(t,slots,k);
+            a.lastFingerMask=a.fingerMask;
+            a.lastFingerCount=k;
+            a.lastFingerRebalance=steps;
+            for(int fi=0;fi<MAX_FINGERS;fi++)a.lastFingerGoal[fi]=a.fingers[fi].goal;
+        }else if(unassigned>0){
+            for(Dot* d:game->dots){
+                if(d->team!=t)continue;
+                if(d->fingerSlot>=0&&d->fingerSlot<MAX_FINGERS&&(a.fingerMask&(1<<d->fingerSlot)))continue;
+                int least=slots[0];
+                for(int j=1;j<k;j++)if(slotCounts[slots[j]]<slotCounts[least])least=slots[j];
+                d->fingerSlot=int8_t(least);
+                slotCounts[least]++;
+            }
+        }
+    }
+}
+
+void Shoal::applyFormation(int t,int preset){
+    clearLiveFingers(t);
+    auto& a=army[t];
+    if(preset==0){
+        divide(t,1,5);
+        aim(t,0,a.center);
+        return;
+    }
+    if(preset==3){
+        for(int j=0;j<a.groups;j++){
+            auto& g=a.unit[j];
+            if(!g.size)continue;
+            g.waypoints.clear();
+            g.fortified=true;
+            g.fortCenter=g.center;
+            g.fortRadius=size(58);
+            aim(t,j,g.center,-1,-1,true);
+        }
+        return;
+    }
+    Pt foe=featuresAt[0].pos;
+    int bestGap=INT_MAX;
+    for(int m=0;m<teams;m++){
+        if(game->allied(t,m)||!count(m)||hidden(t,m))continue;
+        int d=dist(a.center,army[m].center);
+        if(d<bestGap){bestGap=d;foe=army[m].center;}
+    }
+    int u=foe.x-a.center.x,v=foe.y-a.center.y;
+    if(!u&&!v)u=1;
+    const int len=std::max(1,metric(u,v));
+    if(preset==1){
+        divide(t,2,5);
+        const int spread=size(70);
+        Pt leftWing{clip(foe.x-v*spread/len,1,w-2),clip(foe.y+u*spread/len,1,h-2)};
+        Pt rightWing{clip(foe.x+v*spread/len,1,w-2),clip(foe.y-u*spread/len,1,h-2)};
+        aim(t,0,leftWing);aim(t,1,rightWing);
+    }else if(preset==2){
+        divide(t,3,5);
+        const int spread=size(94);
+        Pt leftWing{clip(foe.x-v*spread/len,1,w-2),clip(foe.y+u*spread/len,1,h-2)};
+        Pt rightWing{clip(foe.x+v*spread/len,1,w-2),clip(foe.y-u*spread/len,1,h-2)};
+        aim(t,0,foe);aim(t,1,leftWing);aim(t,2,rightWing);
+    }
+}
+
+void Shoal::stepWaypoints(){
+    for(int t=0;t<teams;t++){
+        auto& a=army[t];if(!count(t))continue;
+        for(int k=0;k<a.groups;k++){
+            auto& g=a.unit[k];
+            if(g.waypoints.empty())continue;
+            if(near(g.center,g.goal,32)||(g.bodies>0&&near(g.cameraAnchor,g.goal,26))){
+                Pt next=g.waypoints.front();
+                g.waypoints.pop_front();
+                aim(t,k,next,-1,-1,true);
+            }
+        }
+    }
+}
+
+void Shoal::stepConquest(){
+    const int r=size(52),r2=sq(r);
+    for(int i=0;i<3;i++){
+        auto& sh=strongholds[i];
+        const Pt c=featuresAt[i].pos;
+        std::array<int,TEAMS> here{};
+        const int x0=std::max(0,c.x-r),x1=std::min(w-1,c.x+r);
+        const int y0=std::max(0,c.y-r),y1=std::min(h-1,c.y+r);
+        for(int x=x0;x<=x1;x++)for(int y=y0;y<=y1;y++){
+            if(sq(x-c.x)+sq(y-c.y)>r2)continue;
+            const Dot* d=game->field[x][y];
+            if(d&&d->team<teams)here[d->team]++;
+        }
+        // Allies capture, hold and contest a site as one force. Without
+        // alliances every side is a single colour, exactly as before.
+        std::array<int,TEAMS> force{};
+        for(int t=0;t<teams;t++)for(int u=0;u<teams;u++)if(game->allied(t,u))force[t]+=here[u];
+        int topTeam=-1,topVal=0,secondVal=0;
+        for(int t=0;t<teams;t++){
+            if(!here[t])continue;
+            if(topTeam<0||force[t]>force[topTeam]||(force[t]==force[topTeam]&&here[t]>here[topTeam]))topTeam=t;
+        }
+        if(topTeam>=0){
+            topVal=force[topTeam];
+            for(int t=0;t<teams;t++)if(here[t]&&!game->allied(topTeam,t))secondVal=std::max(secondVal,force[t]);
+        }
+        if(topTeam>=0&&topVal>=8&&topVal>secondVal){
+            if(sh.owner>=0&&game->allied(sh.owner,topTeam)){
+                sh.progress=std::min(100,sh.progress+5);
+                sh.capturer=sh.owner;
+            }else if(sh.owner<0&&(sh.capturer<0||game->allied(sh.capturer,topTeam))){
+                sh.capturer=topTeam;
+                sh.progress=std::min(100,sh.progress+6);
+                if(sh.progress>=100){
+                    sh.owner=topTeam;sh.lastTickMs=clock;sh.lastReinforceMs=clock;
+                    announce(TAKE,topTeam,c,-1,i,100);
+                }
+            }else{
+                sh.progress=std::max(0,sh.progress-7);
+                if(sh.progress==0){sh.owner=-1;sh.capturer=topTeam;sh.progress=6;}
+            }
+        }
+        if(sh.owner>=0&&count(sh.owner)>0){
+            if(clock-sh.lastTickMs>=1000){
+                sh.lastTickMs=clock;
+                conquestPoints[sh.owner]++;
+            }
+            if(clock-sh.lastReinforceMs>=3500){
+                sh.lastReinforceMs=clock;
+                if(count(sh.owner)<amount*2)game->items->grow(*game,sh.owner,6);
+            }
+        }else if(sh.owner>=0&&count(sh.owner)==0){
+            sh.owner=-1;sh.capturer=-1;sh.progress=0;
+        }
+    }
+}
+
+// Permanent alliances only. A few seconds of truce never shares a victory.
+bool Shoal::sameSide(int a,int b)const{
+    return a==b||(allyMode&&game->alliances[a]==game->alliances[b]);
+}
+
+bool Shoal::fogged(int viewer,Pt spot)const{
+    return fogMode&&!openView()&&game->modes&&!game->modes->isVisibleTo(*game,viewer,spot.x,spot.y);
 }
 
 bool Shoal::hidden(int viewer,int t)const{
@@ -345,14 +730,16 @@ int Shoal::speed(Dot& d)const{
     // Stretch the moving sheet into streamlines. Alternating fast and slow
     // batches give it a long tail round a bend; the assignment changes twice
     // a second so the same drops never become permanent stragglers.
+    const bool liveMulti=a.fingerCount>=2&&d.fingerSlot>=0&&d.fingerSlot<MAX_FINGERS&&a.fingers[d.fingerSlot].active;
     const auto& school=a.unit[d.squad<a.groups?d.squad:0];
-    if(!near(at(d),school.goal,36)){
+    const Pt targetGoal=liveMulti?a.fingers[d.fingerSlot].goal:school.goal;
+    if(!near(at(d),targetGoal,36)){
         const int lane=d.fjordLane+27;
         const int phase=(steps/64+lane*5)%12;
         const int offset=phase<6?phase:11-phase;
         rate+=offset*7-17;
         if(steps>190&&std::abs(d.fjordLane)>19)rate-=5;
-        if(dist(at(d),school.center)>sq(size(112)))rate+=11;
+        if(!liveMulti&&dist(at(d),school.center)>sq(size(112)))rate+=11;
     }
     if(a.surge>clock)rate+=41;
     if(game->items->pulling(d.team)&&clock-game->items->holeStart>Items::BLACK_HOLE_WARNING_MS){
@@ -386,9 +773,24 @@ int Shoal::speed(Dot& d)const{
             }
         }
     }
+    // Apply staged Freeze speed (0.8s warning 75%, solid 0%, chill 42%), ModesExt modifiers, and Draw-Guard dampening.
+    const int fp=game->items->freezeSpeedPercent(d.team);
+    if(fp!=100)rate=rate*fp/100;
+    if(game->modes&&(modesFlags&(ModesExt::FLAG_KING|ModesExt::FLAG_TERRAIN_STORM|ModesExt::FLAG_GENE))!=0){
+        rate=rate*game->modes->speedPercent(*game,d,0)/100;
+    }
+    if(isFortified(d))rate=rate*70/100;
+    // Going up a ramp is slow, coming down is quick. The last step taken is
+    // stored back to front, half a cell at a time across the row.
+    if(!relief.empty()&&(d.hexEast||d.hexSouth)){
+        const Pt here=at(d);
+        const int up=rise({here.x+(d.hexEast>0?1:d.hexEast<0?-1:0),here.y+d.hexSouth},here,1);
+        if(up>=2)rate=rate*74/100;
+        else if(up<=-2)rate=rate*118/100;
+    }
     // A base cell covers more ground than a point on the contour raster.
     // Fractional movement credit stays with this unit, even on slowdown.
-    d.expeditionSpeed+=uint16_t((rate*w+810)/1620);
+    d.expeditionSpeed+=uint16_t((rate*game->items->stride(w)+810)/1620);
     int moves=d.expeditionSpeed/100;d.expeditionSpeed%=100;
     return moves;
 }
@@ -461,17 +863,32 @@ void Shoal::bend(const Dot& d,Pt& p,int j)const{
 
 void Shoal::guide(const Dot& d,int& x,int& y)const{
     auto& a=army[d.team];
-    auto& g=a.unit[d.squad<a.groups?d.squad:0];
     const Pt now=at(d);
     const int i=cell(now);
-    if(!g.water){x=y=-1;return;}
-    const int steer=g.water->path[i];
-    Pt p=steer==g.water->target?g.goal:node(steer);
+    const std::shared_ptr<Stream>* waterPtr=nullptr;
+    Pt destGoal{};
+    bool defending=false;
+    Pt guardPt{};
+    if(a.fingerCount>=2&&d.fingerSlot>=0&&d.fingerSlot<MAX_FINGERS&&a.fingers[d.fingerSlot].active&&a.fingers[d.fingerSlot].water){
+        const auto& lf=a.fingers[d.fingerSlot];
+        waterPtr=&lf.water;
+        destGoal=lf.goal;
+    }else{
+        auto& g=a.unit[d.squad<a.groups?d.squad:0];
+        if(!g.water){x=y=-1;return;}
+        waterPtr=&g.water;
+        destGoal=g.goal;
+        defending=g.defending;
+        guardPt=g.guard;
+    }
+    const auto& waterRef=*waterPtr;
+    const int steer=ahead(*waterRef,i);
+    Pt p=steer==waterRef->target?destGoal:node(steer);
     const auto& items=*game->items;
     const bool tunnel=items.active(d.team,Items::QUARRY)&&!items.opposed(*game,d.team,Items::ROCKSEAL);
-    if(g.defending&&near(now,g.goal,66))p=g.guard;
-    else if((items.active(d.team,Items::PHASE)||tunnel)&&!near(now,g.goal,16)){
-        const int ux=g.goal.x-d.x,vy=g.goal.y-d.y;
+    if(defending&&near(now,destGoal,66))p=guardPt;
+    else if((items.active(d.team,Items::PHASE)||tunnel)&&!near(now,destGoal,16)){
+        const int ux=destGoal.x-d.x,vy=destGoal.y-d.y;
         const int span=std::max(1,metric(ux,vy));
         // A phase path crosses thin interior spurs. Point straight at any
         // tunnel face within reach; an unbreakable rim is never a shortcut.
@@ -482,8 +899,8 @@ void Shoal::guide(const Dot& d,int& x,int& y)const{
                 if(game->map->isWall(d.x+ux*step/span,d.y+vy*step/span)){shortcut=true;break;}
             }
         }
-        if(shortcut&&game->map->phaseAllowed(d.x+ux*size(8)/span,d.y+vy*size(8)/span))p=g.goal;
-    }else if(steer!=g.water->target&&dist(now,g.goal)>sq(size(49))){
+        if(shortcut&&game->map->phaseAllowed(d.x+ux*size(8)/span,d.y+vy*size(8)/span))p=destGoal;
+    }else if(steer!=waterRef->target&&dist(now,destGoal)>sq(size(49))){
         int u=p.x-d.x,v=p.y-d.y,n=std::max(1,metric(u,v));
         int shift=int(d.fjordLane)*(margin[i]?12:24)/64;
         const Pt side{p.x-v*shift/n,p.y+u*shift/n};
@@ -523,7 +940,7 @@ bool Shoal::recoverPhasing(int t){
 
 void Shoal::particleLost(const Dot& d,int kind){
     const int t=d.team;
-    if(hidden(viewerSeat,t))return;
+    if(!openView()&&hidden(viewerSeat,t))return;
     const int when=game->items->elapsed;
     unsigned k=lost[t]++;
     if(k%(kind==Items::ACTIVE_EVAPORATE?11:7))return;
@@ -609,7 +1026,7 @@ void Shoal::supplies(){
 
 bool Shoal::issue(int t,int j){
     auto& a=army[t];
-    if(!features||j<0||j>1||a.tool<=0||game->items->active(t,Items::FREEZE))return false;
+    if(!features||j<0||j>1||a.tool<=0||game->items->isFrozenSolid(t))return false;
     Rift& z=trap[j];
     if(z.powered>clock)return false;
     a.tool--;a.casts++;a.relics++;z.powered=clock+span;z.source=t;
@@ -758,29 +1175,66 @@ void Shoal::finish(int t,int cause){
 }
 
 void Shoal::tally(){
-    int alive=0;leader=-1;bool tie=false;
+    int alive=0;leader=-1;
+    int firstAlly=-1;bool singleAlliance=true;
     for(int t=0;t<teams;t++)if(count(t)>0){
         ++alive;
-        if(leader<0||count(t)>count(leader)){leader=t;tie=false;}
-        else if(count(leader)==count(t))tie=true;
+        if(firstAlly<0)firstAlly=game->alliances[t];
+        else if(game->alliances[t]!=firstAlly)singleAlliance=false;
+        if(leader<0||count(t)>count(leader))leader=t;
+    }
+    if(!alive){finish(DRAW,1);return;}
+    if(conquestMode){
+        for(int t=0;t<teams;t++){
+            if(count(t)<=0)continue;
+            int totalPts=0,bestMember=t;
+            for(int u=0;u<teams;u++)if(sameSide(t,u)){
+                totalPts+=conquestPoints[u];
+                if(conquestPoints[u]>conquestPoints[bestMember]||(conquestPoints[u]==conquestPoints[bestMember]&&count(u)>count(bestMember)))bestMember=u;
+            }
+            if(totalPts>=CONQUEST_TARGET){finish(bestMember,4);return;}
+        }
     }
     // Only living mass can win a classic battle. A black hole can still
     // swallow the final colour. Neutral terrain never claims victory.
-    if(!alive){finish(DRAW,1);return;}
-    if(alive==1&&!game->items->blackHoleActive()){finish(leader,1);return;}
-    if(clock>=limit)finish(tie?DRAW:leader,3);
+    if((alive==1||(allyMode&&singleAlliance))&&!game->items->blackHoleActive()){finish(leader,1);return;}
+    if(clock>=limit)timeUp();
+}
+
+void Shoal::timeUp(){
+    // Compare whole sides at the bell: held sites first when they are what
+    // the match is about, then the living mass of every ally together.
+    int best=-1;bool even=false;
+    int64_t points=0,mass=0;
+    for(int t=0;t<teams;t++){
+        if(count(t)<=0)continue;
+        if(best>=0&&sameSide(best,t))continue;
+        int64_t p=0,m=0;int face=t;
+        for(int u=0;u<teams;u++)if(sameSide(t,u)){
+            m+=count(u);
+            if(conquestMode)p+=conquestPoints[u];
+            if(count(u)>count(face))face=u;
+        }
+        if(best<0||p>points||(p==points&&m>mass)){best=face;points=p;mass=m;even=false;}
+        else if(p==points&&m==mass&&!sameSide(best,t))even=true;
+    }
+    finish(even?DRAW:best,3);
 }
 
 int Shoal::act(int kind,int a,int b,int c,int t){
     if(winner!=RUNNING||t<0||t>=teams||!count(t))return -1;
+    // A pure observer has no army. A stray tap must not take one over.
+    if(spectateMode&&!network)return -1;
     auto& fleet=army[t];auto& bag=*game->items;
     if(bag.warmup>0&&kind!=PILOT&&kind!=DEMO)return -2;
     switch(kind){
     case ORDER:
         if(c<0||c>=fleet.groups)return -1;
+        clearLiveFingers(t);
         aim(t,c,physical({clip(a,0,W-1),clip(b,0,H-1)}));
         fleet.pilot=false;break;
     case DIVIDE:
+        clearLiveFingers(t);
         divide(t,a,b);fleet.pilot=false;measure();break;
     case CAST:
         if(!issue(t,a))return -1;
@@ -870,6 +1324,70 @@ int Shoal::act(int kind,int a,int b,int c,int t){
             auto& p=bag.pickups[which];aim(t,c,{p.x,p.y});
         }
         fleet.pilot=false;break;
+    case STRUGGLE_ICE:
+        return bag.struggleFreeze(t)>0?1:-1;
+    case CHOOSE_GENE:
+        if(!geneMode||!game->modes||a<1||a>=ModesExt::GENE_COUNT)return -1;
+        game->modes->selectGene(*game,t,a);
+        break;
+    case WAYPOINT_PATH:{
+        const int wing=c&3,flag=(c>>2)&3;
+        if(wing<0||wing>=fleet.groups)return -1;
+        clearLiveFingers(t);
+        const Pt p=physical({clip(a,0,W-1),clip(b,0,H-1)});
+        auto& g=fleet.unit[wing];
+        if(flag==0){
+            g.waypoints.clear();g.fortified=false;
+            aim(t,wing,p);
+        }else if(flag==1){
+            if(g.waypoints.size()<24)g.waypoints.push_back(p);
+        }else if(flag==2){
+            // Closed-loop Draw-Guard ("画地为牢"): fortify inside enclosed territory!
+            int64_t sx=p.x,sy=p.y;int n=1;
+            for(const auto& wp:g.waypoints){sx+=wp.x;sy+=wp.y;n++;}
+            Pt center{clip(int(sx/n),1,w-2),clip(int(sy/n),1,h-2)};
+            int maxD=0;
+            for(const auto& wp:g.waypoints)maxD=std::max(maxD,metric(wp.x-center.x,wp.y-center.y));
+            maxD=std::max(maxD,metric(p.x-center.x,p.y-center.y));
+            int rad=clip(maxD<size(24)?size(58):maxD,size(36),size(116));
+            g.waypoints.clear();
+            g.fortified=true;g.fortCenter=center;g.fortRadius=rad;
+            aim(t,wing,center,-1,-1,true);
+        }else return -1;
+        fleet.pilot=false;break;
+    }
+    case FORMATION:
+        if(a<0||a>3)return -1;
+        applyFormation(t,a);
+        fleet.pilot=false;measure();break;
+    case FINGER_TOUCH:{
+        const int slot=c&15,down=(c>>4)&1;
+        if(slot==15&&!down){clearLiveFingers(t);break;}
+        if(slot<0||slot>=MAX_FINGERS)return -1;
+        auto& lf=fleet.fingers[slot];
+        if(down){
+            Pt p=physical({clip(a,0,W-1),clip(b,0,H-1)});
+            p.x=clip(p.x,1,w-2);p.y=clip(p.y,1,h-2);
+            const int end=coast[cell(p)];
+            lf.active=true;lf.wish=p;
+            lf.goal=safe(p)&&dist(node(end),p)<sq(size(19))?p:node(end);
+            if(!lf.water||lf.water->target!=end)lf.water=stream(end);
+            fleet.fingerMask|=(1<<slot);
+            fleet.pilot=false;
+        }else{
+            lf=LiveFinger{};
+            fleet.fingerMask&=~(1<<slot);
+        }
+        int cnt=0,lastActive=-1;
+        for(int fi=0;fi<MAX_FINGERS;fi++)if(fleet.fingerMask&(1<<fi)){cnt++;lastActive=fi;}
+        fleet.fingerCount=cnt;
+        if(cnt==1&&lastActive>=0){
+            // Single remaining finger smoothly steers the army toward its position.
+            aim(t,0,fleet.fingers[lastActive].wish);
+        }
+        syncLiveFingers();
+        break;
+    }
     default:return -1;
     }
     return 1;
@@ -882,6 +1400,7 @@ int Shoal::advance(int ticks){
     state=game.get();
     for(int i=0;i<ticks&&winner==RUNNING;i++){
         ++steps;
+        syncLiveFingers();
         Move::stepDots();
         auto& bag=*game->items;
         if(bag.epoch!=era){stranded=0;standard();continue;}
@@ -908,7 +1427,11 @@ int Shoal::advance(int ticks){
         keepEvents();
         if(clock%INTERVAL)continue;
         if(game->map->revision()!=revision&&clock-gridTime>418)chartLanes();
-        hazards();localEffects();measure();supplies();touches();tally();
+        stepWaypoints();
+        hazards();localEffects();
+        if(game->modes)game->modes->step(*game);
+        if(conquestMode)stepConquest();
+        measure();supplies();touches();tally();
         if(winner==RUNNING)automation();
     }
     return clock;
@@ -918,7 +1441,7 @@ void Shoal::touches(){
     for(auto& q:spatter)if(q.age>=0){q.age+=INTERVAL;if(q.age>=610)q.age=-1;}
     for(int t=0;t<teams;t++){
         for(auto& z:sprays[t]){
-        if(z.hits>=1&&!hidden(viewerSeat,t)){
+        if(z.hits>=1&&(openView()||!hidden(viewerSeat,t))){
             auto p=chart({int(z.x/z.hits),int(z.y/z.hits)});
             spatter[drip++%spatter.size()]={p.x,p.y,0,t,z.hits};
         }
@@ -931,6 +1454,13 @@ bool Shoal::joinRoom(int mask,int viewer){
     if(practice||steps||network||viewer<0||viewer>=teams||mask<3||mask>=(1<<teams)||
             !(mask&1)||!(mask&(1<<viewer)))return false;
     viewerSeat=viewer;playerMask=mask;network=true;
+    spectateMode=false;
+    modesFlags&=~ModesExt::FLAG_ENDGAME_FAIR;
+    game->me=viewerSeat;
+    if(game->modes){
+        game->modes->humanSeats=unsigned(mask);
+        game->modes->configure(*game,modesFlags);
+    }
     for(int t=0;t<teams;t++)army[t].pilot=(mask&(1<<t))==0;
     return true;
 }
@@ -941,7 +1471,7 @@ int Shoal::roomFrame(int ticks,const int* orders,int length){
     for(int k=0;k<length;k+=5){
         int t=orders[k],kind=orders[k+1];
         if(t<0||t>=teams||!(playerMask&(1<<t)))continue;
-        if(kind<ORDER||kind>PLACE_HOLE||kind==DEMO||kind==TRY_ITEM||kind==PROBE_HOLE)continue;
+        if(kind<ORDER||kind>FINGER_TOUCH||kind==DEMO||kind==TRY_ITEM||kind==PROBE_HOLE)continue;
         if(kind==ACTIVE&&orders[k+2]==Items::BLACK_HOLE_SLOT)continue;
         int result=act(kind,orders[k+2],orders[k+3],orders[k+4],t);
         if(result<0&&t==viewerSeat&&kind!=ORDER)rejected=kind;
@@ -963,9 +1493,13 @@ uint32_t Shoal::digest()const{
     if(network){
         add(playerMask);add(number);add(seed);add(w);add(this->h);
         add(level);add(limit);add(features);add(normalItems);add(steps);
+        add(modesFlags);add(conquestMode?1:0);add(allyMode?1:0);
         add(game->items->holeX);add(game->items->holeY);add(game->items->holeUntil);
         for(int t=0;t<teams;t++){
             add(army[t].pilot);add(army[t].tool);add(army[t].serial);add(army[t].linked);
+            add(army[t].fingerMask);
+            add(game->items->freezeBrokenMs[t]);add(conquestPoints[t]);
+            if(game->modes)add(game->modes->genes[t]);
             for(int j=0;j<4;j++)add(game->items->ready[t][j]);
         }
         for(const auto& trapState:trap){add(trapState.phase);add(trapState.source);add(trapState.powered);}
@@ -1015,24 +1549,37 @@ std::vector<int> Shoal::facts(int viewer)const{
     for(int j=0;j<4;j++){out[48+j]=bag.stock[eye][j];out[52+j]=left(bag.ready[eye][j],clock);}
     out[56]=seed;out[57]=bag.hasPickups();out[58]=bag.holeStart;
     out[59]=left(f.special,clock);
+    int unseen=0; // three bits per team, squads the fog keeps off the radar
     // Both the radar and all 3D passes use the exact simulated centre.
     if(bag.blackHoleActive())point(598,{bag.holeX,bag.holeY});
     for(int t=0;t<teams;t++){
         const auto& a=army[t];
         const int k=64+80*t;
-        const bool seen=!hidden(eye,t)||winner!=RUNNING;
-        out[k]=count(t);out[k+1]=a.lastLoot;out[k+2]=!seen;out[k+3]=a.groups;
+        const bool seen=!hidden(eye,t)||openView();
+        const bool rival=!game->allied(eye,t);
+        bool spotted=!fogMode||openView()||!rival||!count(t);
+        for(int j=0;j<a.groups;j++){
+            const auto& g=a.unit[j];
+            if(!g.size)continue;
+            if(rival&&fogged(eye,g.bodies?g.cameraAnchor:g.center))unseen|=1<<(t*WINGS+j);
+            else spotted=true;
+        }
+        out[k]=count(t);out[k+1]=a.lastLoot;out[k+2]=!seen||!spotted;out[k+3]=a.groups;
         point(k+4,a.start);out[k+6]=a.eliminated;out[k+7]=a.casts;
         out[k+8]=a.grabs;out[k+9]=a.conversions;out[k+10]=a.peak;
         out[k+11]=a.tool;out[k+12]=a.lastCombat;out[k+13]=a.plan;
         out[k+14]=bag.pulling(t);out[k+15]=left(bag.immunity[t],clock);
         out[k+16]=left(a.special,clock);out[k+17]=left(a.conceal,clock);
         if(!seen)continue;
-        point(k+18,a.center);
+        // The tint on the few drops in sight still needs the live effects.
         for(int j=0;j<Items::COUNT;j++)out[k+20+j]=left(bag.until[t][j],clock);
+        out[k+48]=-1;out[k+57]=-1;out[k+66]=0;
+        if(!spotted)continue;
+        point(k+18,a.center);
         for(int j=0;j<a.groups;j++){
             const auto& g=a.unit[j];
             const int u=k+40+j*9;
+            if(unseen&(1<<(t*WINGS+j)))continue;
             out[u]=g.size;point(u+1,g.center);point(u+3,g.goal);
             out[u+5]=g.watch;out[u+6]=g.follow;out[u+7]=g.defending;
             // 544..597: one presentation-only triplet per visible squad.
@@ -1046,6 +1593,88 @@ std::vector<int> Shoal::facts(int viewer)const{
         // Free slots after the three squads and at the end of each
         // team. Preserve all previous packed indices and visibility.
         out[k+67]=a.recordHops;out[k+79]=a.linked;
+        // Pack visible King Core coordinates & HP% into unused squad-slot tails k+48, k+57, k+66.
+        if(kingMode&&game->modes){
+            if(const Dot* king=game->modes->findKing(*game,t)){
+                if(openView()||game->modes->enemyKingVisible(*game,eye,*king)){
+                    const Pt kp=chart(at(*king));
+                    out[k+48]=kp.x;out[k+57]=kp.y;
+                    out[k+66]=std::max(1,int(king->kingHp)*100/std::max<int>(1,king->kingMaxHp));
+                }
+            }
+        }
+    }
+    // v2.19 extended tactical & telemetry header in reserved free slots 600..633, 654..663, 692..695, 756..759, 820..831.
+    out[600]=modesFlags|(conquestMode?256:0)|(allyMode?512:0)|(spectateMode?1024:0);
+    out[601]=bag.freezePhase(eye);
+    out[602]=bag.freezeSolidRemain(eye);
+    out[603]=bag.freezeBrokenMs[eye];
+    if(game->modes){
+        const auto& m=*game->modes;
+        out[604]=m.rollingNetDelta(eye);
+        const bool fv=m.flankEventSerial>0&&!fogged(eye,{m.flankEventX,m.flankEventY});
+        out[605]=fv?m.flankEventSerial:0;
+        out[606]=fv?m.flankEventTeam:-1;
+        if(fv)point(607,{m.flankEventX,m.flankEventY});
+        out[609]=fv?m.flankEventCount:0;
+        out[610]=fv?m.flankEventTier:0;
+        out[611]=m.routEventSerial;
+        out[612]=m.routEventLoser;
+        out[613]=m.routEventWinner;
+        out[614]=m.routEventFlipped;
+        out[615]=m.stormStage;
+        if(m.stormStage>0){
+            point(616,{m.stormX,m.stormY});
+            out[618]=std::max(1,m.stormRadius*W/w);
+            out[619]=m.stormStage==1?std::max(0,m.stormStartMs-clock):0;
+        }
+        out[620]=m.geneChosen?1:0;
+        out[621]=m.offer[0];out[622]=m.offer[1];out[623]=m.offer[2];
+        out[624]=m.genes[eye];
+        out[625]=m.kingEventSerial;out[626]=m.kingEventLoser;
+        out[627]=m.kingEventWinner;out[628]=m.kingEventFlipped;
+        int smask=0,minRemain=0;
+        for(int t=0;t<teams;t++){
+            int rem=m.stragglerRemainMs(*game,t);
+            if(rem>0){
+                smask|=1<<t;
+                if(!minRemain||rem<minRemain)minRemain=rem;
+            }
+        }
+        out[630]=smask;out[631]=minRemain;
+    }
+    int fmask=0;
+    for(int j=0;j<f.groups;j++)if(f.unit[j].fortified)fmask|=1<<j;
+    out[629]=fmask;
+    out[632]=conquestMode?CONQUEST_TARGET:0;
+    int cLead=-1,cBest=0;
+    for(int t=0;t<teams;t++)if(conquestPoints[t]>cBest){cBest=conquestPoints[t];cLead=t;}
+    out[633]=cLead;
+    for(int i=0;i<3;i++){
+        int base=654+i*3;
+        out[base]=strongholds[i].owner;
+        out[base+1]=strongholds[i].progress;
+        out[base+2]=strongholds[i].capturer;
+    }
+    out[663]=spectateMode?1:0;
+    point(692,featuresAt[1].pos);
+    point(694,featuresAt[2].pos);
+    int forts=0;
+    for(int j=0;j<f.groups;j++)if(f.unit[j].fortified){
+        Pt c=chart(f.unit[j].fortCenter);
+        const int r=std::max(1,f.unit[j].fortRadius*W/w);
+        // The first ring keeps its slots. The others use the two spare
+        // words behind pickups 1..3 (see below).
+        const int at[3][3]={{756,757,758},{714,715,724},{725,734,735}};
+        out[at[forts][0]]=c.x;out[at[forts][1]]=c.y;out[at[forts][2]]=r;
+        ++forts;
+    }
+    int phaseMask=0;
+    for(int t=0;t<teams;t++)phaseMask|=(bag.freezePhase(t)&3)<<(t*2);
+    out[759]=phaseMask;
+    for(int t=0;t<TEAMS;t++){
+        out[820+t]=conquestPoints[t];
+        out[826+t]=game->alliances[t];
     }
     for(int j=0;j<2;j++){
         auto& z=stash[j];
@@ -1054,6 +1683,8 @@ std::vector<int> Shoal::facts(int viewer)const{
         point(k,z.pos);out[k+2]=q.kind>=0;out[k+3]=q.hp;out[k+4]=q.eater;
         out[k+5]=q.damage[eye];out[k+9]=left(z.ready,clock);
     }
+    out[640]=f.fingerMask;
+    out[641]=f.fingerCount;
     for(int j=0;j<2;j++){
         const int k=664+14*j;
         const auto& z=trap[j];
@@ -1068,21 +1699,24 @@ std::vector<int> Shoal::facts(int viewer)const{
         point(k+1,{p.x,p.y});out[k+3]=p.hp;out[k+4]=p.eater;
         out[k+5]=p.damage[eye];out[k+6]=left(bag.nextWave,clock);out[k+7]=bag.spawned[j];
     }
+    out[704]=unseen;
     for(int j=0;j<12;j++){
         int k=760+5*j;
         const auto& p=spatter[j];
-        out[k]=p.x;out[k+1]=p.y;out[k+2]=p.age<0?-1:p.age+clock%INTERVAL;out[k+3]=p.team;out[k+4]=p.fury;
+        const bool masked=p.age>=0&&!game->allied(eye,p.team)&&fogged(eye,physical({p.x,p.y}));
+        out[k]=p.x;out[k+1]=p.y;out[k+2]=p.age<0||masked?-1:p.age+clock%INTERVAL;out[k+3]=p.team;out[k+4]=p.fury;
     }
     for(auto& e:events){
         if(e.time+4400<clock)continue;
-        if(winner==RUNNING&&((e.who>=0&&hidden(eye,e.who))||(e.target>=0&&e.target<teams&&e.kind==USE&&hidden(eye,e.target))))continue;
+        if(!openView()&&((e.who>=0&&hidden(eye,e.who))||(e.target>=0&&e.target<teams&&e.kind==USE&&hidden(eye,e.target))))continue;
         out.insert(out.end(),{e.id,e.time,e.kind,e.who,e.x,e.y,e.item,e.target,e.value,e.stage});
     }
     out[60]=static_cast<int>(out.size());
     // Photographic samples of real particles, including detached drops and
     // the units just removed by a gravity well or evaporation burst.
     for(const auto& q:plumes){
-        if(!hidden(viewer,q.team))out.insert(out.end(),{q.x,q.y,q.at,q.team,q.kind});
+        if(!openView()&&(hidden(eye,q.team)||(!game->allied(eye,q.team)&&fogged(eye,physical({q.x,q.y})))))continue;
+        out.insert(out.end(),{q.x,q.y,q.at,q.team,q.kind});
     }
     out[61]=static_cast<int>(out.size());
     // Fixed visual identities keep the same small group of glints attached
@@ -1090,30 +1724,32 @@ std::vector<int> Shoal::facts(int viewer)const{
     std::array<int,TEAMS> samples{};
     bool visible[TEAMS]={};
     const unsigned stride=std::max(3,amount/56);
-    for(int t=0;t<teams;t++)visible[t]=winner!=RUNNING||!hidden(viewer,t);
+    for(int t=0;t<teams;t++)visible[t]=openView()||!hidden(viewer,t);
+    const bool fogActive=fogMode&&!openView()&&game->modes!=nullptr;
     for(auto d:game->dots){
         int t=d->team;
         if(!visible[t]||samples[t]>=118)continue;
+        if(fogActive&&!game->allied(eye,t)&&!game->modes->isVisibleTo(*game,eye,d->x,d->y))continue;
         const uint32_t key=opticalKey(d);
         if(key%stride)continue;
         ++samples[t];
         out.insert(out.end(),{(int(d->x)*16*W+w/2)/w,(int(d->y)*16*W+w/2)/w,t,int((key&65535)*16+d->health)});
     }
     out[62]=static_cast<int>(out.size());
-    renderCells(out,visible);
+    renderCells(out,visible,eye);
     return out;
 }
 
 void Shoal::paint(uint8_t* out,int viewer,bool still){
     // R thickness. G dominant team and local contact. B fading liquid trail.
     // A new rock opening or a phasing school. No extra per-unit draw call.
-    constexpr int pixels=FW*FH;
+    const int FW=this->FW,FH=this->FH,TX=this->TX,TY=this->TY,pixels=FW*FH;
     if(residue.empty()){
         residue.assign(pixels*2,0);silt.assign(pixels,0);fog.resize(pixels*6);
-        drawn=-1;erosion=0;repaint.fill(0);
+        drawn=-1;erosion=0;repaint.assign(TX*TY,0);touched.assign(TX*TY,0);
     }
-    static_assert(FW%TS==0 && FH%TS==0 && TEAMS<=8);
-    std::array<uint8_t,TX*TY> touched{};
+    static_assert(TEAMS<=8);
+    std::fill(touched.begin(),touched.end(),uint8_t(0));
     std::fill_n(fog.begin(),teams*pixels,uint16_t(0));
     std::memset(out,0,pixels*4);
     std::memset(out+IMAGE,0,QUADS);
@@ -1126,7 +1762,7 @@ void Shoal::paint(uint8_t* out,int viewer,bool still){
     }
     bool seen[TEAMS]={},phase[TEAMS]={};
     for(int t=0;t<teams;t++){
-        seen[t]=winner!=RUNNING||!hidden(viewer,t);
+        seen[t]=openView()||!hidden(viewer,t);
         phase[t]=game->items->active(t,Items::PHASE);
     }
     struct Kernel {
@@ -1152,8 +1788,10 @@ void Shoal::paint(uint8_t* out,int viewer,bool still){
         }
     };
     static const Kernel brush;
+    const bool fogActive=fogMode&&!openView()&&game->modes!=nullptr;
     for(auto d:game->dots){
         const int t=d->team;if(!seen[t])continue;
+        if(fogActive&&!game->allied(viewer,t)&&!game->modes->isVisibleTo(*game,viewer,d->x,d->y))continue;
         const int u=(2*int(d->x)+(d->y&1))*FW*2/w,v=int(d->y)*FH*4/h;
         const int x=u>>2,y=v>>2;
         // Cover the complete 7 x 7 brush, not just its centre. It reaches

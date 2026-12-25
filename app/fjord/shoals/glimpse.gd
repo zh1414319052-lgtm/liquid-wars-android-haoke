@@ -83,7 +83,7 @@ func show_frame(g,n:int)->void:
         var j:=shots.size()
         var s:PackedInt32Array=g.bridge.tide(ticks(j)-ticks(j-1))
         var data:PackedByteArray=g.bridge.ocean()
-        if s.size()<832 or s[0]!=ticks(j)*7 or data.size()!=g.water.DATA+g.water.COUNT:
+        if s.size()<832 or s[0]!=ticks(j)*7 or data.size()!=g.water.wide*g.water.tall*4+g.water.COUNT:
             g.back()
             return
         screen_size=data.size()
@@ -96,11 +96,11 @@ func show_frame(g,n:int)->void:
     var centre:Vector2=g.army_pos(0)
     var span:=162.
     if angle==1:
-        centre=g.MID if loaded==22 else g.army_pos(1)
+        centre=g.centre if loaded==22 else g.army_pos(1)
         span=245. if loaded==22 else 198.
     elif angle==2:
-        centre=g.MID
-        span=g.full_size()
+        centre=g.centre
+        span=g.entire()
     g.aim_camera(centre,span,90.,true)
     if frame<0 or n<frame:
         g.bursts.reset()

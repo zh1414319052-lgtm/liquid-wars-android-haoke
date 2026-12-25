@@ -34,7 +34,7 @@ func packet(id:int,a:=0,b:=0,c:=0,d:=0)->PackedByteArray:
     var size:=read_bytes(4)
     if size.size()!=4:return PackedByteArray()
     var length:=size.decode_u32(0)
-    if length>553335:
+    if length>2600000:
         push_error("Invalid reply length")
         stop()
         return PackedByteArray()
@@ -55,7 +55,7 @@ func leave()->void:
     tree.quit()
 
 func bay(number:int,teams:int,level:int,seed_id:int,seat:int,practice:bool)->bool:
-    var raw:=packet(16,number,teams+10*seat+100000*int(practice),level,seed_id)
+    var raw:=packet(16,number,teams+10*seat+100000000*int(practice),level,seed_id)
     return raw.size()==4 and raw.decode_s32(0)==1
 func helm(kind:int,a:int,b:int,c:int)->int:
     var raw:=packet(17,kind,a,b,c)

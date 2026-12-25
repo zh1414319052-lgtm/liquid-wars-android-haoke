@@ -49,12 +49,14 @@ void verify(S& f){
 #include "camera_checks.hpp"
 #include "arsenal_checks.hpp"
 #include "five_checks.hpp"
+#include "detail_checks.hpp"
+#include "terrace_checks.hpp"
 // CPU time per render opportunity, not a phone FPS estimate. Exercise the
 // native bridge in the same order as the display. Include empty, concealed,
 // still and replay reads in the fingerprint without charging them to the
 // time counters. This lets a renderer optimisation be checked bit for bit.
 static void profile(S& game,int frames,bool audit){
-    std::vector<uint8_t> rgba(S::IMAGE+S::QUADS);
+    std::vector<uint8_t> rgba(game.plate());
     std::vector<int> visible;
     std::vector<double> physics,ipc,view;
     auto usec=[](std::clock_t start,std::clock_t stop){return 1000000.0*(stop-start)/CLOCKS_PER_SEC;};
@@ -137,7 +139,9 @@ int main(int argc,char** argv){
         if(test=="profile"||test=="audit"){profile(f,length,test=="audit");return 0;}
         if(test=="switches"){run_switches(id);return 0;}
         if(test=="wells"){run_wells(id);return 0;}
+        if(test=="terrace"){terrace::run(id);return 0;}
         if(test=="timing"){run_five(id);return 0;}
+        if(test=="details"){details::run(id,argc>8?argv[8]:"");return 0;}
         if(test=="legacy"){check_legacy_modes();return 0;}
         if(test=="spell"){
             int slot=argc>8?std::atoi(argv[8]):0;
@@ -186,7 +190,7 @@ int main(int argc,char** argv){
             std::cout<<"]\n";return 0;
         }
         if(test=="race"){
-            for(int t=0;t<f.teams;t++)f.act(S::ORDER,600,360,0,t);
+            for(int t=0;t<f.teams;t++)f.act(S::ORDER,f.W/2,f.H/2,0,t);
         }else if(test!="lab"&&test!="manual")f.act(S::PILOT,1);
         verify(f);
         int contacts[6]={},last=0;

@@ -46,8 +46,8 @@ def inspect_pack(raw):
   valid(name not in paths and mode==0 and count>0 and base+offset+count<=index,name)
   paths[name]=memoryview(raw)[base+offset:base+offset+count]
  valid(not any(k.startswith(('preview/','worlds/','build/','scripts/')) for k in paths),'old or developer content')
- valid(all('shoals/'+name+'.gdc' in paths for name in ('match','waters','hud','fireworks','vault','roster','field_notes','glimpse')),'missing game code')
- valid(all('shoals/'+name+'.gdshader' in paths for name in ('electro','edge','flare','streamer','sigil','spark_gap','prism')),'missing effects')
+ valid(all('shoals/'+name+'.gdc' in paths for name in ('match','waters','hud','fireworks','vault','roster','field_notes','glimpse','relief')),'missing game code')
+ valid(all('shoals/'+name+'.gdshader' in paths for name in ('terrain','electro','edge','flare','streamer','sigil','spark_gap','prism')),'missing effects')
  for name,item in paths.items():
   if name.startswith('shoals/') and name.endswith('.gdshader'):
    valid((root/'app/fjord'/name).read_bytes()==item,'shader mismatch '+name)

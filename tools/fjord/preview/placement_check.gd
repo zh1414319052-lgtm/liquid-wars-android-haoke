@@ -48,9 +48,14 @@ func advance(n:int)->void:
         g.refresh(k*.007)
 
 func cover(p:Vector2)->void:
-    var a:int=g.record[g.record[63]]
-    var pin:Vector2=Vector2(a&1023,(a>>10)&1023)*(1200./g.record[16])
-    g.aim_camera(pin-(p-g.ui.size*.5)*(g.extent/g.ui.size.y),g.extent,90.,true)
+    var k:int=g.record[63]
+    var a:int=g.record[k]
+    var more:int=g.record[k+1]
+    var pin:Vector2=Vector2((a&1023)|(((more>>25)&3)<<10),((a>>10)&1023)|(((more>>27)&1)<<10))*(g.chart.span.x/g.record[16])
+    g.aim_camera(pin,g.extent,90.,true)
+    for i in 3:
+        var d:Vector2=(g.chart_to_screen(pin)-p)*(g.extent/g.ui.size.y)
+        g.aim_camera(g.focus+Vector2(d.x,d.y/g.Relief.SE),g.extent,90.,true)
     expect(g.occupied(p),"Did not see unit under button")
     expect(g.chart_to_screen(pin).distance_to(p)<1.,"Position drift")
 
@@ -137,14 +142,14 @@ func ownership()->void:
     var radar:=hit("radar")
     cover(radar)
     click(radar,true)
-    expect(g.aim_at.distance_to(g.MID)<1.,"Intentional radar tap blocked")
+    expect(g.aim_at.distance_to(g.centre)<1.,"Intentional radar tap blocked")
     expect(g.tracked.is_empty() and g.touches.is_empty(),"Left a tracked finger")
 
 func targeting(n:int,wide:bool)->void:
     await fresh(n,2)
     if wide:
         g.press("all")
-        g.aim_camera(g.MID,g.full_size(),90.,true)
+        g.aim_camera(g.centre,g.full_size(),90.,true)
         await redraw()
     var span:float=g.desired
     var icon:=hit("power/2")
@@ -156,7 +161,7 @@ func targeting(n:int,wide:bool)->void:
     var spot:Vector2=g.army_pos(1)
     var remote:Vector2=g.chart_to_screen(spot)
     var miss:Vector2=g.chart_to_screen(Vector2(-35.,178.))
-    expect(spot.distance_to(g.MID)>80.,"Need distant target")
+    expect(spot.distance_to(g.centre)>80.,"Need distant target")
     click(miss)
     expect(g.placing and not g.hole_clear and g.record[50]==1,"Out-of-range spent stock")
     g.touch(remote,7,true)
@@ -186,7 +191,7 @@ func targeting(n:int,wide:bool)->void:
     expect(g.hole_clear and g.hole_pointer==4,"Could not correct invalid point")
     await redraw()
     g.touch(remote,4,false)
-    expect(not g.placing and g.record[29]==5000 and g.record[32]==1500 and not g.record[50],"Exactly one charge")
+    expect(not g.placing and g.record[29]==8000 and g.record[32]==1500 and not g.record[50],"Exactly one charge")
     expect(Vector2(g.record[598],g.record[599]).distance_to(spot)<2.,"Cast moved to arena centre")
     advance(18)
     var well:Vector3=g.bursts.well_at
@@ -197,16 +202,38 @@ func targeting(n:int,wide:bool)->void:
     g.press("power/1")
     expect(not g.record[31] and g.record[33]==5000,"Cleanse failed")
     advance(195)
-    expect(g.see_all and g.record[32]==9 and g.record[29]==3509,"Warning camera")
+    expect(g.see_all and g.record[32]==9 and g.record[29]==6509,"Warning camera")
     advance(26)
-    expect(g.see_all==wide and g.desired==span and not g.record[32],"Did not restore original lens")
+    expect(g.see_all and not g.record[32],"Practice left before the pull")
     advance(475)
-    expect(g.record[29]==2 and g.record[33]==128,"Vortex shorter than 5 seconds")
+    expect(g.record[29]==3002 and g.record[33]==128,"Vortex shorter than its span")
+    advance(19)
+    expect(not g.record[33] and g.record[53]==2995,"Cleanse or its cooldown changed")
+    advance(409)
+    expect(g.record[29]==6,"Vortex shorter than 8 seconds")
     advance(1)
     expect(not g.record[29] and not g.record[598] and not g.record[599],"Late vortex")
-    advance(18)
-    expect(not g.record[33] and g.record[53]==2995,"Cleanse or its cooldown changed")
+    expect(g.see_all,"Practice left before the end")
+    advance(30)
+    expect(g.see_all==wide and g.desired==span,"Did not restore original lens")
     expect(g.record[144]<1000 and g.record[64]==1000,"Vortex missed the target or hit a cleansed caster")
+    # A real battle goes on elsewhere, so there the camera returns early.
+    await fresh(n,2)
+    if wide:
+        g.press("all")
+        g.aim_camera(g.centre,g.full_size(),90.,true)
+        await redraw()
+    span=g.desired
+    g.lab=false
+    click(hit("power/2"),true)
+    await redraw()
+    click(g.chart_to_screen(g.army_pos(1)))
+    expect(g.record[29]==8000 and g.see_all,"No vortex in battle")
+    advance(234)
+    expect(g.see_all,"Battle camera left early")
+    advance(3)
+    expect(g.see_all==wide and g.desired==span and g.record[29]>6000,"Battle camera stayed")
+    g.lab=true
     # Stationary training opponents at the centre of the core can be
     # wiped out. Give the next test a live opponent and full inventory.
     await fresh(n,2)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore the Android 2.18.2 release assets. Python 3.9+, no dependencies."""
+"""Restore the Android 2.20.1 release assets. Python 3.9+, no dependencies."""
 import argparse
 import hashlib
 import json
@@ -9,8 +9,8 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "tools" / "android-2.18.2-assets.json"
-URL = "https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/download/v2.18.2/"
+MANIFEST = ROOT / "tools" / "android-2.20.1-assets.json"
+URL = "https://github.com/zh1414319052-lgtm/liquid-wars-android-haoke/releases/download/v2.20.1/"
 
 
 def digest(stream, output=None):
@@ -93,15 +93,15 @@ def restore(asset, offline, workspace):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--editor", action="store_true", help="also restore Godot and Blender inputs")
-    mode.add_argument("--all", action="store_true", help="include all map production files too")
+    mode.add_argument("--editor", action="store_true", help="also restore the Godot project media and item models")
+    mode.add_argument("--all", action="store_true", help="include the Blender scenes of all 50 maps too")
     parser.add_argument("--from-dir", type=Path, help="use local release assets without network access")
     args = parser.parse_args()
     groups = {"runtime"}
     if args.editor or args.all:
         groups.add("editor")
     if args.all:
-        groups.add("reference")
+        groups.add("scenes")
     with tempfile.TemporaryDirectory() as workspace:
         for asset in json.loads(MANIFEST.read_text(encoding="utf-8")):
             if asset["group"] in groups:

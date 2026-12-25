@@ -55,7 +55,7 @@ func test()->void:
             for frame in range(84):
                 stop.step(g,.078)
                 if frame%13==3:g.press("glass/%d"%int((frame/13)%3))
-                ok(g.camera.basis.z==Vector3.UP and g.camera.projection==Camera3D.PROJECTION_ORTHOGONAL,"Camera tilt")
+                ok(g.camera.basis.z.is_equal_approx(Vector3(0.,g.Relief.SE,g.Relief.CE)) and g.camera.projection==Camera3D.PROJECTION_ORTHOGONAL,"Camera tilt")
                 if not stop.running:break
             ok(stop.frame==stop.END and not stop.running and g.record[0]==2205,"Did not reach end")
             memory=maxi(memory,stop.storage)

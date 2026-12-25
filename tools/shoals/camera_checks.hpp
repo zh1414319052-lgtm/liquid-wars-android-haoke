@@ -37,7 +37,7 @@ void follow_test(S& f,int ms){
             f.act(S::DIVIDE,n==20?2:3,5);
             seat=f.army[0].groups-1;
         }
-        if(n==42||n==230)f.act(S::ORDER,600,360,seat);
+        if(n==42||n==230)f.act(S::ORDER,f.W/2,f.H/2,seat);
         if(n==68||n==246||n==412){
             int target=1;
             for(int t=2;t<f.teams;t++)if(f.count(t)>f.count(target))target=t;

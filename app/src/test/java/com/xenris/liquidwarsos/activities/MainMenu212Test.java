@@ -33,13 +33,12 @@ public class MainMenu212Test {
         View spectate = a.findViewById(R.id.menu_spectate);
         View sandbox = a.findViewById(R.id.menu_sandbox);
 
-        // Hero CTA visible and inside left column; Row 1 = conquest + large; Row 2 = garden + spectate + sandbox
+        // Hero CTA visible and inside left column; Row 1 = conquest + large; Row 2 = garden banner; Row 3 = spectate + sandbox
         assertTrue(single.getWidth() > 0 && single.getHeight() > 0);
         assertEquals(conquest.getHeight(), large.getHeight());
         assertEquals(conquest.getTop(), large.getTop());
-        assertEquals(garden.getHeight(), spectate.getHeight());
+        assertTrue(garden.getWidth() > 0 && garden.getHeight() > 0);
         assertEquals(spectate.getHeight(), sandbox.getHeight());
-        assertEquals(garden.getTop(), spectate.getTop());
         assertEquals(spectate.getTop(), sandbox.getTop());
         assertEquals(a.findViewById(R.id.menu_notes).getTop(), a.findViewById(R.id.support_game).getTop());
         assertEquals(a.findViewById(R.id.menu_help).getTop(), a.findViewById(R.id.support_game).getTop());

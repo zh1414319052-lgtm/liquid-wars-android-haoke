@@ -14,6 +14,9 @@ uniform float distant=0.;
 uniform float contact=0.;
 uniform float distance_light=0.;
 uniform float copper=0.;
+// Height of the ground under every drop.
+uniform sampler2D tier_map:filter_linear,repeat_disable;
+uniform vec2 span=vec2(1200.,720.);
 varying vec2 poi;
 varying float depth;
 varying flat vec4 ink;
@@ -24,8 +27,9 @@ void vertex(){
     ivec2 ij=ivec2(index%512,index/512);
     ivec4 a=ivec4(floor(texelFetch(residents,ij,0)*255.+.5));
     vec4 b=floor(texelFetch(residents,ij+ivec2(1,0),0)*255.+.5);
-    int x=a.x+(a.y%4)*256;
-    int z=a.y/4+(a.z%16)*64;
+    int wide=int(b.a);
+    int x=a.x+(a.y%4)*256+((wide/2)%4)*1024;
+    int z=a.y/4+(a.z%16)*64+((wide/8)%2)*1024;
     int side=clamp((a.z/16)%8,0,5);
     float hp=float(a.z/128+(a.w%8)*2)*.1;
     float glow=float(a.w/8)/31.;
@@ -36,13 +40,14 @@ void vertex(){
     float heat=glow*glow;
     float angle=(sin(clock*3.7+seed*190.)*.5+.5)*(1.-calm);
     ink=vec4(tones[side],float(side));
-    charge=vec4(seed,hp,heat,b.a);
+    charge=vec4(seed,hp,heat,float(wide%2));
     poi=VERTEX.xz;
     depth=VERTEX.y;
     float width=(.492+.011*distant+.015*power.z+.051*heat);
     float height=2.2+(1.1+seed*.061+angle*.024+heat*.37+VERTEX.y)*pitch;
     vec2 planar=(at+poi*width*vec2(1.,1.128))*pitch;
     if (power.w>.2)height+=39.*power.w;
+    height+=textureLod(tier_map,at*pitch/span,0.).r*127.5;
     VERTEX=(VIEW_MATRIX*vec4(planar.x,height,planar.y,1.)).xyz;
 }
 void fragment(){
